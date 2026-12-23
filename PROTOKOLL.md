@@ -21,3 +21,4 @@ Start (Befehl `date`): 2026-12-23 12:37:23
 | 13:25 | Dauertest: 60 ganze Kämpfe mit Zufallseingaben, Pausen und wechselnder Bildrate ohne Fehler, Speicher stabil | Stabilität 10 |
 | 13:28 | Westen und Helme mit weißen Zierstreifen (eigener Entwurf, im Shader gezeichnet) | Grafik 9 |
 | 13:29 | Treffer klingen voller, sanfte Begrenzung gegen Übersteuern, Siegesserie und Empfehlung der nächsten Stufe | Alle Prüfungen bestanden |
+| 13:31 | Stoff-Rechnung für Handys vereinfacht (Grafikstufen) | Bild auf Stufe Mittel im Software-Test rund 15 Prozent schneller |

@@ -25,7 +25,7 @@ async function setup(){
   load(20,'Baue die Halle …');await tick();arena=G.arena=buildArena(scene,R,G.q);fx=G.fx=new Effects(scene);G.conf=new Confetti(scene,G.q>0?260:120);
   load(50,'Kämpfer ziehen den Dobok an …');await tick();for(const i of[0,1])try{G.faces[i]=await loadFace('p'+i)||null}catch{}
   await Promise.all([G.setFighter(0),G.setFighter(1)]);
-  if(G.q>0){const b=await loadBody('m',2),f=makeFigure(b,{team:'blue',skin:SKINS[1],hair:0x2a2320,referee:true});const r=faceTexture({sex:'m',skin:SKINS[1],lm:b.lm});f.mats[7].map=r.tex;scene.add(f.group);ref=G.ref={fig:f,rig:new Rig(f),x:0,z:-2.3,face:-Math.PI/2,front:'L',vx:0,vz:0,st:100,act:'idle',t:0,dur:0,lastAtk:0,show:null,showT:0}}
+  if(G.q>0){const b=await loadBody('m',2),f=makeFigure(b,{team:'blue',skin:SKINS[1],hair:0x2a2320,referee:true,q:Math.min(1,G.q)});const r=faceTexture({sex:'m',skin:SKINS[1],lm:b.lm});f.mats[7].map=r.tex;scene.add(f.group);ref=G.ref={fig:f,rig:new Rig(f),x:0,z:-2.3,face:-Math.PI/2,front:'L',vx:0,vz:0,st:100,act:'idle',t:0,dur:0,lastAtk:0,show:null,showT:0}}
   if(G.q>1)post=G.post=new Post(R);
   size();addEventListener('resize',size);
 }
@@ -34,7 +34,7 @@ G.dpr=()=>Math.min(devicePixelRatio||1,G.q>1?2:G.q>0?1.6:1.2)*(G.res||1);
 function size(){R.setPixelRatio(G.dpr());R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();if(post)post.size(R.domElement.width,R.domElement.height);fx.pts.material.uniforms.h.value=innerHeight*R.getPixelRatio()/(2*Math.tan(cam.fov*Math.PI/360))}
 G.resize=size;G.draw=()=>post?post.render(scene,cam,clamp(G.shake,0,1)*(G.stop>0?1:.4),G.time,G.focus||5,G.dof??.5):R.render(scene,cam);
 G.setFighter=async i=>{const c=G.cfg.p[i],b=await loadBody(c.sex,2-G.q);const old=G.figs[i];if(old){scene.remove(old.group);old.mats.forEach(m=>{m.map?.dispose();m.dispose()});old.skel.dispose()}
-  const f=G.figs[i]=makeFigure(b,{team:i?'red':'blue',skin:SKINS[c.skin]});scene.add(f.group);G.rigs[i]=new Rig(f);G.applyFace(i);G.rigs[i].update(G.match?.f[i]||G.pose[i],1/60,{show:G.mode==='menu'?'att':null});return f};
+  const f=G.figs[i]=makeFigure(b,{team:i?'red':'blue',skin:SKINS[c.skin],q:G.q});scene.add(f.group);G.rigs[i]=new Rig(f);G.applyFace(i);G.rigs[i].update(G.match?.f[i]||G.pose[i],1/60,{show:G.mode==='menu'?'att':null});return f};
 G.applyFace=i=>{const f=G.figs[i],c=G.cfg.p[i],F=G.faces[i];const r=faceTexture({sex:c.sex,skin:SKINS[c.skin],lm:f.body.lm,...(F?{photo:F.canvas||(F.canvas=toCanvas(F)),pts:F.pts}:{})});const m=f.mats[7];m.map?.dispose();f.shut?.dispose();f.open?.dispose();f.open=m.map=r.tex;f.shut=r.shut;m.needsUpdate=true;f.mats[5].color.set(r.tone);const h=f.meshes.find(x=>x.userData.mat===7);if(h.geometry!==f.body.geos[7])h.geometry.dispose();h.geometry=fitHead(f.body.geos[7],f.body.lm,r.fit)};
 function toCanvas(F){const c=document.createElement('canvas');c.width=F.w;c.height=F.h;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(F.data),F.w,F.h),0,0);return c}
 G.pose=[0,1].map(i=>({i,x:i?.62:-.62,z:0,face:i?-Math.PI+.75:-.75,front:'L',vx:0,vz:0,st:100,act:'idle',t:0,dur:0,lastAtk:0}));

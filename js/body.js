@@ -36,20 +36,22 @@ export async function loadBody(sex,lod=0){
   })();
 }
 // Stoffstruktur: feines Gewebe direkt im Shader, ohne Bilddatei
+let QL=2; // Grafikstufe: feine Stoffstruktur kostet auf Handys zu viel
 function detail(m,freq,amp,kind,deco=''){
+  const ql=QL,lite=ql<1,mid=ql<2;
   m.onBeforeCompile=s=>{
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 rest;varying vec3 vRest;').replace('#include <begin_vertex>','#include <begin_vertex>\nvRest=rest;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
 varying vec3 vRest;
 float hs(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
 float ns(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hs(i),hs(i+vec3(1,0,0)),f.x),mix(hs(i+vec3(0,1,0)),hs(i+vec3(1,1,0)),f.x),f.y),mix(mix(hs(i+vec3(0,0,1)),hs(i+vec3(1,0,1)),f.x),mix(hs(i+vec3(0,1,1)),hs(i+vec3(1,1,1)),f.x),f.y),f.z);}
-float hgt(vec3 p){${kind==='weave'?`vec3 q=p*${freq.toFixed(1)};float r1=abs(ns(p*vec3(30.,17.,30.))*2.-1.),r2=abs(ns(p*vec3(52.,40.,52.)+7.)*2.-1.);return sin(q.x+q.z)*sin(q.y)*.5+ns(p*260.)*.6-r1*11.-r2*4.;`:`return ns(p*${freq.toFixed(1)})+.5*ns(p*${(freq*2.3).toFixed(1)});`}}`)
-    .replace('#include <color_fragment>','#include <color_fragment>\n'+deco).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+float hgt(vec3 p){${kind==='weave'?`vec3 q=p*${freq.toFixed(1)};${mid?'return sin(q.x+q.z)*sin(q.y)*.6-abs(ns(p*vec3(30.,17.,30.))*2.-1.)*12.;':'float r1=abs(ns(p*vec3(30.,17.,30.))*2.-1.),r2=abs(ns(p*vec3(52.,40.,52.)+7.)*2.-1.);return sin(q.x+q.z)*sin(q.y)*.5+ns(p*260.)*.6-r1*11.-r2*4.;'}`:`return ns(p*${freq.toFixed(1)})+.5*ns(p*${(freq*2.3).toFixed(1)});`}}`)
+    .replace('#include <color_fragment>','#include <color_fragment>\n'+deco).replace('#include <normal_fragment_maps>',lite?'#include <normal_fragment_maps>':`#include <normal_fragment_maps>
 {float fw=max(length(dFdx(vRest)),length(dFdy(vRest)));float fade=clamp(1.-fw*${(freq*.35).toFixed(1)},0.,1.);
 if(fade>0.){float h0=hgt(vRest);vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);float hx=hgt(vRest+dFdx(vRest))-h0,hy=hgt(vRest+dFdy(vRest))-h0;
 vec3 r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 gr=sign(dt)*(hx*r1+hy*r2);normal=normalize(abs(dt)*normal-gr*${amp.toFixed(5)}*fade);}}`);
   };
-  m.customProgramCacheKey=()=>kind+freq+amp+deco;return m;
+  m.customProgramCacheKey=()=>kind+freq+amp+deco+ql;return m;
 }
 // Weiße Zierstreifen und Ring auf der Weste, gestochen scharf im Shader gezeichnet
 const hogu=s=>`{float y=vRest.y/${s.toFixed(3)},z=vRest.z/${s.toFixed(3)},az=abs(z),fw=fwidth(y)+fwidth(az)+1e-5;
@@ -62,6 +64,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82)*vColor.r,w);}
 else{float w=LN(az-.006,.0026)*step(vRest.y,9.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82),w*.9);}}`;
 export const TEAM={blue:0x1453c4,red:0xc4161f};
 export function makeFigure(body,opt){
+  QL=opt.q??2;
   const S=o=>new T.MeshStandardMaterial({vertexColors:true,...o});
   const team=TEAM[opt.team]||opt.team;
   const mats=[detail(S({color:0xf3f2ee,roughness:.95,envMapIntensity:.6}),1500,.00022,'weave'),detail(S({color:0x15161a,roughness:.8}),1500,.0002,'weave'),detail(S({color:0x111216,roughness:.62}),900,.0003,'weave'),
