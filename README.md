@@ -62,7 +62,7 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - Ein einziges Frontfoto zeigt keine Kopfseiten, Ohren oder Nasentiefe. Im vollen Profil ist die Ähnlichkeit nur ungefähr. Ein Lächeln auf dem Foto bleibt im Gesicht stehen, darum am besten mit geschlossenem Mund fotografieren.
 - Arme, Beine und Stoff können sich in engen Situationen kurz durchdringen.
 - Töne und Schreie sind künstlich erzeugt und klingen nicht wie echte Aufnahmen.
-- Die neuen Kämpfer sind auf echten Handys noch nicht getestet (Bildrate, Ladezeit). Es werden beim ersten Start etwa 7 MB geladen, am PC etwa 12 MB.
+- Die neuen Kämpfer sind auf echten Handys noch nicht getestet (Bildrate, Ladezeit). Es werden beim ersten Start etwa 5 MB geladen, am PC etwa 12 MB.
 - Gam-jeom gibt es nur für das Verlassen der Matte und für Passivität, nicht für alle Regelverstöße.
 
 Verlauf der Verbesserungen: siehe `PROTOKOLL.md`.
