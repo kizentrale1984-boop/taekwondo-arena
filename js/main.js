@@ -104,7 +104,7 @@ function camera(dt,F,m){const[a,b]=F;const mid=V((a.x+b.x)/2,0,(a.z+b.z)/2);cons
     else{const s=Math.sin(t*.13)*.45;pos.set(-.9+Math.sin(s)*4.3,1.2+Math.sin(t*.21)*.15,Math.cos(s)*4.3);look.set(asp>1.1?-.95:0,1.08,0)}k=3}
   else{const A=Math.atan2(-(b.z-a.z),b.x-a.x);if(G.camA===null){G.camA=A;ang=A;G.snap=true}let d=A-ang;d-=Math.PI*2*Math.round(d/(Math.PI*2));ang+=d*Math.min(1,dt*3.2);right=V(Math.cos(ang),0,-Math.sin(ang));const back=V(-right.z,0,right.x);const sep=Math.hypot(b.x-a.x,b.z-a.z);
     let D=(2.15+Math.max(1.5,sep)*.92)*Math.max(1,1.62/asp)*(TD?1.42:1.2),h=1.22;if(G.punch>0){D*=1-.075*G.punch;G.punch=Math.max(0,G.punch-dt*2.6)}const hy=(G.rigs[0].pos('chest').y+G.rigs[1].pos('chest').y)/2;
-    if(m.phase==='intro'){const c0=m.o.introT-190,ci=m.pt>=c0?2:m.pt<c0/2?0:1;if(ci!==G.cut){G.cut=ci;G.snap=true;$('hud').className=ci<2?'cine c'+ci:'';if(ci<2)msg(nm(ci),ci?'in Rot':'in Blau');else msg('Kyeong-rye','Verbeugung')}
+    if(m.phase==='intro'){const c0=m.o.introT-190,ci=m.pt>=c0?2:m.pt<c0/2?0:1;if(ci!==G.cut){G.cut=ci;G.snap=true;$('hud').className=ci<2?'cine c'+ci:'';if(ci<2)msg(nm(ci),ci?`in Rot  –  Stil: ${G.ai[1]?.st.name||''}`:'in Blau');else msg('Kyeong-rye','Verbeugung')}
       const t=clamp((m.pt-c0)/190,0,1),e=t*t*(3-2*t);const r2=right.clone().multiplyScalar(-1.7*(1-e));pos.copy(mid).addScaledVector(back,D*(1.5-.5*e)).add(r2);pos.y=h+1.1*(1-e);
       if(ci<2)close(ci,(m.pt-ci*c0/2)/(c0/2))}
     else if(m.phase==='rest'&&m.pt>120&&m.pt<m.o.rest*FPS-30){const L=(m.o.rest*FPS-150)/2,ci=m.pt<120+L?0:1;if(ci!==G.cut){G.cut=ci;G.snap=true;$('hud').className='cine c'+ci;if(!ci)UI.coach();else{const f=m.f[1];msg(nm(1),`${m.log.at(-1).score[1]} Punkte in Runde ${m.round}`,true)}}close(ci,(m.pt-120-ci*L)/L)}

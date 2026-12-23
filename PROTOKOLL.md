@@ -27,3 +27,4 @@ Start (Befehl `date`): 2026-12-23 12:37:23
 | 14:00 | Sturz: Arme liegen auf der Matte; nach Unterbrechungen geht jeder den kürzesten Weg zur Startmarke | Bewegung 9 |
 | 14:02 | Blitzlichter in den Rängen, Scheinwerfer bei Vorstellung und Siegerehrung, Gegner weicht öfter seitlich aus | Grafik 9, Spielgefühl 9 |
 | 14:15 | Foto-Editor findet das Gesicht grob von selbst und zoomt heran; Zehen bleiben über der Matte | Gesichter 9, Bedienung 9 |
+| 14:23 | Zweite Feinabstimmung (Techniken jetzt 64 bis 78 Prozent), vier Kampfstile des Gegners werden je Kampf ausgelost | Balance 10, Spielgefühl 9 |

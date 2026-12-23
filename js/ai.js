@@ -2,12 +2,19 @@
 // Tastendrücke oder geplante Aktionen des Spielers kennt er nicht.
 import {TECH,FPS,RING,noInput,rng} from './combat.js';
 export const LEVELS={
-  leicht:{name:'Leicht',react:34,jit:11,think:32,defend:.14,counter:.1,aggr:.092,err:.46,spin:.04,feint:.02,range:.26,save:18,calm:115,combo:.05},
-  mittel:{name:'Mittel',react:25,jit:7,think:18,defend:0.46,counter:0.27,aggr:0.179,err:.21,spin:.10,feint:.08,range:.13,save:34,calm:85,combo:.22},
-  schwer:{name:'Schwer',react:17,jit:5,think:10,defend:0.68,counter:0.56,aggr:0.24,err:.06,spin:.13,feint:.15,range:.06,save:42,calm:62,combo:.42},
+  leicht:{name:'Leicht',react:33,jit:11,think:32,defend:.14,counter:0.05,aggr:.092,err:.46,spin:.04,feint:.02,range:.26,save:18,calm:115,combo:.05},
+  mittel:{name:'Mittel',react:25,jit:7,think:18,defend:0.5,counter:0.27,aggr:0.191,err:.21,spin:.10,feint:.08,range:.13,save:34,calm:101,combo:.22},
+  schwer:{name:'Schwer',react:18,jit:5,think:10,defend:0.76,counter:0.56,aggr:0.24,err:.06,spin:.13,feint:.15,range:.06,save:42,calm:70,combo:.42},
+};
+// Kampfstil: wird je Kampf ausgelost, damit sich der Gegner nicht immer gleich anfühlt
+export const STYLES={
+  allround:{name:'Allrounder',a:1,c:1,d:0,w:{}},
+  druck:{name:'Angreifer',a:1.35,c:.8,d:-.1,w:{dollyo:1.3,ap:1.3,jirugi:1.6}},
+  konter:{name:'Konterkämpfer',a:.68,c:1.35,d:.12,w:{yop:1.4,dwit:1.6}},
+  technik:{name:'Techniker',a:.95,c:1,d:.06,w:{dollyoH:1.6,naeryo:1.6,huryeo:2,dwit:1.2,ap:.6}},
 };
 export class AI{
-  constructor(i,level='mittel',seed=1){this.i=i;this.L=typeof level==='string'?LEVELS[level]:level;this.r=rng(seed*7919+13);this.mem=[];this.think=0;this.plan=null;this.hold=0;this.mx=0;this.mz=0;this.seen=null;this.resp=null;this.habits={};this.style={dist:1.85+this.r()*.15};this.style2=this.r()}
+  constructor(i,level='mittel',seed=1,style){this.i=i;this.L={...(typeof level==='string'?LEVELS[level]:level)};{const k=Object.keys(STYLES);this.st=STYLES[style]||STYLES[k[Math.floor(rng(seed*31+7)()*k.length)]];this.L.aggr*=this.st.a;this.L.counter*=this.st.c}this.r=rng(seed*7919+13);this.mem=[];this.think=0;this.plan=null;this.hold=0;this.mx=0;this.mz=0;this.seen=null;this.resp=null;this.habits={};this.style={dist:1.85+this.r()*.15+this.st.d};this.style2=this.r()}
   // Was man von außen sieht: Bewegungsart ohne genaue Technik, erst ab der halben Ausholbewegung erkennbar
   observe(m){const o=m.f[1-this.i];let look='idle';if(o.act==='attack'){const k=o.t/o.wind;look=o.t>o.wind+o.actv?'recover':k<.3?'start':o.tech}else if(o.act==='feint')look=o.t<16?'start':'recover';else look=o.act;
     this.mem.push({x:o.x,z:o.z,look,id:o.lastAtk,vx:o.vx,vz:o.vz});if(this.mem.length>60)this.mem.shift()}
@@ -43,7 +50,7 @@ export class AI{
       else{inp.mx=1;inp.mz=0;this.plan.age=(this.plan.age||0)+1;if(this.plan.age>38)this.plan=null}}
     else if(this.plan&&this.plan.wait>0&&me.act==='feint'){if(--this.plan.wait===0){inp.tech=this.plan.k;this.plan=null}}
     return inp}
-  pick(me,d,counter){const L=this.L,r=this.r,w={};const add=(k,x)=>{const T=TECH[k];if(me.st<T.cost*1.3)x*=.05;const s=me.stale[k]||0;w[k]=x/(1+s*1.6)};
+  pick(me,d,counter){const L=this.L,r=this.r,w={};const add=(k,x)=>{const T=TECH[k];if(me.st<T.cost*1.3)x*=.05;const s=me.stale[k]||0;w[k]=x*(this.st.w[k]||1)/(1+s*1.6)};
     add('dollyo',3);add('ap',2);add('yop',counter?1.6:1.8);add('dollyoH',counter?1.8:1.3);add('naeryo',.9);add('dwit',L.spin*(counter?22:7));add('huryeo',L.spin*(counter?6:3));add('jirugi',d<1.25?3.2:.25);
     if(r()<L.err*.6){const k=Object.keys(w);return k[r()*k.length|0]}
     let s=0;for(const k in w)s+=w[k];let x=r()*s;for(const k in w)if((x-=w[k])<=0)return k;return'dollyo'}

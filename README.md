@@ -30,6 +30,7 @@ Am Handy: quer halten, links der Steuerkreis, rechts die Knöpfe.
 - **Kombination:** Nach einem sauberen Treffer sofort eine andere Technik drücken.
 - **Abstand:** Zu weit weg oder zu nah streift der Fuß nur, das gibt keine Punkte.
 - **Ausdauer:** Müde Tritte sind langsam und zählen nicht. Derselbe Tritt immer wieder kostet mehr Kraft, und der Gegner stellt sich darauf ein.
+- **Gegnerstil:** Vor jedem Kampf wird ausgelost, ob du gegen einen Allrounder, Angreifer, Konterkämpfer oder Techniker antrittst.
 
 ## Regeln
 Nach World Taekwondo, Fassung ab 1. Juni 2026: zwei Gewinnrunden, 15 Punkte Abstand oder fünf Gam-jeom beenden die Runde.
