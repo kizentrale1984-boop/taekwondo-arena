@@ -30,7 +30,7 @@ export class AI{
       if(this.resp||inp.dodge)return inp}
     if(me.counter>4&&!this.plan&&this.cdone!==me.lastAtk+v.id*1e6){this.cdone=me.lastAtk+v.id*1e6;if(r()<L.counter)this.plan={k:this.pick(me,d,true)}}
     // Nach jedem Punkt lösen sich gute Kämpfer kurz und sortieren sich neu
-    const sum=me.score+m.f[1-this.i].score;if(sum!==this.sum){if(this.sum!==undefined&&sum>this.sum){this.calm=L.calm*(.6+r()*.8);if(r()<.85)this.plan=null}this.sum=sum}if(this.calm>0)this.calm--;
+    const sum=me.score+m.f[1-this.i].score;if(sum!==this.sum){if(this.sum!==undefined&&sum>this.sum){this.calm=L.calm*(.6+r()*.8);if(r()<.85)this.plan=null}this.sum=sum}if(m.round!==this.rd){this.rd=m.round;this.calm=L.calm*(1.2+r()*.8)}if(this.calm>0)this.calm--;
     // --- Eigene Absicht
     if(--this.think<=0){this.think=L.think*(.7+r()*.8);this.errD=(r()-.5)*2*L.range;this.decide(m,me,v,d)}
     inp.mx=this.mx;inp.mz=this.mz;

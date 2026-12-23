@@ -10,7 +10,7 @@ import {Input,LABEL,touchDev} from './input.js';
 import {UI} from './ui.js';
 import {Post} from './post.js';
 const $=i=>document.getElementById(i),q=new URLSearchParams(location.search),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),clamp=(x,a,b)=>x<a?a:x>b?b:x;
-const DEF={level:'leicht',roundTime:60,vol:.8,aid:true,music:true,quality:'auto',shake:true,p:[{name:'Du',sex:'m',skin:1},{name:'Gegner',sex:'f',skin:0}]};
+const DEF={level:'leicht',roundTime:60,vol:.8,aid:true,keys:true,music:true,quality:'auto',shake:true,p:[{name:'Du',sex:'m',skin:1},{name:'Gegner',sex:'f',skin:0}]};
 export const G=window.G={cfg:DEF,mode:'menu',figs:[],rigs:[],faces:[null,null],scale:1,stop:0,shake:0,time:0};
 try{const s=JSON.parse(localStorage.getItem('tkd-cfg')||'{}');G.cfg={...DEF,...s,p:[{...DEF.p[0],...s.p?.[0]},{...DEF.p[1],...s.p?.[1]}]}}catch{}
 G.save=()=>{try{localStorage.setItem('tkd-cfg',JSON.stringify(G.cfg))}catch{}};
@@ -40,7 +40,7 @@ function toCanvas(F){const c=document.createElement('canvas');c.width=F.w;c.heig
 G.pose=[0,1].map(i=>({i,x:i?.62:-.62,z:0,face:i?Math.PI+.75:-.75,front:'L',vx:0,vz:0,st:100,act:'idle',t:0,dur:0,lastAtk:0}));
 // --------------------------------------------------------- Spielablauf
 G.start=(mode,o={})=>{G.mode=mode;G.paused=false;G.over=false;G.match=new Match({seed:o.seed??(Date.now()&0xffffff),roundTime:G.cfg.roundTime,training:mode==='training',introT:mode==='training'?1:190,rest:8});G.ai=[mode==='demo'?new AI(0,o.level||G.cfg.level,(o.seed||Date.now())+1):null,mode==='training'?null:new AI(1,o.level||G.cfg.level,(o.seed||Date.now())+2)];G.trainMode='steht';G.trainAI=null;
-  G.acc=0;G.scale=1;G.slow=0;G.stop=0;G.prev=G.match.f.map(f=>({x:f.x,z:f.z,face:f.face}));G.rigs.forEach(r=>r.reset());G.hitHead=[0,0];if(ref){ref.show=null;ref.rig.reset()}G.show=[null,null];G.showT=[0,0];G.camA=null;G.win=null;$('hud').classList.remove('hide');$('touch').classList.toggle('hide',!touchDev());$('train').classList.toggle('hide',mode!=='training');$('train').classList.toggle('t',touchDev());$('msg').className='';$('sub').className='';G.input.on=true;G.input.clear();music(false);crowdLevel(mode==='training'?.02:.075);UI.trainPanel();UI.hud(true)};
+  G.acc=0;G.scale=1;G.slow=0;G.stop=0;G.prev=G.match.f.map(f=>({x:f.x,z:f.z,face:f.face}));G.rigs.forEach(r=>r.reset());G.hitHead=[0,0];if(ref){ref.show=null;ref.rig.reset()}G.show=[null,null];G.showT=[0,0];G.camA=null;G.win=null;$('hud').classList.remove('hide');$('touch').classList.toggle('hide',!touchDev());$('train').classList.toggle('hide',mode!=='training');$('train').classList.toggle('t',touchDev());$('msg').className='';$('sub').className='';G.input.on=true;G.input.clear();music(false);crowdLevel(mode==='training'?.02:.075);$('kh').classList.toggle('hide',touchDev()||mode!=='fight'||!G.cfg.keys);UI.keys();UI.trainPanel();UI.hud(true)};
 G.quit=()=>{G.mode='menu';G.match=null;G.paused=false;G.input.on=false;$('hud').classList.add('hide');G.rigs.forEach(r=>r.reset());G.scale=1;G.stop=0;G.camA=null;crowdLevel(.03);if(G.cfg.music)music(true);UI.main()};
 const nm=i=>G.cfg.p[i].name,isDu=i=>nm(i).toLowerCase()==='du',fuer=i=>isDu(i)?'dich':nm(i);
 const msg=(t,s,stay)=>{const m=$('msg');m.textContent=t;m.className='';void m.offsetWidth;m.className=stay?'stay':'on';$('sub').textContent=s||'';$('sub').className=s?'on':'';clearTimeout(G.mT);if(s&&!stay)G.mT=setTimeout(()=>$('sub').className='',1500)};
@@ -106,20 +106,20 @@ function camera(dt,F,m){const[a,b]=F;const mid=V((a.x+b.x)/2,0,(a.z+b.z)/2);cons
     if(m.phase==='intro'){const t=clamp(m.pt/190,0,1),e=t*t*(3-2*t);const r2=right.clone().multiplyScalar(-1.7*(1-e));pos.copy(mid).addScaledVector(back,D*(1.5-.5*e)).add(r2);pos.y=h+1.1*(1-e)}
     else if(G.show[0]&&G.showT[0]>.2){const w=m.roundWinner,f=F[w],s=clamp((G.showT[0]-.2)/1.2,0,1);const d2=-ang+Math.PI/2+(w?.5:-.5);pos.set(f.x+Math.cos(d2)*3.5,1.05,f.z+Math.sin(d2)*3.5);{const o=m.phase==='matchEnd'?1.05:0;look.set(f.x-Math.sin(d2)*o,1.22,f.z+Math.cos(d2)*o)}k=2.4}
     else{pos.copy(mid).addScaledVector(back,D);pos.y=h}
-    if(!look.lengthSq()){look.copy(mid);look.y=(TD?.5:.56)+hy*.36;const sh=TD?.52:m.o.training?-.55:0;look.addScaledVector(right,sh);pos.addScaledVector(right,sh)}
+    if(!look.lengthSq()){look.copy(mid);look.y=(TD?.5:m.o.training?.56:.47)+hy*.36;const sh=TD?.52:m.o.training?-.55:0;look.addScaledVector(right,sh);pos.addScaledVector(right,sh)}
     if(G.camHit>0){G.camHit-=dt;const s=Math.min(1,G.camHit*2);pos.lerp(mid.clone().addScaledVector(back,D*.68).addScaledVector(right,.5).setY(.85),s);k=9}
     arena.light(mid,right,back)}
   if(!m)arena.light(mid,right,V(0,0,1));
   const f=Math.min(1,dt*k);if(G.snap||!cp.lengthSq()){cp.copy(pos);cl.copy(look);G.snap=false}cp.lerp(pos,f);cl.lerp(look,Math.min(1,dt*k*1.3));
   cam.position.copy(cp);if(G.shake>0&&G.cfg.shake){const s=G.shake*.028,t=G.time*60;cam.position.x+=Math.sin(t*1.9)*s;cam.position.y+=Math.sin(t*2.7+1)*s;G.shake=Math.max(0,G.shake-dt*3.6)}else G.shake=0;cam.lookAt(cl)}
 const TD=touchDev();let last=0,ft=16,fc=0;
-function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||.016);last=t;if(document.hidden)return;G.frame(dt);G.draw();
+function loop(t){requestAnimationFrame(loop);const raw=t-last,dt=Math.min(.05,raw/1000||.016);last=t;if(document.hidden)return;G.frame(dt);G.draw();
   // Auflösung automatisch anpassen, wenn das Gerät nicht mitkommt
-  ft+=(dt*1000-ft)*.04;if(++fc>120){fc=0;if(G.cfg.quality==='auto'){const r=G.res||1;if(ft>21&&r>.55){G.res=r*.85;size()}else if(ft>24&&post){post=G.post=null}else if(ft<14&&r<1){G.res=Math.min(1,r*1.08);size()}}G.fps=Math.round(1000/ft)}}
+  if(raw>90||!document.hasFocus()){fc=0;ft=16;return}ft+=(raw-ft)*.04;if(++fc>120){fc=0;if(G.cfg.quality==='auto'){const r=G.res||1;if(ft>21&&r>.55){G.res=r*.85;size()}else if(ft>24&&post){post=G.post=null}else if(ft<14&&r<1){G.res=Math.min(1,r*1.08);size()}}G.fps=Math.round(1000/ft)}}
 G.pause=b=>{if(!G.match||G.match.phase==='matchEnd')return;G.paused=b;G.input.on=!b;G.input.clear();if(b)UI.pause();else UI.close()};
 addEventListener('visibilitychange',()=>{suspend(document.hidden);if(document.hidden&&G.match&&!G.paused)G.pause(true)});
 addEventListener('keydown',e=>{if(e.code==='Escape'||e.code==='KeyM'&&0){if(G.match)G.pause(!G.paused);else UI.back?.()}});
 $('pauseB').onclick=()=>G.pause(true);
 addEventListener('pointerdown',()=>{const f=!G.au;initAudio();setVolume(G.cfg.vol);if(f){G.au=true;crowdLevel(.03);if(G.mode==='menu'&&G.cfg.music)music(true)}},{capture:true});
 addEventListener('keydown',()=>{if(!G.au){G.au=true;initAudio();setVolume(G.cfg.vol);if(G.mode==='menu'&&G.cfg.music)music(true)}},{capture:true});
-(async()=>{try{G.input=new Input();await setup();load(85,'Licht an …');await tick();UI.init(G);R.compile(scene,cam);G.frame(.016);G.draw();load(100,'Bereit');$('load').style.opacity=0;setTimeout(()=>$('load').remove(),500);if(!q.has('test'))requestAnimationFrame(loop);UI.main();G.ready=true;if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')}catch(e){console.error(e);load(100,'Das Spiel konnte nicht starten: '+e.message+' – Unterstützt dein Browser WebGL 2?')}})();
+(async()=>{try{G.input=new Input();await setup();load(85,'Licht an …');await tick();UI.init(G);R.compile(scene,cam);G.frame(.016);G.draw();load(100,'Bereit');$('load').style.opacity=0;setTimeout(()=>$('load').remove(),500);if(!q.has('test'))requestAnimationFrame(loop);UI.main();G.ready=true;if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){console.error(e);load(100,'Das Spiel konnte nicht starten: '+e.message+' – Unterstützt dein Browser WebGL 2?')}})();
