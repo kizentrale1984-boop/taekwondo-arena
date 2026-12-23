@@ -123,7 +123,8 @@ export class Rig{
         th.copy(a);sh.copy(b);kn.copy(k);
         // Treffpunkt nachführen: Fuß landet wirklich auf Weste oder Helm
         if(o.target&&S===this.kick&&A==='attack'&&this.tech!=='jirugi'){const ww=ss(.72,1.0,this.p)*(1-ss(1.7,2.15,this.p));if(ww>0){const ft=c[C[S+'ft']]*D;const an=t2.copy(H).addScaledVector(th,l1).addScaledVector(sh,l2).clone();const end=an.clone().addScaledVector(sh,.05+.06*Math.sin(Math.max(0,ft)));const dl=o.target.clone().sub(end);const m=dl.length();if(m>.42)dl.multiplyScalar(.42/m);solve(an.addScaledVector(dl,ww),k)}}
-        const y=th.dot(sh);
+        // nie durch den Boden
+        const fa=t2.copy(H).addScaledVector(th,l1).addScaledVector(sh,l2).clone();if(fa.y<.07*this.s){fa.y=.07*this.s;solve(fa,k)}
         const ft=c[C[S+'ft']]*D;}
       const hinge=t1.crossVectors(sh,th).clone();const bend=hinge.length();const hk=V().crossVectors(kn,th.clone().negate()).normalize();if(bend>.02)hinge.normalize();if(hinge.dot(hk)<0)hinge.negate();const bk=ss(.05,.35,bend);hinge.multiplyScalar(bk).addScaledVector(hk,1-bk).normalize();
       const qT=basisZ(th,hinge).multiply(this.dirs['th'+S]),qS=basisZ(sh,hinge).multiply(this.dirs['sh'+S]);

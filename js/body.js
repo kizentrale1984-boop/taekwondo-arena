@@ -20,7 +20,7 @@ export async function loadBody(sex,lod=0){
         for(let i=0;i<p.n;i++){const o=(v+i)*3,w=(v+i)*4;
           for(let d=0;d<3;d++){P[o+d]=p.lo[d]+a[i*3+d]/65535*p.sc;N[w+d]=b[i*3+d]}
           A[w]=A[w+1]=A[w+2]=c[i];A[w+3]=255;
-          if(uv){uv[(v+i)*2]=.5+Math.atan2(P[o+2],P[o]+.02)/(Math.PI*1.1);uv[(v+i)*2+1]=(P[o+1]-meta.lm.hy-1.55)/.22}}
+          if(uv){uv[(v+i)*2]=.5-Math.atan2(P[o+2],P[o]+.02)/(Math.PI*1.1);uv[(v+i)*2+1]=(P[o+1]-meta.lm.hy-1.55)/.22}}
         for(let i=0;i<p.ni;i++)I[q+i]=ix[i]+v;
         v+=p.n;q+=p.ni;}
       const g=new T.BufferGeometry();

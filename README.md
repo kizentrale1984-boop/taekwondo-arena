@@ -1,2 +1,45 @@
 # Taekwondo Arena
-3D-Taekwondo-Kampfspiel für den Browser. In Arbeit.
+
+3D-Taekwondo-Kampfspiel für den Browser: ein Mensch gegen einen Computergegner.
+Ohne Werbung, ohne Tracking, ohne fremde Dienste.
+
+**Spielen:** https://kizentrale1984-boop.github.io/taekwondo-arena/
+
+## Bedienung am PC
+| Taste | Wirkung |
+|---|---|
+| A / D oder ← / → | zurück / vor |
+| W / S oder ↑ / ↓ | seitwärts |
+| Leertaste (halten) | Block |
+| Shift | Ausweichen: allein zurücklehnen, mit A zurückspringen, mit W/S zur Seite |
+| F | Finte |
+| J | Fauststoß zum Körper (1 Punkt) |
+| K | Ap Chagi (2) |
+| L / Ö | Dollyo Chagi zum Körper (2) / zum Kopf (3) |
+| U | Yop Chagi (2), stoppt Angreifer |
+| I | Naeryo Chagi (3), durchbricht den Block |
+| O | Dwit Chagi (4) |
+| P | Dwit Huryeo Chagi (6) |
+| Esc | Pause |
+
+Am Handy: quer halten, links der Steuerkreis, rechts die Knöpfe.
+
+## Regeln
+Nach World Taekwondo, Fassung ab 1. Juni 2026: zwei Gewinnrunden, 15 Punkte Abstand oder fünf Gam-jeom beenden die Runde.
+Regelwerk: https://www.worldtaekwondo.org/upload/files/2026/05/9c7b3e13-0f32-4b64-b36b-36ca01747ad3.pdf
+Die Werte wurden über zwei Webseiten abgeglichen, die sich auf diese Fassung berufen, weil das Original nicht direkt lesbar war.
+Vereinfacht für das Spiel: Runde 1 statt 2 Minuten (umstellbar), kurze Pause, Gam-jeom nur für Verlassen der Matte und Passivität.
+
+## Fotos und Datenschutz
+Fotos liegen nur im Browser des Geräts (IndexedDB). Sie werden nie hochgeladen und gehören nie in dieses Repository.
+Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browserspeicher.
+
+## Aufbau
+- `js/combat.js` Kampfregeln, `js/ai.js` Gegner (beides ohne Grafik, testbar mit Node)
+- `js/moves.js` Bewegungen, `js/rig.js` Skelett und Stoff, `js/body.js` Figuren
+- `js/face.js` Gesichter, `js/arena.js` Halle, `js/audio.js` Töne, `js/ui.js` Menüs
+- `tools/build-body.mjs` erzeugt die 3D-Körper in `data/`
+- `lib/three.min.js` Three.js 0.188 (MIT-Lizenz, lokal)
+- `tests/` Prüfprogramme, z. B. `node tests/balance.mjs 200`
+
+Stand und Verlauf: siehe `PROTOKOLL.md`.
