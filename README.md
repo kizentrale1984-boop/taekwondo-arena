@@ -24,10 +24,15 @@ Ohne Werbung, ohne Tracking, ohne fremde Dienste.
 
 Am Handy: quer halten, links der Steuerkreis, rechts die Knöpfe.
 
+## Gamepad
+Linker Stick bewegen, LT blocken, RB ausweichen, LB Finte. A Dollyo, B Dollyo zum Kopf, X Ap, Y Naeryo. Mit gedrücktem RT: A Yop, B Dwit Huryeo, X Faust, Y Dwit. Start ist Pause. Die Menüs gehen ebenfalls mit Stick, A und B.
+
 ## Spielarten
 - **Turnier:** 6 Gürtel mit je drei Kämpfen (Viertelfinale, Halbfinale, Finale) gegen 18 Gegner mit eigenem Aussehen, eigener Stimme, eigenem Stil und steigender Stärke. Nach einer Niederlage wiederholst du nur diesen Kampf. Den verdienten Gürtel trägt deine Figur. Am Ende wartet der schwarze Gürtel.
 - **Freier Kampf:** Leicht, Mittel oder Schwer gegen den selbst eingestellten Gegner.
-- **Training:** in Ruhe üben.
+- **Training mit Trainer:** neun kurze Lektionen, von Abstand bis Kombinationen. Dazu freies Training.
+- **Dein Kämpfer:** Siege im Turnier bringen Punkte für Tempo, Ausdauer und Technik. Die Werte gelten nur im Turnier. Nach einem Turniersieg folgt die Titelverteidigung gegen stärkere Gegner.
+- **Gegner mit Gedächtnis:** Jeder Turniergegner merkt sich deine häufigsten Tritte und hat eine eigene Schwäche oder Stärke. Der Tipp dazu steht im Turnierplan.
 - **Aufgaben:** Jeder Kampf hat drei kleine Aufgaben. Gelöste Aufgaben bringen bei einem Sieg Sterne. 6, 14 und 24 Sterne öffnen neue Hallen (Freier Kampf, „Halle“).
 - **Zeitlupe:** Starke Kopftreffer, Niederschläge und der letzte Treffer werden wiederholt. Tippen oder eine Taste überspringt sie, abschaltbar in den Einstellungen.
 
@@ -54,6 +59,8 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 ## Aufbau
 - `js/combat.js` Kampfregeln, `js/ai.js` Gegner (beides ohne Grafik, testbar mit Node)
 - `js/turnier.js` Gegner, Gürtel, Aufgaben, Hallen
+- `js/gamepad.js` Gamepad, `js/lektionen.js` Trainer-Lektionen, `js/karriere.js` Werte des Kämpfers
+- `js/ultra.js` weiche Schatten und Rücklicht der Matte
 - `js/moves.js` Bewegungen, `js/rig.js` Skelett und Aufzeichnung für die Zeitlupe, `js/post.js` Licht- und Bildeffekte (nur Grafik „Hoch“)
 - `js/face.js` Gesichter, `js/arena.js` Halle, `js/audio.js` Töne, `js/ui.js` Menüs
 - `tools/figur/` erzeugt die Kämpfer in `data/fig_*` (Python und Blender, nur zum Bauen nötig, nicht zum Spielen). Körperform, Gesicht und Mimik stammen aus MakeHuman (CC0, also frei nutzbar). Anzug, Ausrüstung, Haut und Texturen sind selbst berechnet, der Faltenwurf mit einer eigenen Stoffsimulation (`cloth.c`)
@@ -74,12 +81,17 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - `python3 tests/functional.py` Tasten, Touch, Ton, Menüs
 - `python3 tests/soak.py 60` Dauertest
 
+## Grafikstufen
+„Auto“ wählt am PC „Hoch“, am Handy „Mittel“ oder „Niedrig“. „Ultra“ ist für Gaming-PCs gedacht: feinere Figuren (je rund 170.000 Dreiecke), feinerer Stoff, weiche Schatten, schärfere Spiegelung. Fällt die Bildrate, senkt das Spiel dort die Auflösung. In den Einstellungen stehen Bildrate und benutzte Grafikkarte.
+
 ## Bekannte Schwächen
+- „Ultra“, Gamepad, Vibration und Ansager wurden nur nachgestellt geprüft, nicht mit echter Grafikkarte, echtem Gamepad oder mit Ohren.
+- Der Ansager nutzt nur Stimmen, die auf dem Gerät liegen. Gibt es dort keine deutsche Stimme, bleibt er stumm.
 - Ein einziges Frontfoto zeigt keine Kopfseiten, Ohren oder Nasentiefe. Im vollen Profil ist die Ähnlichkeit nur ungefähr. Ein Lächeln auf dem Foto bleibt im Gesicht stehen, darum am besten mit geschlossenem Mund fotografieren.
 - Bei Dwit Chagi, Dwit Huryeo Chagi und Naeryo Chagi ist die Bewegung der Beine gezeichnet. Rumpf, Höhe und Arme kommen zum Teil aus echten Aufnahmen ähnlicher Tritte, denn passende freie Aufnahmen dieser Tritte gab es nicht.
 - Arme, Beine und Stoff können sich in engen Situationen kurz durchdringen.
 - Die Geräusche wurden nur gemessen (Pegel, Aufbau), nicht mit Ohren geprüft.
-- Halle, Publikum und Spiegelungen sind auf echten Grafikkarten und Handys noch nicht getestet. Ruckelt es, senkt „Auto“ zuerst die Auflösung, dann die Effekte. Beim ersten Start werden am Handy etwa 7 MB geladen, am PC und auf Grafik „Hoch“ etwa 15 MB.
+- Halle, Publikum und Spiegelungen sind auf echten Grafikkarten und Handys noch nicht getestet. Ruckelt es, senkt „Auto“ zuerst die Auflösung, dann die Effekte. Beim ersten Start werden am Handy etwa 7 MB geladen, am PC und auf Grafik „Hoch“ etwa 15 MB, auf „Ultra“ etwa 25 MB.
 - Gam-jeom gibt es nur für das Verlassen der Matte und für Passivität, nicht für alle Regelverstöße.
 
 Verlauf der Verbesserungen: siehe `PROTOKOLL.md`.

@@ -11,8 +11,11 @@ const O=[
  ['Amara','f',4,0x0a0808,'technik',1,[1.04,.98,1.05],'Trifft den Kopf aus jeder Lage.'],['Rafael','m',2,0x120c0a,'druck',1,[1.01,1.03,1],'Südeuropas Nummer eins im Angriff.'],['Hana','f',1,0x0d0a09,'konter',0,[.99,.94,1],'Liest deine Gewohnheiten nach zwei Tritten.'],
  ['Darius','m',3,0x0a0808,'technik',2,[1.05,1,1.02],'Sein Dwit Huryeo entscheidet Finalkämpfe.'],['Yuna','f',1,0x0d0a09,'druck',2,[1.02,.95,.98],'Zweifache Siegerin dieses Turniers.'],['Meister Baek','m',1,0x8d9096,'allround',0,[1.02,1.04,1.02],'Dein eigener Trainer. Er kennt jeden deiner Tritte.']];
 const mix=(a,b,t)=>Object.fromEntries(Object.keys(a).map(k=>[k,typeof a[k]==='number'?a[k]+(b[k]-a[k])*t:a[k]]));
+// Eigenheit je Gegner, dazu ein Tipp für den Turnierplan
+export const TRAITS={nerven:'Verliert die Ruhe, wenn er zurückliegt.',finten:'Täuscht viele Tritte nur an.',kopf:'Sucht immer den Kopf.',dreh:'Liebt Drehtritte. Danach ist die Deckung offen.',schnell:'Entscheidet schneller als andere.',sperre:'Stoppt Angriffe mit Yop Chagi. Komm nicht gerade.',verwalter:'Zieht sich zurück, sobald er führt.',spaet:'Dreht in den letzten 20 Sekunden auf.'};
+const TR=['','nerven','kopf','verwalter','sperre','dreh','spaet','sperre','kopf','nerven','finten','verwalter','kopf','schnell','finten','dreh','spaet','schnell'];
 export function opponent(belt,stage){const n=Math.min(17,belt*3+stage),[name,sex,skin,hair,style,voice,f,text]=O[n],t=n===17?.96:n/17*.88;let L=t<.5?mix(LEVELS.leicht,LEVELS.mittel,t*2):mix(LEVELS.mittel,LEVELS.schwer,(t-.5)*2);if(n===0)L={...L,defend:.08,aggr:.085};
-  return{name,sex,skin,hair,style,voice,face:f,text,level:L,belt:n===17?6:Math.min(6,belt+(stage===2?1:0)),n}}
+  return{name,sex,skin,hair,style,voice,face:f,text,level:L,trait:TR[n],belt:n===17?6:Math.min(6,belt+(stage===2?1:0)),n}}
 // Herausforderungen: g = Zähler aus dem Kampf, need = Ziel
 const Z=n=>['','einmal','zweimal','dreimal'][n]||n+'-mal';
 export const TASKS={

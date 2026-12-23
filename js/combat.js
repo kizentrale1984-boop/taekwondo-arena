@@ -18,7 +18,7 @@ export const noInput=()=>({mx:0,mz:0,block:false,dodge:false,feint:false,tech:nu
 function fighter(i){return{i,x:i?1.15:-1.15,z:0,face:i?Math.PI:0,front:'L',vx:0,vz:0,st:100,score:0,gj:0,rounds:0,act:'idle',tech:null,t:0,dur:0,wind:0,actv:0,rec:0,aim:0,landed:false,weak:false,counter:0,isCounter:false,stale:{},buf:null,bufT:0,side:0,block:0,lastAtk:0,downs:0,moving:0,noStep:0,
   stats:{turn:0,head:0,trunk:0,punch:0,hits:0,thrown:0,landed:0,blocked:0,by:{}}}}
 export class Match{
-  constructor(o={}){this.o={roundTime:60,rest:8,gap:15,training:false,...o};this.r=rng(o.seed??Date.now());this.f=[fighter(0),fighter(1)];this.round=1;this.time=this.o.roundTime*FPS;this.phase='intro';this.pt=0;this.ev=[];this.frame=0;this.idle=0;this.winner=null;this.log=[]}
+  constructor(o={}){this.o={roundTime:60,rest:8,gap:15,training:false,...o};this.r=rng(o.seed??Date.now());this.f=[fighter(0),fighter(1)];this.f.forEach((f,i)=>f.mod={tempo:0,ausdauer:0,technik:0,...o.mods?.[i]});this.round=1;this.time=this.o.roundTime*FPS;this.phase='intro';this.pt=0;this.ev=[];this.frame=0;this.idle=0;this.winner=null;this.log=[]}
   emit(type,d={}){this.ev.push({type,frame:this.frame,...d})}
   takeEvents(){const e=this.ev;this.ev=[];return e}
   dist(){const[a,b]=this.f;return Math.hypot(a.x-b.x,a.z-b.z)}
@@ -72,8 +72,8 @@ export class Match{
   begin(f,act,dur){f.act=act;f.t=0;f.dur=dur;f.buf=null}
   attack(f,o,k){
     const T=TECH[k],s=f.stale[k]||0;f.weak=f.st<T.cost*.8;const mul=(f.weak?1.3:f.st<30?1.12:1)*(1+.14*Math.min(s,3));
-    f.isCounter=f.counter>0;f.act='attack';f.tech=k;f.t=0;f.wind=Math.max(8,Math.round(T.w*mul*(f.isCounter?.74:1)));f.actv=T.a;f.rec=Math.round(T.r*(f.weak?1.25:1));f.dur=f.wind+f.actv+f.rec;f.landed=false;f.clean=false;f.combo=0;f.buf=null;f.counter=0;
-    const cost=T.cost*(1+.3*Math.min(s,4))*(f.isCounter?.5:1);f.st=Math.max(0,f.st-cost);for(const q in f.stale)f.stale[q]=Math.max(0,f.stale[q]-.5);f.stale[k]=s+1;
+    f.isCounter=f.counter>0;f.act='attack';f.tech=k;f.t=0;f.wind=Math.max(8,Math.round(T.w*mul*(f.isCounter?.74:1)*(1-.012*f.mod.tempo)));f.actv=T.a;f.rec=Math.round(T.r*(f.weak?1.25:1));f.dur=f.wind+f.actv+f.rec;f.landed=false;f.clean=false;f.combo=0;f.buf=null;f.counter=0;
+    const cost=T.cost*(1+.3*Math.min(s,4))*(f.isCounter?.5:1)*(1-.018*f.mod.ausdauer);f.st=Math.max(0,f.st-cost);for(const q in f.stale)f.stale[q]=Math.max(0,f.stale[q]-.5);f.stale[k]=s+1;
     f.aim=Math.atan2(-(o.z-f.z),o.x-f.x);f.lastAtk=this.frame;f.stats.thrown++;(f.stats.by[k]??={n:0,hit:0,pts:0}).n++;this.idle=0;
     // Mitte des Schwungs: so weit nach vorn, dass der Tritt passt (nie durch den Gegner)
     const d=Math.hypot(o.x-f.x,o.z-f.z);f.lunge=clamp(d-T.min-(T.max-T.min)*.62,-.08,T.lunge);
@@ -82,7 +82,7 @@ export class Match{
     const fwd=()=>[Math.cos(f.face),-Math.sin(f.face)];
     if(f.counter>0)f.counter--;for(const k in f.stale)f.stale[k]=Math.max(0,f.stale[k]-1/110);
     // Ausdauer
-    const rate=f.act==='idle'?(f.moving?.10:.165):f.act==='block'?-.075:.02;f.st=clamp(f.st+rate,0,this.o.training?100:100);if(this.o.training&&f.st<60)f.st=100;
+    const rate=f.act==='idle'?(f.moving?.10:.165)*(1+.03*f.mod.ausdauer):f.act==='block'?-.075:.02;f.st=clamp(f.st+rate,0,this.o.training?100:100);if(this.o.training&&f.st<60)f.st=100;
     // Drehung zum Gegner
     const want=Math.atan2(-(o.z-f.z),o.x-f.x);let turn=((want-f.face+Math.PI*3)%(Math.PI*2))-Math.PI;
     const free=f.act==='attack'?(f.t<f.wind*.6?.10:0):f.act==='down'?0:.2;f.face+=clamp(turn,-free,free);
@@ -97,7 +97,7 @@ export class Match{
       else if(inp.block&&f.st>1){if(f.act!=='block'){this.begin(f,'block',1e9)}f.block=Math.min(20,f.block+1)}
       else if(f.act==='block')this.begin(f,'idle',0);
       if(f.act!=='block')f.block=0;
-      if(this.can(f)){const sp=(f.act==='block'?.45:1)*(f.st<25?.8:1);const v=inp.mx>0?1.9:inp.mx<0?-1.65:0;tvx=(cx*v-cz*inp.mz*1.15)*sp;tvz=(cz*v+cx*inp.mz*1.15)*sp;f.moving=inp.mx||inp.mz?1:0}
+      if(this.can(f)){const sp=(f.act==='block'?.45:1)*(f.st<25?.8:1)*(1+.01*f.mod.tempo);const v=inp.mx>0?1.9:inp.mx<0?-1.65:0;tvx=(cx*v-cz*inp.mz*1.15)*sp;tvz=(cz*v+cx*inp.mz*1.15)*sp;f.moving=inp.mx||inp.mz?1:0}
     }else{
       f.t++;
       switch(f.act){
@@ -131,13 +131,13 @@ export class Match{
     f.landed=true;
     if(o.act==='block'&&o.block>=4&&!T.breaks)return{f,o,T,key:f.tech,blocked:true};
     // Nur saubere Treffer zählen: zu weit weg oder zu nah streift der Fuß bloß
-    if(f.weak||along>T.max-.09||along<T.min+.1)return{f,o,T,key:f.tech,weak:true,graze:!f.weak};
+    const g=.09-.005*f.mod.technik;if(f.weak||along>T.max-g||along<T.min+g+.01)return{f,o,T,key:f.tech,weak:true,graze:!f.weak};
     const ch=(o.act==='attack'&&o.t<=o.wind+o.actv)||o.act==='feint';return{f,o,T,key:f.tech,ch,broken:o.act==='block'};
   }
   apply({f,o,T,key,blocked,weak,graze,ch,broken}){
     const ax=Math.cos(f.aim),az=-Math.sin(f.aim);
     const kb=(m)=>{o.vx+=ax*m*6.2;o.vz+=az*m*6.2};
-    if(blocked){o.st=Math.max(0,o.st-(T.spin?14:5));kb(T.push*.55);const perfect=o.block<=9;o.act='blockstun';o.t=0;o.dur=perfect?4:T.spin?17:8;o.counter=perfect?46:T.spin?26:34;if(perfect){o.st=Math.min(100,o.st+(T.spin?18:11));f.rec+=5;f.dur+=5}o.stats.blocked++;if(!T.spin){f.rec+=4;f.dur+=4}this.emit('block',{who:o.i,by:f.i,tech:key,perfect});return}
+    if(blocked){o.st=Math.max(0,o.st-(T.spin?14:5));kb(T.push*.55);const perfect=o.block<=9;o.act='blockstun';o.t=0;o.dur=perfect?4:T.spin?17:8;o.counter=(perfect?46:T.spin?26:34)+Math.round(1.5*o.mod.technik);if(perfect){o.st=Math.min(100,o.st+(T.spin?18:11));f.rec+=5;f.dur+=5}o.stats.blocked++;if(!T.spin){f.rec+=4;f.dur+=4}this.emit('block',{who:o.i,by:f.i,tech:key,perfect});return}
     if(weak){kb(.1);o.act='stun';o.t=0;o.dur=7;this.emit('weakhit',{who:f.i,tech:key,graze});return}
     f.clean=true;f.score+=T.pts;f.stats.landed++;f.stats.hits++;const by=f.stats.by[key];by.hit++;by.pts+=T.pts;
     if(T.spin)f.stats.turn+=T.pts;if(T.level==='head')f.stats.head+=T.pts;else if(key==='jirugi')f.stats.punch+=T.pts;else f.stats.trunk+=T.pts;

@@ -112,7 +112,7 @@ def smooth(v,F,n=2):
 for k,(p,f) in dict(hose=(HA,F),jacke=(JA,JF),body=(BP,BF),**{o['name']:g for o,g in zip(O,gearS)}).items():AO[k]=smooth(AO[k],f,6 if k in('hose','jacke') else 2)
 # ---------- Export je Detailstufe
 def export(lod):
-    k=[1,.42][lod];size=[2048,1024][lod];parts=[];tex={}
+    k=[1,.42,2.1][lod];size=[2048,1024,3072][lod];parts=[];tex={}
     # Stoff
     def cl(X,F,W,n,mo=()):
         p,f=bake.simplify(X,F,n);T=bake.bary(X,bake.tri(F),p,40,sdf.normals(p,f));t=bake.tri(F);w={a:bake.smp(v,t,T) for a,v in W.items()};return p,f,w,[bake.smp(m,t,T) for m in mo]
@@ -133,12 +133,15 @@ def export(lod):
         sz=size if gname!='hair' else size//4;at=bake.atlas([(m[1][0],m[1][1],sdf.normals(m[1][0],m[1][1])) for m in ms],sz,weights=[.62 if m[0]=='laces' else 1.35 if m[0]=='helm' else 1 for m in ms])
         ids=np.full((sz,sz),-1,np.int32);ba=np.zeros((sz,sz,3),np.float32);base=0;NM=np.zeros((sz,sz,3),np.float32);NM[...,2]=1;AL=np.ones((sz,sz,3),np.float32);OR=np.ones((sz,sz,3),np.float32)
         for (nm,(p,f,w,mo),(hp,hf)),(vm,uf,uv) in zip(ms,at):
-            q=p[vm];N0=sdf.normals(p,f);n=N0[vm];ids[:]=-1;bake.raster(uv,uf,sz,ids,ba);y,x=np.where(ids>=0);t=ids[y,x];B=ba[y,x].astype(float);B=np.clip(B,0,1);B/=B.sum(1)[:,None];tx=(q[uf[t]]*B[:,:,None]).sum(1);tn=(n[uf[t]]*B[:,:,None]).sum(1);tn/=np.linalg.norm(tn,axis=1)[:,None]+1e-9
-            HNn=sdf.normals(hp,hf);d,i=bake.cKDTree(hp).query(tx,6,workers=2);ok=(HNn[i]*tn[:,None]).sum(2)>(.42 if gname=='cloth' else .15);ww=ok/(d+.0009)**2+1e-9;ww/=ww.sum(1)[:,None];hn=(HNn[i]*ww[:,:,None]).sum(1);bad=~ok.any(1);hn[bad]=tn[bad];hn/=np.linalg.norm(hn,axis=1)[:,None]+1e-9
-            T,Bt=bake.tangent(q,tn,uv,uf,t);NM[y,x]=bake.encode(T,Bt,tn,hn);a=(AO['hoseB' if 0 else nm][i]*ww).sum(1);OR[y,x,0]=a;OR[y,x,1]=.95;OR[y,x,2]=float(nm=='jacke')
-            if gname=='gear':
-                o=next(o for o in O if o['name']==nm);C,tm,r=o['col'](tx);AL[y,x]=C;OR[y,x,1]=r;OR[y,x,2]=tm
-            m=np.zeros((sz,sz),bool);m[y,x]=True
+            q=p[vm];N0=sdf.normals(p,f);n=N0[vm];ids[:]=-1;bake.raster(uv,uf,sz,ids,ba);yy_,xx_=np.where(ids>=0)
+            HNn=sdf.normals(hp,hf);tr_=bake.cKDTree(hp)
+            for c_ in range(0,len(yy_),1000000):
+                y=yy_[c_:c_+1000000];x=xx_[c_:c_+1000000];t=ids[y,x];B=ba[y,x].astype(float);B=np.clip(B,0,1);B/=B.sum(1)[:,None];tx=(q[uf[t]]*B[:,:,None]).sum(1);tn=(n[uf[t]]*B[:,:,None]).sum(1);tn/=np.linalg.norm(tn,axis=1)[:,None]+1e-9
+                d,i=tr_.query(tx,6,workers=2);ok=(HNn[i]*tn[:,None]).sum(2)>(.42 if gname=='cloth' else .15);ww=ok/(d+.0009)**2+1e-9;ww/=ww.sum(1)[:,None];hn=(HNn[i]*ww[:,:,None]).sum(1);bad=~ok.any(1);hn[bad]=tn[bad];hn/=np.linalg.norm(hn,axis=1)[:,None]+1e-9
+                T,Bt=bake.tangent(q,tn,uv,uf,t);NM[y,x]=bake.encode(T,Bt,tn,hn);a=(AO['hoseB' if 0 else nm][i]*ww).sum(1);OR[y,x,0]=a;OR[y,x,1]=.95;OR[y,x,2]=float(nm=='jacke')
+                if gname=='gear':
+                    o=next(o for o in O if o['name']==nm);C,tm,r=o['col'](tx);AL[y,x]=C;OR[y,x,1]=r;OR[y,x,2]=tm
+            m=np.zeros((sz,sz),bool);m[yy_,xx_]=True
             tex.setdefault(gname,[None]*4)
             if tex[gname][3] is None:tex[gname][3]=np.zeros((sz,sz),bool)
             tex[gname][3]|=m
@@ -179,4 +182,4 @@ def write(lod,parts,tex):
         if orm is not None:wr(g+'_o',orm,88)
     log('geschrieben',lod,'Punkte',tv,'Dreiecke',tf,'KB',off>>10)
 if __name__=='__main__':
-    for l in(0,1):export(l)
+    for l in map(int,os.environ.get('LODS','0,1,2').split(',')):export(l)

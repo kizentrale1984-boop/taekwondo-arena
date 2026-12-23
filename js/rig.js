@@ -41,7 +41,7 @@ export class Rig{
   }
   reset(){this.fig.cloth?.reset();for(const S of'LR')this.feet[S].init=false;this.sp.forEach(s=>s[2].p=null);this.key='';this.imp.set(0,0,0);this.impV.set(0,0,0)}
   // Treffer-Impuls (Richtung im Kämpferraum)
-  hit(x,z,s){this.impV.x+=x*s;this.impV.z+=z*s;this.push=Math.abs(z)>.3?Math.sign(z):0;this.twistV+=(z?Math.sign(z):1)*s*34;this.shake=1}
+  hit(x,z,s,tech,pow){this.pw=pow?clamp(.62+pow/52,.7,1.7):.8;this.by=tech;this.impV.x+=x*s;this.impV.z+=z*s;this.push=Math.abs(z)>.3?Math.sign(z):0;this.twistV+=(z?Math.sign(z):1)*s*34;this.shake=1}
   // f: Kämpfer aus der Kampflogik; o: {target:V3|null, show:'bow'|'win'|'lose'|'att'|null, showT}
   update(f,dt,o={}){
     this.time+=dt;const A=f.act,st=mSTANCE[f.front];let key=A+(A==='attack'?f.lastAtk:'')+(o.show||''),move=null,p=0,mir=false,s0=st,s1=st,flip=false;
@@ -55,7 +55,9 @@ export class Rig{
         p=Math.min(3,p+(o.alpha||0)/60);
         const canon=m.front?mSTANCE.R:STANCE,end=flip?mSTANCE.R:canon;evalMove(n,p,canon,end,this.tmp);if(mir)mirror(this.tmp,this.tgt);else this.tgt.set(this.tmp);this.kick=kick;this.p=p;this.tech=n0;
       }else if(A==='stun'||A==='down'||A==='getup'||A==='lean'){
-        const n=A==='stun'?(f.hitHead?'hitHead':'hitBody'):A;const m=MOVES[n];p=m.abs?f.t/FPS:f.t/f.dur*3;if(n==='down')p=Math.min(p,3.6);const mm=f.front==='R';evalMove(n,p,STANCE,STANCE,this.tmp);if(mm)mirror(this.tmp,this.tgt);else this.tgt.set(this.tmp);
+        const n=A==='stun'?(f.hitHead?(this.by==='naeryo'?'hitTop':'hitHead'):'hitBody'):A==='down'?(this.by==='naeryo'?'downF':this.push?'downS':'down'):A;const m=MOVES[n];p=m.abs?f.t/FPS:f.t/f.dur*3;if(A==='down')p=Math.min(p,3.6);const mm=n==='downS'?this.push<0:f.front==='R';evalMove(n,p,STANCE,STANCE,this.tmp);
+        // je härter der Treffer, desto weiter wirft es ihn aus der Kampfstellung
+        if(A==='stun'){const k=this.pw||1;for(let i=0;i<=C.hyaw;i++)this.tmp[i]=STANCE[i]+(this.tmp[i]-STANCE[i])*(i===C.py?Math.min(1.25,k):Math.min(1.45,k))}if(mm)mirror(this.tmp,this.tgt);else this.tgt.set(this.tmp);
         // Kopf und Oberkörper kippen in die Richtung, in die der Tritt sie schiebt
         if(A==='stun'&&this.push&&this.push!==(mm?-1:1))for(const k of[C.puz,C.cuz,C.huz,C.hyaw])this.tgt[k]=-this.tgt[k];
       }else if(A==='block'||A==='blockstun'){this.tgt.set(mBLOCK[f.front])}
@@ -65,7 +67,7 @@ export class Rig{
     // Wird ein Tritt unterbrochen, behält das Bein seine Haltung und sinkt gleichmäßig zum Boden
     if(!(A==='attack'||A==='feint'||A==='down'||A==='getup'))for(const b of[C.Rk,C.Lk])for(let i=b+1;i<=b+10;i++)this.tgt[i]=this.cur[i];
     // Trägheit: Sprung zwischen zwei Haltungen weich ausklingen lassen
-    if(key!==this.key){for(let i=0;i<NC;i++){let d=this.cur[i]-this.tgt[i];if(YAW.has(i))d=wrap(d);this.off[i]=d}this.key=key;this.blend=0;this.lt=null;this.bd=A==='stun'?.1:A==='attack'?.13:A==='down'?.1:.2;if(o.show)this.bd=.45}
+    if(key!==this.key){for(let i=0;i<NC;i++){let d=this.cur[i]-this.tgt[i];if(YAW.has(i))d=wrap(d);this.off[i]=d}this.key=key;this.blend=0;this.lt=null;this.bd=A==='stun'?.1:A==='attack'?.13:A==='down'?.1:A==='getup'?.4:.2;if(o.show)this.bd=.45}
     this.blend+=dt;const bw=1-ss(0,this.bd,this.blend),bl=1-ss(0,Math.max(this.bd,A==='stun'?.3:.24),this.blend),c=this.cur;for(let i=0;i<NC;i++)c[i]=this.tgt[i]+this.off[i]*(i>=C.Rk&&i<=C.Lft?bl:bw);
     if(this.fr>.01){const l=IDLE[this.id0??=Math.random()<.5?0:1],u=(this.time*.85+(this.t00??=Math.random()*9))*l.hz%l.n,i=u|0,k=u-i,j=(i+1)%l.n,mi=f.front==='R'?-1:1;for(const[n,v]of l.c){const x=v[i]+(v[j]-v[i])*k,h=n[1]==='h',y=n.endsWith('yaw'),z=n.endsWith('z'),m=mi<0&&h?(n[0]==='L'?'R':'L')+n.slice(1):n;c[C[m]]+=clamp(x,y?-14:-.12,y?14:.12)*(y?.45:h?.6:.5)*(y||z?mi:1)*this.fr*(A==='block'?.35:1)}}
     // Federn für Aufprall und Bewegung

@@ -14,7 +14,9 @@ export const STYLES={
   technik:{name:'Techniker',a:.95,c:1,d:.06,w:{dollyoH:1.6,naeryo:1.6,huryeo:2,dwit:1.2,ap:.6}},
 };
 export class AI{
-  constructor(i,level='mittel',seed=1,style){this.i=i;this.L={...(typeof level==='string'?LEVELS[level]:level)};{const k=Object.keys(STYLES);this.st=STYLES[style]||STYLES[k[Math.floor(rng(seed*31+7)()*k.length)]];this.L.aggr*=this.st.a;this.L.counter*=this.st.c}this.r=rng(seed*7919+13);this.mem=[];this.think=0;this.plan=null;this.hold=0;this.mx=0;this.mz=0;this.seen=null;this.resp=null;this.habits={};this.style={dist:1.85+this.r()*.15+this.st.d};this.style2=this.r()}
+  constructor(i,level='mittel',seed=1,style,o={}){this.i=i;this.L={...(typeof level==='string'?LEVELS[level]:level)};{const k=Object.keys(STYLES);this.st=STYLES[style]||STYLES[k[Math.floor(rng(seed*31+7)()*k.length)]];this.L.aggr*=this.st.a;this.L.counter*=this.st.c}this.r=rng(seed*7919+13);this.mem=[];this.think=0;this.plan=null;this.hold=0;this.mx=0;this.mz=0;this.seen=null;this.resp=null;this.habits={...o.habits};this.tr=o.trait||'';if(this.tr==='finten')this.L.feint=Math.min(.6,this.L.feint*2.6+.12);if(this.tr==='kopf')this.st={...this.st,w:{...this.st.w,dollyoH:(this.st.w.dollyoH||1)*2.2,naeryo:(this.st.w.naeryo||1)*1.8}};if(this.tr==='dreh')this.L.spin*=1.9;if(this.tr==='schnell')this.L.think*=.8;this.style={dist:1.85+this.r()*.15+this.st.d};this.style2=this.r()}
+  // Lieblingstritt des Spielers: Anteil an allem, was der Gegner bisher von ihm gesehen hat
+  read(){let s=0,b=null;for(const k in this.habits){s+=this.habits[k];if(!b||this.habits[k]>this.habits[b])b=k}return s>=5?{k:b,p:this.habits[b]/s}:null}
   // Was man von außen sieht: Bewegungsart ohne genaue Technik, erst ab der halben Ausholbewegung erkennbar
   observe(m){const o=m.f[1-this.i];let look='idle';if(o.act==='attack'){const k=o.t/o.wind;look=o.t>o.wind+o.actv?'recover':k<.3?'start':o.tech}else if(o.act==='feint')look=o.t<16?'start':'recover';else look=o.act;
     this.mem.push({x:o.x,z:o.z,look,id:o.lastAtk,vx:o.vx,vz:o.vz});if(this.mem.length>60)this.mem.shift()}
@@ -29,7 +31,10 @@ export class AI{
       if(T&&this.answered!==v.id&&d<T.max+.55){this.answered=v.id;this.habits[v.look]=(this.habits[v.look]||0)+1;
         const p=L.defend+Math.min(.32,.05*Math.max(0,(this.habits[v.look]||0)-2));if(r()<p){const x=r();let a;
           if(r()<L.err)a=x<.5?'block':'lean';else if(T.breaks)a=x<.55?'hop':x<.85?'side':'lean';else if(T.level==='head')a=x<.4?'lean':x<.75?'block':'hop';else if(T.spin)a=x<.45?'side':x<.8?'hop':'block';else a=x<.45?'block':x<.7?'hop':'side';this.resp={a,t:0}}}
-      else if(v.look==='start'&&d<1.9&&r()<L.defend*.3)this.resp={a:'block',t:0};
+      else if(v.look==='start'&&d<1.9){const h=this.read();
+        // Wer immer dasselbe tritt, wird durchschaut: die passende Abwehr kommt schon beim Ausholen
+        if(h&&h.p>.42&&r()<L.defend*(h.p-.25)*1.1){const T=TECH[h.k];this.resp={a:T.breaks?'hop':T.level==='head'?'lean':'block',t:0};this.answered=v.id;this.habits[h.k]*=.97}
+        else if(r()<L.defend*.3)this.resp={a:'block',t:0}}
       else if(v.look==='recover'&&d<1.95&&r()<L.counter*.5&&this.punished!==v.id){this.punished=v.id;this.plan={k:this.pick(me,d,true)}}
       this.lastLook=v.look}
     if(this.resp){const q=this.resp;q.t++;if(q.a==='block'){inp.block=true;if(q.t>20)this.resp=null}else{inp.dodge=true;inp.mx=q.a==='hop'?-1:0;inp.mz=q.a==='side'?(r()<.5?1:-1):0;this.resp=null}
@@ -40,6 +45,8 @@ export class AI{
     const sum=me.score+m.f[1-this.i].score;if(sum!==this.sum){if(this.sum!==undefined&&sum>this.sum){this.calm=L.calm*(.6+r()*.8);if(r()<.85)this.plan=null}this.sum=sum}if(m.round!==this.rd){this.rd=m.round;this.calm=L.calm*(1.2+r()*.8)}if(this.calm>0)this.calm--;
     // Kombination nach eigenem Treffer
     if(me.act==='attack'&&me.clean&&me.t===me.wind+me.actv+Math.round(me.rec*.6)&&me.st>40&&d<1.7&&r()<L.combo){let k=this.pick(me,d,false);if(k!==me.tech){inp.tech=k;return inp}}
+    // Eigenheiten: Sperrer stoppen Angreifer mit dem Seitwärtstritt
+    if(this.tr==='sperre'&&!this.plan&&!this.calm&&m.can(me)&&me.st>30&&d>1.15&&d<1.62&&(v.vx*(me.x-v.x)+v.vz*(me.z-v.z))>.9&&r()<.05+.10*L.defend)this.plan={k:'yop'};
     // --- Eigene Absicht
     if(--this.think<=0){this.think=L.think*(.7+r()*.8);this.errD=(r()-.5)*2*L.range;this.decide(m,me,v,d)}
     inp.mx=this.mx;inp.mz=this.mz;
@@ -56,7 +63,7 @@ export class AI{
     let s=0;for(const k in w)s+=w[k];let x=r()*s;for(const k in w)if((x-=w[k])<=0)return k;return'dollyo'}
   decide(m,me,v,d){const L=this.L,r=this.r,o=m.f[1-this.i];
     const edge=Math.max(Math.abs(me.x),Math.abs(me.z),(Math.abs(me.x)+Math.abs(me.z))/Math.SQRT2);const lead=me.score-o.score,late=m.time<15*FPS;
-    let want=this.style.dist+(this.calm>0?.32:0)+(me.st<L.save?.4:0)+(late&&lead>0?.2:0);let aggr=L.aggr*(this.calm>0?.12:1)*(me.st<L.save?.22:1)*(late&&lead<0?1.5:1)*(m.idle>5*FPS?2.2:1);
+    let want=this.style.dist+(this.calm>0?.32:0)+(me.st<L.save?.4:0)+(late&&lead>0?.2:0);let aggr=L.aggr*(this.calm>0?.12:1)*(me.st<L.save?.22:1)*(late&&lead<0?1.5:1)*(m.idle>5*FPS?2.2:1);if(this.tr==='nerven'&&lead<=-3){aggr*=1.7;this.L.err=Math.max(this.L.err,.22)}if(this.tr==='verwalter'&&lead>=3){aggr*=.5;want+=.22}if(this.tr==='spaet'&&m.time<20*FPS)aggr*=1.6;
     this.mz=0;if(d>want+.18)this.mx=1;else if(d<want-.3)this.mx=r()<.75?-1:0;else this.mx=r()<.25?1:r()<.3?-1:0;
     if(r()<.2)this.mz=r()<.5?1:-1;
     if(edge>RING-1.05){const out=(me.x*(px=>px)(Math.cos(me.face))+me.z*-Math.sin(me.face));if(out<0){this.mx=Math.max(this.mx,r()<.85?1:0)}this.mz=0;const s=-Math.sin(me.face)*-1,c=Math.cos(me.face);const lx=s,lz=c;const dt=lx*me.x+lz*me.z;if(r()<.6)this.mz=dt>0?-1:1}

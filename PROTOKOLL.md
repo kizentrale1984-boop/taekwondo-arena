@@ -37,3 +37,4 @@ Start (Befehl `date`): 2026-12-23 12:37:23
 | 19:16 | Echte Bewegungsaufnahmen für vier Tritte und das Stehen, Stoffsimulation für Jacke und Hose, Grafikstufe oben in den Einstellungen | functional 54 ok, soak 9 Kämpfe ohne Fehler |
 | 20:11 | Haut mit Poren in doppelter Auflösung, Schweiß, Röte, Trefferspuren, feinere Brauen und Wimpern, Mundhöhle, Helm ohne Zacken | functional 54 ok, soak 7 Kämpfe ohne Fehler |
 | 20:54 | Fauststoß aus echter Aufnahme, Drehtritte und Naeryo Chagi mit echter Rumpf- und Armbewegung | functional 54 ok, soak 6 Kämpfe ohne Fehler |
+| 21:21 | Stufe Ultra, feinere Figuren, Gamepad, neue Stürze, Einlauf, Siegerehrung, Betreuer, Fahnen, Handylichter, klügere Gegner, Karriere, Trainer-Lektionen, Ansager | functional 65 ok, soak 5 Kämpfe ohne Fehler |

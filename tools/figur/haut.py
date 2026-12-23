@@ -61,7 +61,7 @@ def skin_parts(b,BP,BF,bu,AO,BI,pack4,GX,size,tex,lod):
     for k in names:nd=np.zeros_like(P);nd[bu]=nn(ex[k])-N[bu];mo.append((ex[k][sr],nd[sr]))
     parts.append(dict(name='kopf',mat='skin',P=X,N=Nn,uv=uu,F=f,si=si,sw=sw,morph=mo,mnames=names))
     # Texturraum füllen: äußerste Fläche gewinnt
-    S=[2048,1024][lod];C=q[f%len(P)] if False else (X-e);fn=np.cross(C[f[:,1]]-C[f[:,0]],C[f[:,2]]-C[f[:,0]]);cc=C[f].mean(1);rad=np.c_[cc[:,0]+.085,cc[:,1]*0,cc[:,2]];out=((fn*rad).sum(1)>0)&(~sp)&(np.ptp(UV[f][:,:,0],axis=1)<.5);r=np.hypot(cc[:,0]+.085,cc[:,2]);o=np.where(out)[0];o=o[np.argsort(r[o])]
+    S=[2048,1024,2048][lod];C=q[f%len(P)] if False else (X-e);fn=np.cross(C[f[:,1]]-C[f[:,0]],C[f[:,2]]-C[f[:,0]]);cc=C[f].mean(1);rad=np.c_[cc[:,0]+.085,cc[:,1]*0,cc[:,2]];out=((fn*rad).sum(1)>0)&(~sp)&(np.ptp(UV[f][:,:,0],axis=1)<.5);r=np.hypot(cc[:,0]+.085,cc[:,2]);o=np.where(out)[0];o=o[np.argsort(r[o])]
     ids,ba=bake.raster(UV,f[o],S);y,x=np.where(ids>=0);t=o[ids[y,x]];B=np.clip(ba[y,x].astype(float),0,1);B/=B.sum(1)[:,None];at=lambda A:(A[f[t]]*(B[:,:,None] if A.ndim>1 else B)).sum(1)
     p=at(C);nr=at(Nn);nr/=np.linalg.norm(nr,axis=1)[:,None];a=at(ao[sr]);muv=(b['UV'][ft[t]]*B[:,:,None]).sum(1);lip=mask('mpfb_lips.jpg',muv);lid=mask('mpfb_eyelids.jpg',muv);ear=mask('mpfb_ears.jpg',muv)
     gz=np.zeros((48,48));cn=np.zeros((48,48));gi=(np.clip((y+.5)/S*48,0,47.99).astype(int),np.clip((x+.5)/S*48,0,47.99).astype(int));np.add.at(gz,gi,p[:,2]);np.add.at(cn,gi,1);gg=np.where(cn>0,gz/np.maximum(cn,1),0);gg=bake.dilate(gg[...,None].repeat(3,2),cn>0,48)[...,0]
@@ -123,7 +123,7 @@ def skin_parts(b,BP,BF,bu,AO,BI,pack4,GX,size,tex,lod):
         si,sw=pack4({q_:z[u][vm] for q_,z in W.items()},len(vm));parts.append(dict(name=k_,mat='limb',P=X2[vm],N=n2_[vm],uv=uv2,F=uf,si=si,sw=sw,morph=[]))
     fl=np.zeros((sz,sz,3),np.float32);fl[...,2]=1;tex['limb']=[fl,bake.dilate(AL,MM)*.5,bake.dilate(OR,MM),MM]
     # ---------- Augen
-    r=lm['r'];nu,nv=(28,16) if lod==0 else (18,10)
+    r=lm['r'];nu,nv=(28,16) if lod!=1 else (18,10)
     for S_,sg in(('L',-1),('R',1)):
         c=np.array([lm['eye'][0],lm['eye'][1],sg*lm['eye'][2]])+e;V=[];
         for j in range(nv+1):

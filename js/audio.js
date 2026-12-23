@@ -32,6 +32,12 @@ export const S={
   whoosh(p=.5){if(!ac)return;p>.55?play(any('schwer',3),.3+.3*p,{r:.95+R()*.15,wet:.12}):play(any('zug',5),.28+.4*p,{r:.9+R()*.25,wet:.1})},
   whiff(){if(!ac)return;play(any('zug',5),.3,{r:.8+R()*.15,wet:.1})},
   step(){if(!ac)return;play(any('schritt',6),.07+R()*.05,{r:.85+R()*.3,wet:.12})},
+  // tiefer Druck unter harten Treffern, den man eher spürt als hört
+  wucht(p=.6){if(!ac)return;const t=now();tone(t,'sine',92,38,.17,.30*p,.004,.12)},
+  // Herzschlag, wenn die Kraft fast weg ist
+  herz(){if(!ac)return;tone(now(),'sine',62,44,.10,.17,.008);tone(now()+.17,'sine',56,40,.12,.12,.008)},
+  // Fans klatschen im Takt für ihre Seite
+  klatsch(x=0,n=3){if(!ac||!ready)return;for(let i=0;i<n;i++)for(let k=0;k<3;k++)play(any('leicht',4),.10,{r:2.1+R()*.5,wet:.7,when:i*.36+R()*.035,pan:x*.8+R()*.3-.15,dur:.12})},
   fall(){if(!ac)return;play(any('sturz',3),1,{r:.95+R()*.1,wet:.45})},
   tick(){if(!ac)return;tone(now(),'sine',1250,1240,.05,.09)},
   ui(){if(!ac)return;play(any('block',4),.22,{r:1.7,wet:.08,pan:0,dur:.09})},

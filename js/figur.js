@@ -1,5 +1,6 @@
 // Lädt die Kämpfermodelle (gebaut mit tools/figur) und setzt daraus bewegliche 3D-Figuren zusammen.
 import * as T from '../lib/three.min.js';
+import {BOUNCE,bounceShader} from './ultra.js';
 import {sweatU,sweatShader} from './schweiss.js';
 import {clothNet,Cloth,clothShader} from './stoff.js';
 const cache={},base=new URL('../data/',import.meta.url);
@@ -27,7 +28,7 @@ export async function loadBody(sex,lod=0){
       g.setIndex(new T.BufferAttribute(I,1));g.boundingSphere=new T.Sphere(new T.Vector3(0,1,0),3);g.userData.names=ps[0].mnames;geos[mat]=g;
       if(mat==='gear'){let q0=0;for(const p of ps){if(p.name==='belt'){const h=g.clone();h.setIndex(new T.BufferAttribute(I.slice(q0,q0+p.ni),1));h.boundingSphere=g.boundingSphere;geos.beltR=h}q0+=p.ni}}}
     // Bilder: Falten und Nähte (n), Verschattung/Rauheit/Teamfarbe (o), Farbe (a)
-    const L=new T.TextureLoader(),tex={};const get=(n,srgb)=>new Promise((ok,no)=>L.load(new URL(`fig_${k}_${n}.webp`,base).href,t=>{if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=lod?4:8;tex[n]=t;ok()},undefined,()=>no(new Error('Bild fehlt: '+n))));
+    const L=new T.TextureLoader(),tex={};const get=(n,srgb)=>new Promise((ok,no)=>L.load(new URL(`fig_${k}_${n}.webp`,base).href,t=>{if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=lod===1?4:lod===2?16:8;tex[n]=t;ok()},undefined,()=>no(new Error('Bild fehlt: '+n))));
     await Promise.all(['cloth_n','cloth_o','gear_n','gear_o','hair_n','hair_o','skin_n','skin_o','skin_a','limb_o','limb_a'].map(n=>get(n)).concat(get('gear_a',true)));
     const id={};meta.bones.forEach((b,i)=>id[b.n]=i);
     return {meta,geos,tex,id,bones:meta.bones,lm:meta.lm,s:meta.s,sex,lod};
@@ -52,7 +53,7 @@ function patch(m,{h,freq=1000,amp=0,color='',pars='',light=''}){
 if(fade>0.){float h0=hgt(vRest);vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);float hx=hgt(vRest+dFdx(vRest))-h0,hy=hgt(vRest+dFdy(vRest))-h0;
 vec3 r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 gr=sign(dt)*(hx*r1+hy*r2);normal=normalize(abs(dt)*normal-gr*${amp.toFixed(6)}*fade);}}`);
     if(light)f=light(f);
-    s.fragmentShader=f;if(m.userData.sw)sweatShader(s,m.userData.sw,m.userData.face)};
+    s.fragmentShader=bounceShader(f);s.uniforms.uBn=BOUNCE.uBn;if(m.userData.sw)sweatShader(s,m.userData.sw,m.userData.face)};
   const key=[h,freq,amp,color,light&&light.name].join('|');m.customProgramCacheKey=()=>key+(m.userData.cl?'|stoff':'')+(m.userData.unter?'|unter':'')+(m.userData.sw?'|sw'+(m.userData.face?1:0):'');return m}
 // Haut: Licht läuft an der Schattengrenze weich und rötlich aus (wie echtes Unterhautgewebe)
 function skinLight(f){const c=T.ShaderChunk.lights_physical_pars_fragment.replace(/float dotNL = saturate\( dot\( geometryNormal, directLight\.direction \) \);\s*vec3 irradiance = dotNL \* directLight\.color;/,'float nl0=dot(geometryNormal,directLight.direction);float dotNL=saturate(nl0);vec3 wr=vec3(.26,.13,.10);vec3 irradiance=saturate((nl0+wr)/(1.+wr))*directLight.color;').replace(/reflectedLight\.directSpecular \+= irradiance \*/,'reflectedLight.directSpecular += dotNL * directLight.color *');return f.replace('#include <lights_physical_pars_fragment>',c)}
@@ -67,12 +68,14 @@ export function makeFigure(body,o){
   const AOC='float aoC=texture2D(aoMap,vAoMapUv).r;';
   const m={};
   const weave='vec3 q=p*1150.;return sin(q.x+q.z)*sin(q.y)*.55+ns(p*240.)*.5;';
-  m.cloth=patch(S({color:ref?0xaec6e2:0xf4f3ef,...orm('cloth'),normalScale:nv(1.15),side:2,envMapIntensity:.75}),{h:q>1?weave:'',freq:1150,amp:.00018,color:AOC+`diffuseColor.rgb*=mix(vec3(.76,.77,.80),vec3(1.),smoothstep(.1,.85,aoC));`+(ref?'float hB=texture2D(aoMap,vAoMapUv).b;diffuseColor.rgb=mix(vec3(.018,.024,.045)*(.4+.6*aoC),diffuseColor.rgb,smoothstep(.4,.6,hB));':'')});
-  m.gear=patch(S({color:0xffffff,map:X.gear_a,...orm('gear'),envMapIntensity:.95}),{h:q>1?'return ns(p*620.)+.5*ns(p*1500.);':'',freq:620,amp:.00016,pars:'uniform vec3 uTeam,uBelt,uKr;varying float vKd;',color:`vec3 gO=texture2D(roughnessMap,vRoughnessMapUv).rgb;diffuseColor.rgb*=mix(vec3(1.),uTeam,smoothstep(.25,.75,gO.b));if(vKd>.5&&vKd<2.5){float lq=clamp(dot(diffuseColor.rgb,vec3(.33))/.03,.5,1.4);float tp=step(.12,diffuseColor.r-diffuseColor.b);if(vKd<1.5)diffuseColor.rgb=mix(uBelt*lq,diffuseColor.rgb,tp*step(dot(uBelt,vec3(1.)),.05));else diffuseColor.rgb=uKr*lq;}diffuseColor.rgb*=mix(vec3(.55),vec3(1.),smoothstep(.1,.9,gO.r));`});
+  // „Ultra“: feiner Faserflaum auf dem Baumwollstoff, dünner Lack auf dem Leder
+  const S2=p=>q>2?new T.MeshPhysicalMaterial({...p,sheen:.16,sheenRoughness:.55,sheenColor:new T.Color(.9,.93,1)}):S(p),S3=p=>q>2?new T.MeshPhysicalMaterial({...p,clearcoat:.28,clearcoatRoughness:.34}):S(p);
+  m.cloth=patch(S2({color:o.cloth&&ref?o.cloth:ref?0xaec6e2:0xf4f3ef,...orm('cloth'),normalScale:nv(1.15),side:2,envMapIntensity:.75}),{h:q>1?weave:'',freq:1150,amp:.00018,color:AOC+`diffuseColor.rgb*=mix(vec3(.76,.77,.80),vec3(1.),smoothstep(.1,.85,aoC));`+(ref?'float hB=texture2D(aoMap,vAoMapUv).b;diffuseColor.rgb=mix(vec3(.018,.024,.045)*(.4+.6*aoC),diffuseColor.rgb,smoothstep(.4,.6,hB));':'')});
+  m.gear=patch(S3({color:0xffffff,map:X.gear_a,...orm('gear'),envMapIntensity:.95}),{h:q>1?'return ns(p*620.)+.5*ns(p*1500.);':'',freq:620,amp:.00016,pars:'uniform vec3 uTeam,uBelt,uKr;varying float vKd;',color:`vec3 gO=texture2D(roughnessMap,vRoughnessMapUv).rgb;diffuseColor.rgb*=mix(vec3(1.),uTeam,smoothstep(.25,.75,gO.b));if(vKd>.5&&vKd<2.5){float lq=clamp(dot(diffuseColor.rgb,vec3(.33))/.03,.5,1.4);float tp=step(.12,diffuseColor.r-diffuseColor.b);if(vKd<1.5)diffuseColor.rgb=mix(uBelt*lq,diffuseColor.rgb,tp*step(dot(uBelt,vec3(1.)),.05));else diffuseColor.rgb=uKr*lq;}diffuseColor.rgb*=mix(vec3(.55),vec3(1.),smoothstep(.1,.9,gO.r));`});
   m.gear.userData.team={value:new T.Color(TEAM[o.team]??TEAM.blue)};m.gear.userData.belt={value:new T.Color(o.belt??0x0b0c10)};m.gear.userData.kr={value:new T.Color((o.belt??0x0b0c10)===0x0b0c10?0x0b0c10:0xe9e7e0)};
   m.skin=patch(S({color:0xffffff,...orm('skin'),normalScale:nv(1),envMapIntensity:.7}),{h:q>1?'return ns(p*900.)+.6*ns(p*2100.);':'',freq:900,amp:.00010,light:q>0?skinLight:''});
   m.limb=patch(S({color:0xd9a583,map:X.limb_a,aoMap:X.limb_o,roughnessMap:X.limb_o,roughness:1,envMapIntensity:.7}),{light:q>0?skinLight:'',color:'diffuseColor.rgb=diffuse*pow(sampledDiffuseColor.rgb*2.,vec3(2.2));'});
-  m.limb.userData.unter=true;const eb=body.bones[body.id.eyeL]?.pos||[0,1.6,0],sw=sweatU(T,[eb[0],eb[1],0],body.lm?.mouth?[body.lm.mouth[0],body.lm.mouth[1],body.lm.corner[0],body.lm.corner[2]]:[.034,-.07,.018,.024]);if(q>0&&!ref){m.skin.userData.sw=m.limb.userData.sw=sw;m.skin.userData.face=true}
+  m.limb.userData.unter=true;const eb=body.bones[body.id.eyeL]?.pos||[0,1.6,0],sw=sweatU(T,[eb[0],eb[1],0],body.lm?.mouth?[body.lm.mouth[0],body.lm.mouth[1],body.lm.corner[0],body.lm.corner[2]]:[.034,-.07,.018,.024]);if(q>0&&o.sim!==false){m.skin.userData.sw=m.limb.userData.sw=sw;m.skin.userData.face=true}
   m.eye=S({color:0xffffff,roughness:.09,envMapIntensity:1.1});
   m.hair=patch(S({color:o.hair||0x1a120d,...orm('hair'),roughness:.52,normalScale:nv(1.3),envMapIntensity:.8,side:2}),{color:AOC+'diffuseColor.rgb*=(.35+.65*aoC)*(.7+.6*ns(vRest*vec3(420.,30.,420.)));'});
   m.belt=S({color:0x101218,roughness:.7});m.lash=S({color:0x120a07,roughness:.7,alphaMap:LT??=lashTex(),transparent:true,alphaTest:.04,depthWrite:false,side:2});m.teeth=S({color:0xded6c6,roughness:.22});m.tongue=S({color:0x8c3f3f,roughness:.35});
@@ -93,5 +96,5 @@ export function makeFigure(body,o){
     legs(bl,br,cl,cr){if(hose){const I=hose.morphTargetInfluences;I[0]=bl;I[1]=br;I[2]=cl;I[3]=cr}},
     dispose(){for(const k in m){if(k==='skin'||k==='eye')m[k].map?.dispose();m[k].dispose()}skel.dispose()}};
   // Stoffsimulation: am Handy mit gröberem Netz, auf „Niedrig“ ohne
-  if(q>0&&!ref&&meshes.cloth&&o.cloth!==false){body.net||clothNet(body,q>1?.045:.062);fig.cloth=new Cloth(fig,{it:q>1?5:4,hz:q>1?110:62});const u={value:fig.cloth.tex};m.cloth.userData.cl=u;const d=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:2});d.onBeforeCompile=s=>clothShader(s,u);d.customProgramCacheKey=()=>'stoffschatten';meshes.cloth.customDepthMaterial=d;const od=fig.dispose;const cl=fig.cloth;cl.off=()=>{cl.data.fill(0);cl.tex.needsUpdate=true;fig.cloth=null};fig.dispose=()=>{od();cl.dispose();d.dispose()}}
+  if(q>0&&(!ref||q>1)&&meshes.cloth&&o.cloth!==false&&o.sim!==false){body.net||clothNet(body,q>2?.034:q>1?.045:.062);fig.cloth=new Cloth(fig,{it:q>2?7:q>1?5:4,hz:q>2?150:q>1?110:62});const u={value:fig.cloth.tex};m.cloth.userData.cl=u;const d=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:2});d.onBeforeCompile=s=>clothShader(s,u);d.customProgramCacheKey=()=>'stoffschatten';meshes.cloth.customDepthMaterial=d;const od=fig.dispose;const cl=fig.cloth;cl.off=()=>{cl.data.fill(0);cl.tex.needsUpdate=true;fig.cloth=null};fig.dispose=()=>{od();cl.dispose();d.dispose()}}
   return fig}
