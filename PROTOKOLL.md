@@ -18,3 +18,4 @@ Start (Befehl `date`): 2026-12-23 12:37:23
 | 13:17 | Neu: perfekter Block im letzten Moment und Kombination nach sauberem Treffer; Stufen neu abgestimmt | Spielgefühl 9, Balance 9, übrige unverändert |
 | 13:19 | Vorstellung der Kämpfer in Nahaufnahme vor dem Kampf (überspringbar) | Gesichter 9, Grafik 9 |
 | 13:21 | Tiefenunschärfe wie im Fernsehen, Trainer-Tipps in der Pause mit Nahaufnahmen, Naeryo trifft von oben | Bewegung 9, Grafik 9, Gesichter 9, Spielgefühl 9, Balance 9, Bedienung 9, Stabilität 9 |
+| 13:25 | Dauertest: 60 ganze Kämpfe mit Zufallseingaben, Pausen und wechselnder Bildrate ohne Fehler, Speicher stabil | Stabilität 10 |
