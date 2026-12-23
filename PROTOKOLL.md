@@ -25,3 +25,4 @@ Start (Befehl `date`): 2026-12-23 12:37:23
 | 13:42 | Anleitung (README) mit Tipps, Prüfprogrammen und bekannten Schwächen, Foto-Editor am Handy kompakter | Dokumentation aktuell |
 | 13:58 | Automatische Feinabstimmung (67 Varianten, je rund 1950 Kämpfe): Techniken liegen für gute Spieler jetzt nah beieinander | Balance 9 |
 | 14:00 | Sturz: Arme liegen auf der Matte; nach Unterbrechungen geht jeder den kürzesten Weg zur Startmarke | Bewegung 9 |
+| 14:02 | Blitzlichter in den Rängen, Scheinwerfer bei Vorstellung und Siegerehrung, Gegner weicht öfter seitlich aus | Grafik 9, Spielgefühl 9 |

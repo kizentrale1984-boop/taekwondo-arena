@@ -21,7 +21,7 @@ export class AI{
       const T=TECH[v.look];
       if(T&&this.answered!==v.id&&d<T.max+.55){this.answered=v.id;this.habits[v.look]=(this.habits[v.look]||0)+1;
         const p=L.defend+Math.min(.32,.05*Math.max(0,(this.habits[v.look]||0)-2));if(r()<p){const x=r();let a;
-          if(r()<L.err)a=x<.5?'block':'lean';else if(T.breaks)a=x<.55?'hop':x<.85?'side':'lean';else if(T.level==='head')a=x<.4?'lean':x<.75?'block':'hop';else if(T.spin)a=x<.45?'side':x<.8?'hop':'block';else a=x<.55?'block':x<.8?'hop':'side';this.resp={a,t:0}}}
+          if(r()<L.err)a=x<.5?'block':'lean';else if(T.breaks)a=x<.55?'hop':x<.85?'side':'lean';else if(T.level==='head')a=x<.4?'lean':x<.75?'block':'hop';else if(T.spin)a=x<.45?'side':x<.8?'hop':'block';else a=x<.45?'block':x<.7?'hop':'side';this.resp={a,t:0}}}
       else if(v.look==='start'&&d<1.9&&r()<L.defend*.3)this.resp={a:'block',t:0};
       else if(v.look==='recover'&&d<1.95&&r()<L.counter*.5&&this.punished!==v.id){this.punished=v.id;this.plan={k:this.pick(me,d,true)}}
       this.lastLook=v.look}
@@ -51,7 +51,7 @@ export class AI{
     const edge=Math.max(Math.abs(me.x),Math.abs(me.z),(Math.abs(me.x)+Math.abs(me.z))/Math.SQRT2);const lead=me.score-o.score,late=m.time<15*FPS;
     let want=this.style.dist+(this.calm>0?.32:0)+(me.st<L.save?.4:0)+(late&&lead>0?.2:0);let aggr=L.aggr*(this.calm>0?.12:1)*(me.st<L.save?.22:1)*(late&&lead<0?1.5:1)*(m.idle>5*FPS?2.2:1);
     this.mz=0;if(d>want+.18)this.mx=1;else if(d<want-.3)this.mx=r()<.75?-1:0;else this.mx=r()<.25?1:r()<.3?-1:0;
-    if(r()<.16)this.mz=r()<.5?1:-1;
+    if(r()<.2)this.mz=r()<.5?1:-1;
     if(edge>RING-1.05){const out=(me.x*(px=>px)(Math.cos(me.face))+me.z*-Math.sin(me.face));if(out<0){this.mx=Math.max(this.mx,r()<.85?1:0)}this.mz=0;const s=-Math.sin(me.face)*-1,c=Math.cos(me.face);const lx=s,lz=c;const dt=lx*me.x+lz*me.z;if(r()<.6)this.mz=dt>0?-1:1}
     if(!this.plan&&d<2.35&&r()<aggr*L.think/22){const k=this.pick(me,d,false);this.plan={k,feint:r()<L.feint}}
   }

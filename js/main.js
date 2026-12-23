@@ -89,7 +89,7 @@ G.frame=(dt)=>{ // dt in Sekunden
   {let n=0;const put=(r)=>{for(const s of'LR'){const a=r.pos('foot'+s),b=r.pos('toe'+s);arena.blob(n++,(a.x+b.x)/2,(a.z+b.z)/2,Math.atan2(-(b.z-a.z),b.x-a.x),Math.max(0,Math.min(a.y-.08,b.y-.02)),.2,.36,.62)}};put(G.rigs[0]);put(G.rigs[1]);for(const i of[0,1]){const h=G.rigs[i].pos('hips');arena.blob(n++,h.x,h.z,0,0,.95,.95,h.y<.5?.5:.26)}if(ref&&ref.fig.group.visible)put({pos:x=>ref.rig.pos(x)});else for(;n<8;)arena.blob(n++,0,0,0,9,.1,.1,0)}
   if(ref)referee(F,gdt,m);
   {const a=arena.aid,on=m&&m.phase==='fight'&&!G.paused&&(m.o.training||G.cfg.aid)&&G.mode!=='demo';let op=0;if(on){const f=F[0],d=Math.hypot(F[1].x-f.x,F[1].z-f.z),T0=TECH.dollyo,rr=T0.max+T0.lunge*.85-.09;const ok=d<rr&&d>T0.min+.1;a.position.x=f.x;a.position.z=f.z;a.rotation.set(-Math.PI/2,f.face,0);a.scale.setScalar(rr);a.material.color.set(ok?0x7dffb0:0x9fc4ff);op=f.act==='idle'||f.act==='block'?(ok?.75:.3):.12}a.material.opacity+=(op-a.material.opacity)*Math.min(1,dt*9);a.visible=a.material.opacity>.01}
-  arena.update(gdt,G.time);fx.update(gdt,cam);G.conf.update(gdt,G.time);camera(dt,F,m);
+  arena.show=!m?.35:m.phase==='intro'||m.phase==='roundEnd'||m.phase==='matchEnd'?1:0;arena.update(gdt,G.time);fx.update(gdt,cam);G.conf.update(gdt,G.time);camera(dt,F,m);
   if(m&&!G.paused)UI.live()};
 // Schiedsrichter: hält sich auf der kamerafernen Seite und gibt Zeichen
 const refDo=(s)=>{if(ref){ref.show=s;ref.showT=0}};
