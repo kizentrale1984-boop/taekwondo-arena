@@ -2,9 +2,9 @@
 // Tastendrücke oder geplante Aktionen des Spielers kennt er nicht.
 import {TECH,FPS,RING,noInput,rng} from './combat.js';
 export const LEVELS={
-  leicht:{name:'Leicht',react:33,jit:11,think:34,defend:.2,counter:.12,aggr:.12,err:.5,spin:.04,feint:.02,range:.26,save:18},
-  mittel:{name:'Mittel',react:21,jit:6,think:16,defend:.7,counter:.42,aggr:.19,err:.17,spin:.10,feint:.08,range:.13,save:34},
-  schwer:{name:'Schwer',react:14,jit:4,think:9,defend:.88,counter:.72,aggr:.24,err:.06,spin:.13,feint:.15,range:.06,save:42},
+  leicht:{name:'Leicht',react:32,jit:11,think:32,defend:.18,counter:.12,aggr:.1,err:.46,spin:.04,feint:.02,range:.26,save:18,calm:115},
+  mittel:{name:'Mittel',react:23,jit:7,think:17,defend:.54,counter:.32,aggr:.17,err:.17,spin:.10,feint:.08,range:.13,save:34,calm:85},
+  schwer:{name:'Schwer',react:16,jit:5,think:10,defend:.76,counter:.58,aggr:.24,err:.06,spin:.13,feint:.15,range:.06,save:42,calm:62},
 };
 export class AI{
   constructor(i,level='mittel',seed=1){this.i=i;this.L=typeof level==='string'?LEVELS[level]:level;this.r=rng(seed*7919+13);this.mem=[];this.think=0;this.plan=null;this.hold=0;this.mx=0;this.mz=0;this.seen=null;this.resp=null;this.habits={};this.style={dist:1.85+this.r()*.15};this.style2=this.r()}
@@ -20,7 +20,7 @@ export class AI{
     if(v.look!==this.lastLook){this.delay=Math.max(8,L.react+(r()-.5)*2*L.jit);
       const T=TECH[v.look];
       if(T&&this.answered!==v.id&&d<T.max+.55){this.answered=v.id;this.habits[v.look]=(this.habits[v.look]||0)+1;
-        const p=L.defend+Math.min(.12,.03*(this.habits[v.look]||0));if(r()<p){const x=r();let a;
+        const p=L.defend+Math.min(.32,.05*Math.max(0,(this.habits[v.look]||0)-2));if(r()<p){const x=r();let a;
           if(r()<L.err)a=x<.5?'block':'lean';else if(T.breaks)a=x<.55?'hop':x<.85?'side':'lean';else if(T.level==='head')a=x<.4?'lean':x<.75?'block':'hop';else if(T.spin)a=x<.45?'side':x<.8?'hop':'block';else a=x<.55?'block':x<.8?'hop':'side';this.resp={a,t:0}}}
       else if(v.look==='start'&&d<1.9&&r()<L.defend*.3)this.resp={a:'block',t:0};
       else if(v.look==='recover'&&d<1.95&&r()<L.counter*.5&&this.punished!==v.id){this.punished=v.id;this.plan={k:this.pick(me,d,true)}}
@@ -29,6 +29,8 @@ export class AI{
       if(me.counter>0&&me.act!=='blockstun'&&r()<L.counter*.3){this.resp=null;inp.block=false;this.plan={k:this.pick(me,d,true)}}
       if(this.resp||inp.dodge)return inp}
     if(me.counter>4&&!this.plan&&this.cdone!==me.lastAtk+v.id*1e6){this.cdone=me.lastAtk+v.id*1e6;if(r()<L.counter)this.plan={k:this.pick(me,d,true)}}
+    // Nach jedem Punkt lösen sich gute Kämpfer kurz und sortieren sich neu
+    const sum=me.score+m.f[1-this.i].score;if(sum!==this.sum){if(this.sum!==undefined&&sum>this.sum){this.calm=L.calm*(.6+r()*.8);if(r()<.85)this.plan=null}this.sum=sum}if(this.calm>0)this.calm--;
     // --- Eigene Absicht
     if(--this.think<=0){this.think=L.think*(.7+r()*.8);this.errD=(r()-.5)*2*L.range;this.decide(m,me,v,d)}
     inp.mx=this.mx;inp.mz=this.mz;
@@ -45,7 +47,7 @@ export class AI{
     let s=0;for(const k in w)s+=w[k];let x=r()*s;for(const k in w)if((x-=w[k])<=0)return k;return'dollyo'}
   decide(m,me,v,d){const L=this.L,r=this.r,o=m.f[1-this.i];
     const edge=Math.max(Math.abs(me.x),Math.abs(me.z),(Math.abs(me.x)+Math.abs(me.z))/Math.SQRT2);const lead=me.score-o.score,late=m.time<15*FPS;
-    let want=this.style.dist+(me.st<L.save?.4:0)+(late&&lead>0?.2:0);let aggr=L.aggr*(me.st<L.save?.22:1)*(late&&lead<0?1.5:1)*(m.idle>5*FPS?2.2:1);
+    let want=this.style.dist+(this.calm>0?.32:0)+(me.st<L.save?.4:0)+(late&&lead>0?.2:0);let aggr=L.aggr*(this.calm>0?.12:1)*(me.st<L.save?.22:1)*(late&&lead<0?1.5:1)*(m.idle>5*FPS?2.2:1);
     this.mz=0;if(d>want+.18)this.mx=1;else if(d<want-.3)this.mx=r()<.75?-1:0;else this.mx=r()<.25?1:r()<.3?-1:0;
     if(r()<.16)this.mz=r()<.5?1:-1;
     if(edge>RING-.75){const out=(me.x*(px=>px)(Math.cos(me.face))+me.z*-Math.sin(me.face));if(out<0){this.mx=Math.max(this.mx,r()<.85?1:0)}this.mz=0;const s=-Math.sin(me.face)*-1,c=Math.cos(me.face);const lx=s,lz=c;const dt=lx*me.x+lz*me.z;if(r()<.6)this.mz=dt>0?-1:1}

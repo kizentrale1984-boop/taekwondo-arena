@@ -10,7 +10,7 @@ import {Input,LABEL,touchDev} from './input.js';
 import {UI} from './ui.js';
 import {Post} from './post.js';
 const $=i=>document.getElementById(i),q=new URLSearchParams(location.search),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),clamp=(x,a,b)=>x<a?a:x>b?b:x;
-const DEF={level:'mittel',roundTime:60,vol:.8,aid:true,music:true,quality:'auto',shake:true,p:[{name:'Du',sex:'m',skin:1},{name:'Gegner',sex:'f',skin:0}]};
+const DEF={level:'leicht',roundTime:60,vol:.8,aid:true,music:true,quality:'auto',shake:true,p:[{name:'Du',sex:'m',skin:1},{name:'Gegner',sex:'f',skin:0}]};
 export const G=window.G={cfg:DEF,mode:'menu',figs:[],rigs:[],faces:[null,null],scale:1,stop:0,shake:0,time:0};
 try{const s=JSON.parse(localStorage.getItem('tkd-cfg')||'{}');G.cfg={...DEF,...s,p:[{...DEF.p[0],...s.p?.[0]},{...DEF.p[1],...s.p?.[1]}]}}catch{}
 G.save=()=>{try{localStorage.setItem('tkd-cfg',JSON.stringify(G.cfg))}catch{}};
@@ -56,7 +56,7 @@ function events(m){for(const e of m.takeEvents())switch(e.type){
   case'block':{const p=contact(e.by,e.who,e.tech);S.block();fx.burst(p,dirOf(e.by),6);G.stop=3;G.shake=Math.max(G.shake,.25);G.rigs[e.who].hit(-1,0,.7);pop(p.clone().add(V(0,.3,0)),'<span>GEBLOCKT</span>','#dfe6f5');break}
   case'weakhit':G.hitHead[1-e.who]=TECH[e.tech].level==='head';S.block();pop(contact(e.who,1-e.who,e.tech),e.graze?'<span>GESTREIFT</span>':'<span>ZU SCHWACH</span>','#aab4c8');break;
   case'hit':{const p=contact(e.who,e.on,e.tech),h=e.level==='head';h?S.head(.5+e.power/90):S.body(.35+e.power/60);G.hitHead[e.on]=h;fx.burst(p,dirOf(e.who),e.power,h);
-    G.stop=e.final||e.down?9:3+Math.round(e.power/9);G.shake=Math.max(G.shake,.35+e.power/55);const r=G.rigs[e.on];r.hit(-1,(Math.random()-.5)*.8,h?2.6:1.6+e.power/22);S.point(e.pts);cheer(.25+e.power/70);arena.excite=Math.min(1.2,arena.excite+.2+e.power/60);
+    G.stop=e.final||e.down?9:3+Math.round(e.power/9);G.shake=Math.max(G.shake,.35+e.power/55);const r=G.rigs[e.on];r.hit(-1,(Math.random()-.5)*.8,h?3.4:2.3+e.power/15);G.punch=Math.min(1,.35+e.power/50);S.point(e.pts);cheer(.25+e.power/70);arena.excite=Math.min(1.2,arena.excite+.2+e.power/60);
     const tag=e.counter?'KONTER ':e.broken?'DECKUNG DURCHBROCHEN ':'';pop(p.clone().add(V(0,.35,0)),`<b>+${e.pts}</b><span>${tag}${TECH[e.tech].name}</span>`,COL[e.who]);const s=$('s'+e.who);s.classList.remove('hit');void s.offsetWidth;s.classList.add('hit');if(e.who===1)navigator.vibrate?.(h?60:30);
     if(e.final||(e.down&&!m.o.training)){G.slow=e.final?1.5:.8;G.camHit=e.final?1.6:.9;flash(.5)}else if(e.power>34)flash(.16);if(e.down)setTimeout(()=>S.fall(),420);break}
   case'gamjeom':S.buzzer();refDo(e.who?'refPenL':'refPenR');msg('Kal-yeo!',`Strafe für ${fuer(e.who)}: ${e.why} (+${e.pts} für ${fuer(1-e.who)})`);break;
@@ -101,7 +101,7 @@ function camera(dt,F,m){const[a,b]=F;const mid=V((a.x+b.x)/2,0,(a.z+b.z)/2);cons
     else if(v==='both'){pos.set(0,1.3,asp>1.9?4.3:5.4);look.set(0,asp>1.9?1.12:.98,0)}
     else{const s=Math.sin(t*.13)*.45;pos.set(-.9+Math.sin(s)*4.3,1.2+Math.sin(t*.21)*.15,Math.cos(s)*4.3);look.set(asp>1.1?-.95:0,1.08,0)}k=3}
   else{const A=Math.atan2(-(b.z-a.z),b.x-a.x);if(G.camA===null){G.camA=A;ang=A;G.snap=true}let d=A-ang;d-=Math.PI*2*Math.round(d/(Math.PI*2));ang+=d*Math.min(1,dt*3.2);right=V(Math.cos(ang),0,-Math.sin(ang));const back=V(-right.z,0,right.x);const sep=Math.hypot(b.x-a.x,b.z-a.z);
-    let D=(2.15+Math.max(1.5,sep)*.92)*Math.max(1,1.62/asp)*(TD?1.42:1.2),h=1.22;const hy=(G.rigs[0].pos('chest').y+G.rigs[1].pos('chest').y)/2;
+    let D=(2.15+Math.max(1.5,sep)*.92)*Math.max(1,1.62/asp)*(TD?1.42:1.2),h=1.22;if(G.punch>0){D*=1-.075*G.punch;G.punch=Math.max(0,G.punch-dt*2.6)}const hy=(G.rigs[0].pos('chest').y+G.rigs[1].pos('chest').y)/2;
     if(m.phase==='intro'){const t=clamp(m.pt/190,0,1),e=t*t*(3-2*t);const r2=right.clone().multiplyScalar(-1.7*(1-e));pos.copy(mid).addScaledVector(back,D*(1.5-.5*e)).add(r2);pos.y=h+1.1*(1-e)}
     else if(G.show[0]&&G.showT[0]>.2){const w=m.roundWinner,f=F[w],s=clamp((G.showT[0]-.2)/1.2,0,1);const d2=-ang+Math.PI/2+(w?.5:-.5);pos.set(f.x+Math.cos(d2)*3.5,1.05,f.z+Math.sin(d2)*3.5);{const o=m.phase==='matchEnd'?1.05:0;look.set(f.x-Math.sin(d2)*o,1.22,f.z+Math.cos(d2)*o)}k=2.4}
     else{pos.copy(mid).addScaledVector(back,D);pos.y=h}
