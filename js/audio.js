@@ -1,7 +1,8 @@
 // Alle Töne entstehen live im Browser (Web Audio), es gibt keine Tondateien.
 let ac,out,comp,crowd,crowdG,nb,mus,vol=.8,musOn=true,rev;
 const R=Math.random;
-export function initAudio(){if(ac){ac.resume();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();comp=ac.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=5;out=ac.createGain();out.gain.value=vol*.82;out.connect(comp).connect(ac.destination);
+export function initAudio(){if(ac){ac.resume();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();comp=ac.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=5;out=ac.createGain();out.gain.value=vol*.82;const sc=ac.createWaveShaper(),cu=new Float32Array(1025);for(let i=0;i<1025;i++){const x=(i-512)/512*2.4;cu[i]=Math.tanh(x*.95)*.92}sc.curve=cu;const pg=ac.createGain();pg.gain.value=1/2.4;out.connect(comp).connect(pg).connect(sc).connect(ac.destination); // weiche Begrenzung, damit nichts übersteuert
+  
   nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1;
   const ir=ac.createBuffer(2,ac.sampleRate*1.6,ac.sampleRate);for(let c=0;c<2;c++){const x=ir.getChannelData(c);for(let i=0;i<x.length;i++)x[i]=(R()*2-1)*Math.pow(1-i/x.length,3.2)}rev=ac.createConvolver();rev.buffer=ir;const rg=ac.createGain();rg.gain.value=.32;rev.connect(rg).connect(out);
   // Publikum: gefiltertes Rauschen mit langsamem Auf und Ab
@@ -15,23 +16,23 @@ function noise(t,type,f0,f1,d,p,q=1,a=.002,wet=0){const s=ac.createBufferSource(
 function tone(t,type,f0,f1,d,p,a=.002,wet=0){const o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d*.7);const g=ac.createGain();env(g,t,a,d,p);o.connect(g);g.connect(out);if(wet){const w=ac.createGain();w.gain.value=wet;g.connect(w).connect(rev)}o.start(t);o.stop(t+d+a+.05)}
 const now=()=>ac.currentTime+.001;
 export const S={
-  body(p=.6){if(!ac)return;const t=now();tone(t,'sine',150+R()*20,48,.2,.95*p+.25,.001,.4);tone(t,'triangle',310,90,.07,.5*p);noise(t,'lowpass',2600,260,.11,.9*p+.2,.7,.001,.5);noise(t,'bandpass',1500+R()*500,700,.045,.8*p,1.2)},
-  head(p=.8){if(!ac)return;const t=now();tone(t,'sine',210,62,.2,.8*p+.2,.001,.5);noise(t,'highpass',2200,900,.06,.75*p,.7,.0008,.6);noise(t,'bandpass',950,300,.14,1*p,1,.001,.5);tone(t,'square',520,170,.035,.16)},
-  block(){if(!ac)return;const t=now();tone(t,'triangle',240,110,.09,.55,.001,.3);noise(t,'bandpass',850,420,.09,.7,1.1,.001,.3)},
-  whoosh(p=.5){if(!ac)return;const t=now();noise(t,'bandpass',380,1500+p*900,.19,.24+.3*p,1.5,.075)},
-  whiff(){if(!ac)return;noise(now(),'bandpass',1300,320,.17,.18,1.2,.02)},
-  step(){if(!ac)return;const t=now();noise(t,'lowpass',420,120,.055,.13,.8,.002);if(R()<.13)tone(t,'sine',1500+R()*500,1900+R()*400,.045,.014,.01)},
+  body(p=.6){if(!ac)return;const t=now();tone(t,'sine',165+R()*20,46,.42,1.5*p+.45,.001,.4);tone(t,'triangle',330,85,.14,1*p+.1);noise(t,'lowpass',3000,240,.24,1.9*p+.4,.7,.001,.5);noise(t,'bandpass',1500+R()*500,650,.1,1.7*p+.1,1.1);noise(t+.012,'highpass',3200,2000,.05,.35*p,.7)},
+  head(p=.8){if(!ac)return;const t=now();tone(t,'sine',230,60,.4,1.4*p+.3,.001,.5);noise(t,'highpass',2200,900,.13,1.2*p,.7,.0008,.6);noise(t,'bandpass',950,280,.28,2*p,1,.001,.5);tone(t,'square',540,160,.07,.26)},
+  block(){if(!ac)return;const t=now();tone(t,'triangle',240,105,.17,1,.001,.3);noise(t,'bandpass',850,400,.18,1.5,1.1,.001,.3)},
+  whoosh(p=.5){if(!ac)return;const t=now();noise(t,'bandpass',380,1500+p*900,.28,.6+.8*p,1.3,.085)},
+  whiff(){if(!ac)return;noise(now(),'bandpass',1300,320,.26,.5,1.1,.025)},
+  step(){if(!ac)return;const t=now();noise(t,'lowpass',520,130,.12,.5,.8,.002);if(R()<.13)tone(t,'sine',1500+R()*500,1900+R()*400,.045,.014,.01)},
   fall(){if(!ac)return;const t=now();tone(t,'sine',95,34,.4,1,.002,.5);noise(t,'lowpass',900,110,.32,.8,.7,.002,.5);tone(t+.13,'sine',80,34,.25,.55)},
   tick(){if(!ac)return;tone(now(),'square',1150,1140,.05,.05)},
   ui(){if(!ac)return;const t=now();tone(t,'triangle',620,820,.06,.12)},
   ok(){if(!ac)return;const t=now();tone(t,'triangle',520,540,.09,.16,.002,.3);tone(t+.07,'triangle',780,800,.14,.16,.002,.3)},
-  buzzer(){if(!ac)return;const t=now();for(const f of[311,415,466]){const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.value=f*.5;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09,t+.015);g.gain.setValueAtTime(.09,t+.55);g.gain.linearRampToValueAtTime(0,t+.68);o.connect(g);g.connect(out);g.connect(rev);o.start(t);o.stop(t+.7)}},
+  buzzer(){if(!ac)return;const t=now();for(const f of[311,415,466]){const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.value=f*.5;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.06,t+.015);g.gain.setValueAtTime(.06,t+.55);g.gain.linearRampToValueAtTime(0,t+.68);o.connect(g);g.connect(out);g.connect(rev);o.start(t);o.stop(t+.7)}},
   gong(){if(!ac)return;const t=now();[[98,1],[147,.6],[213,.45],[311,.3],[431,.18]].forEach(([f,a])=>tone(t,'sine',f,f*.985,2.4,.32*a,.004,.8));noise(t,'bandpass',900,300,.25,.25,.7,.002,.8)},
   point(n=1){if(!ac)return;const t=now();for(let i=0;i<Math.min(3,n);i++)tone(t+i*.07,'sine',880*(1+i*.25),882*(1+i*.25),.16,.085,.003,.4)},
   // Raunen des Publikums nach einem starken Treffer
   ooh(p=.5){if(!ac)return;const t=now()+.12;for(let i=0;i<7;i++){const o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain(),b=(i%2?125:210)*(1+R()*.35);o.type='sawtooth';o.frequency.setValueAtTime(b*1.12,t);o.frequency.linearRampToValueAtTime(b*.86,t+.9);f.type='bandpass';f.frequency.value=430+R()*140;f.Q.value=3;const s=R()*.12;g.gain.setValueAtTime(0,t+s);g.gain.linearRampToValueAtTime(.055*p,t+s+.14);g.gain.linearRampToValueAtTime(0,t+s+.75+R()*.35);o.connect(f).connect(g);g.connect(out);g.connect(rev);o.start(t+s);o.stop(t+1.4)}},
   // Kampfschrei: Stimmbandton durch zwei Vokalfilter
-  kihap(female,strong=.6){if(!ac)return;const t=now(),b=(female?250:135)*(1+R()*.12),d=.2+strong*.16;const o=ac.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(b*.9,t);o.frequency.linearRampToValueAtTime(b*1.45,t+.05);o.frequency.exponentialRampToValueAtTime(b*.8,t+d);const m=ac.createGain();env(m,t,.02,d,1.1*strong);const F=R()<.5?[[750,1150],[850,1250]]:[[430,1900],[800,1200]];for(let i=0;i<2;i++){const f=ac.createBiquadFilter();f.type='bandpass';f.Q.value=6;const k=female?1.17:1;f.frequency.setValueAtTime(F[0][i]*k,t);f.frequency.linearRampToValueAtTime(F[1][i]*k,t+d*.45);const g=ac.createGain();g.gain.value=i?.8:1.3;o.connect(f).connect(g).connect(m)}m.connect(out);const w=ac.createGain();w.gain.value=.5;m.connect(w).connect(rev);noise(t,'bandpass',1700,1100,d*.8,.09*strong,1.2,.015,.3);o.start(t);o.stop(t+d+.1)},
+  kihap(female,strong=.6){if(!ac)return;const t=now(),b=(female?250:135)*(1+R()*.12),d=.2+strong*.16;const o=ac.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(b*.9,t);o.frequency.linearRampToValueAtTime(b*1.45,t+.05);o.frequency.exponentialRampToValueAtTime(b*.8,t+d);const m=ac.createGain();env(m,t,.02,d*1.7,2.3*strong);const F=R()<.5?[[750,1150],[850,1250]]:[[430,1900],[800,1200]];for(let i=0;i<2;i++){const f=ac.createBiquadFilter();f.type='bandpass';f.Q.value=6;const k=female?1.17:1;f.frequency.setValueAtTime(F[0][i]*k,t);f.frequency.linearRampToValueAtTime(F[1][i]*k,t+d*.45);const g=ac.createGain();g.gain.value=i?.8:1.3;o.connect(f).connect(g).connect(m)}m.connect(out);const w=ac.createGain();w.gain.value=.5;m.connect(w).connect(rev);noise(t,'bandpass',1700,1100,d*.8,.09*strong,1.2,.015,.3);o.start(t);o.stop(t+d*1.8+.1)},
 };
 // Trommel-Musik im Menü
 export function music(on){if(!ac)return;if(!on){if(mus){clearInterval(mus.i);mus.g.gain.setTargetAtTime(0,ac.currentTime,.3);mus=null}return}if(mus||!musOn)return;const g=ac.createGain();g.gain.value=.55;g.connect(out);const w=ac.createGain();w.gain.value=.4;g.connect(w).connect(rev);let n=0,next=ac.currentTime+.1;const st=60/104/4;

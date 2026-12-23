@@ -20,3 +20,4 @@ Start (Befehl `date`): 2026-12-23 12:37:23
 | 13:21 | Tiefenunschärfe wie im Fernsehen, Trainer-Tipps in der Pause mit Nahaufnahmen, Naeryo trifft von oben | Bewegung 9, Grafik 9, Gesichter 9, Spielgefühl 9, Balance 9, Bedienung 9, Stabilität 9 |
 | 13:25 | Dauertest: 60 ganze Kämpfe mit Zufallseingaben, Pausen und wechselnder Bildrate ohne Fehler, Speicher stabil | Stabilität 10 |
 | 13:28 | Westen und Helme mit weißen Zierstreifen (eigener Entwurf, im Shader gezeichnet) | Grafik 9 |
+| 13:29 | Treffer klingen voller, sanfte Begrenzung gegen Übersteuern, Siegesserie und Empfehlung der nächsten Stufe | Alle Prüfungen bestanden |

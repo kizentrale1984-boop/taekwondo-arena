@@ -8,7 +8,7 @@ F="n=>{for(let i=0;i<n;i++)G.frame(1/60)}"
 with sync_playwright() as p:
     b,pg=open_page(p,'index.html?test=1&q=0',900,500);pg.wait_for_function('window.G&&G.ready',timeout=90000)
     # Ton mithören
-    pg.evaluate("""()=>{const A=AudioContext.prototype.createDynamicsCompressor;AudioContext.prototype.createDynamicsCompressor=function(){const c=A.call(this);window.an=this.createAnalyser();an.fftSize=2048;c.connect(an);window.ac=this;return c};window.peak=()=>{const d=new Float32Array(2048);an.getFloatTimeDomainData(d);return Math.max(...d.map(Math.abs))}}""")
+    pg.evaluate("""()=>{const A=AudioContext.prototype.createWaveShaper;AudioContext.prototype.createWaveShaper=function(){const c=A.call(this);window.an=this.createAnalyser();an.fftSize=2048;c.connect(an);window.ac=this;return c};window.peak=()=>{const d=new Float32Array(2048);an.getFloatTimeDomainData(d);return Math.max(...d.map(Math.abs))}}""")
     pg.click('[data-a="f"]');pg.click('[data-a="l"][data-v="leicht"]');chk('Stufe gemerkt',pg.evaluate("G.cfg.level==='leicht'"));pg.click('[data-a="go"]');chk('Kampf startet',pg.evaluate("G.match&&G.mode==='fight'"))
     pg.evaluate(F,430);chk('Runde läuft',pg.evaluate("G.match.phase==='fight'"))
     keys={'KeyJ':'jirugi','KeyK':'ap','KeyL':'dollyo','Semicolon':'dollyoH','KeyU':'yop','KeyI':'naeryo','KeyO':'dwit','KeyP':'huryeo'}
