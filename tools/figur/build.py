@@ -101,7 +101,7 @@ def aos():
     r={};N=sdf.normals
     def low(P,F,n):p,f=bake.simplify(P,F,n);return p,f
     G=[low(p,f,max(800,len(f)//5)) for p,f in gearS];h=low(HA,F,16000);j=low(JA,JF,16000);bb=(BP,BF);G=[g for g,o in zip(G,O) if o['name']!='kappe']
-    r['hose']=ao(HA,N(HA,F),[h,j,bb,*G]);r['hoseB']=ao(HA,-N(HA,F),[h,bb]);r['jacke']=ao(JA,N(JA,JF),[j,h,bb,*[g for g,o in zip(G,[o for o in O if o['name']!='kappe']) if o['name']!='belt']]);r['body']=ao(BP,N(BP,BF),[bb,j,h,*G],.12,36)
+    ein=lambda p,f:(p-N(p,f)*.018,f);r['hose']=ao(HA,N(HA,F),[h,j,ein(*bb),*[ein(*g) if o['name'].startswith('sock') else g for g,o in zip(G,[o for o in O if o['name']!='kappe'])]]);r['hoseB']=ao(HA,-N(HA,F),[h,bb]);r['jacke']=ao(JA,N(JA,JF),[j,h,bb,*[g for g,o in zip(G,[o for o in O if o['name']!='kappe']) if o['name']!='belt']]);r['body']=ao(BP,N(BP,BF),[bb,j,h,*G],.12,36)
     for o,(p,f) in zip(O,gearS):r[o['name']]=ao(p,N(p,f),[bb,j,h,*G],.14,24)
     return r
 AO=cached('ao',aos);log('ao')
