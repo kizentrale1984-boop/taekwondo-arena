@@ -2,14 +2,14 @@
 export const FPS=60, RING=4.0; // Achteck: 8 m breit
 // w=Ausholen, a=Treffer, r=Zurücknehmen (in 1/60 s); reach=Abstand Körpermitte zu Körpermitte
 export const TECH={
-  ap:     {name:'Ap Chagi',    de:'Vorwärtstritt',      w:17,a:4,r:23,lunge:.38,min:.45,max:1.3,lat:.30,level:'body',pts:2,cost:9, stun:17,push:.32,pow:18,leg:'rear'},
-  dollyo: {name:'Dollyo Chagi',de:'Halbkreistritt',     w:20,a:4,r:23,lunge:.46,min:.55,max:1.42,lat:.55,level:'body',pts:2,cost:10,stun:19,push:.28,pow:24,leg:'rear'},
-  dollyoH:{name:'Dollyo Chagi (Kopf)',de:'Halbkreistritt zum Kopf',w:25,a:4,r:28,lunge:.44,min:.6,max:1.32,lat:.5,level:'head',pts:3,cost:14,stun:30,push:.3,pow:34,leg:'rear'},
-  yop:    {name:'Yop Chagi',   de:'Seitwärtstritt',     w:14,a:5,r:26,lunge:.30,min:.7,max:1.5, lat:.26,level:'body',pts:2,cost:12,stun:18,push:.75,pow:22,leg:'front'},
-  naeryo: {name:'Naeryo Chagi',de:'Abwärtstritt',       w:27,a:6,r:29,lunge:.42,min:.4,max:1.24,lat:.34,level:'head',pts:3,cost:15,stun:30,push:.12,pow:36,leg:'rear',breaks:true},
-  dwit:   {name:'Dwit Chagi',  de:'Rückwärtstritt',     w:27,a:4,r:33,lunge:.52,min:.55,max:1.5,lat:.30,level:'body',pts:4,cost:18,stun:28,push:.8,pow:40,leg:'rear',spin:true},
-  huryeo: {name:'Dwit Huryeo Chagi',de:'Gedrehter Hakentritt',w:35,a:5,r:38,lunge:.40,min:.6,max:1.42,lat:.75,level:'head',pts:6,cost:24,stun:40,push:.35,pow:62,leg:'rear',spin:true},
-  jirugi: {name:'Momtong Jirugi',de:'Fauststoß zum Körper',w:11,a:3,r:18,lunge:.26,min:.3,max:.98,lat:.28,level:'body',pts:1,cost:6,stun:12,push:.22,pow:10,leg:'fist'},
+  ap:     {name:'Ap Chagi',    de:'Vorwärtstritt',      w:20,a:4,r:23,lunge:.38,min:.45,max:1.3,lat:.30,level:'body',pts:2,cost:9, stun:17,push:.32,pow:18,leg:'rear'},
+  dollyo: {name:'Dollyo Chagi',de:'Halbkreistritt',     w:23,a:4,r:23,lunge:.46,min:.55,max:1.42,lat:.55,level:'body',pts:2,cost:10,stun:19,push:.28,pow:24,leg:'rear'},
+  dollyoH:{name:'Dollyo Chagi (Kopf)',de:'Halbkreistritt zum Kopf',w:28,a:4,r:28,lunge:.44,min:.6,max:1.32,lat:.5,level:'head',pts:3,cost:14,stun:30,push:.3,pow:34,leg:'rear'},
+  yop:    {name:'Yop Chagi',   de:'Seitwärtstritt',     w:17,a:5,r:26,lunge:.30,min:.7,max:1.5, lat:.26,level:'body',pts:2,cost:12,stun:18,push:.75,pow:22,leg:'front'},
+  naeryo: {name:'Naeryo Chagi',de:'Abwärtstritt',       w:29,a:6,r:29,lunge:.42,min:.4,max:1.24,lat:.34,level:'head',pts:3,cost:15,stun:30,push:.12,pow:36,leg:'rear',breaks:true},
+  dwit:   {name:'Dwit Chagi',  de:'Rückwärtstritt',     w:29,a:4,r:33,lunge:.52,min:.55,max:1.5,lat:.30,level:'body',pts:4,cost:18,stun:28,push:.8,pow:40,leg:'rear',spin:true},
+  huryeo: {name:'Dwit Huryeo Chagi',de:'Gedrehter Hakentritt',w:36,a:5,r:38,lunge:.40,min:.6,max:1.42,lat:.75,level:'head',pts:6,cost:24,stun:40,push:.35,pow:62,leg:'rear',spin:true},
+  jirugi: {name:'Momtong Jirugi',de:'Fauststoß zum Körper',w:13,a:3,r:18,lunge:.26,min:.3,max:.98,lat:.28,level:'body',pts:1,cost:6,stun:12,push:.22,pow:10,leg:'fist'},
 };
 export const TECHS=Object.keys(TECH);
 const clamp=(x,a,b)=>x<a?a:x>b?b:x;
@@ -77,7 +77,7 @@ export class Match{
     const fwd=()=>[Math.cos(f.face),-Math.sin(f.face)];
     if(f.counter>0)f.counter--;for(const k in f.stale)f.stale[k]=Math.max(0,f.stale[k]-1/110);
     // Ausdauer
-    const rate=f.act==='idle'?(f.moving?.16:.27):f.act==='block'?-.09:.03;f.st=clamp(f.st+rate,0,this.o.training?100:100);if(this.o.training&&f.st<60)f.st=100;
+    const rate=f.act==='idle'?(f.moving?.10:.165):f.act==='block'?-.075:.02;f.st=clamp(f.st+rate,0,this.o.training?100:100);if(this.o.training&&f.st<60)f.st=100;
     // Drehung zum Gegner
     const want=Math.atan2(-(o.z-f.z),o.x-f.x);let turn=((want-f.face+Math.PI*3)%(Math.PI*2))-Math.PI;
     const free=f.act==='attack'?(f.t<f.wind*.6?.10:0):f.act==='down'?0:.2;f.face+=clamp(turn,-free,free);
@@ -123,18 +123,19 @@ export class Match{
     if(o.act==='lean'&&o.t>=3&&o.t<=21&&along>T.max-.16)return null;
     f.landed=true;
     if(o.act==='block'&&o.block>=4&&!T.breaks)return{f,o,T,key:f.tech,blocked:true};
-    if(f.weak)return{f,o,T,key:f.tech,weak:true};
+    // Nur saubere Treffer zählen: zu weit weg oder zu nah streift der Fuß bloß
+    if(f.weak||along>T.max-.09||along<T.min+.1)return{f,o,T,key:f.tech,weak:true,graze:!f.weak};
     const ch=(o.act==='attack'&&o.t<=o.wind+o.actv)||o.act==='feint';return{f,o,T,key:f.tech,ch,broken:o.act==='block'};
   }
-  apply({f,o,T,key,blocked,weak,ch,broken}){
+  apply({f,o,T,key,blocked,weak,graze,ch,broken}){
     const ax=Math.cos(f.aim),az=-Math.sin(f.aim);
     const kb=(m)=>{o.vx+=ax*m*6.2;o.vz+=az*m*6.2};
     if(blocked){o.st=Math.max(0,o.st-(T.spin?14:5));kb(T.push*.55);o.act='blockstun';o.t=0;o.dur=T.spin?17:8;o.counter=T.spin?26:34;o.stats.blocked++;if(!T.spin){f.rec+=4;f.dur+=4}this.emit('block',{who:o.i,by:f.i,tech:key});return}
-    if(weak){kb(.1);o.act='stun';o.t=0;o.dur=7;this.emit('weakhit',{who:f.i,tech:key});return}
+    if(weak){kb(.1);o.act='stun';o.t=0;o.dur=7;this.emit('weakhit',{who:f.i,tech:key,graze});return}
     f.score+=T.pts;f.stats.landed++;f.stats.hits++;const by=f.stats.by[key];by.hit++;by.pts+=T.pts;
     if(T.spin)f.stats.turn+=T.pts;if(T.level==='head')f.stats.head+=T.pts;else if(key==='jirugi')f.stats.punch+=T.pts;else f.stats.trunk+=T.pts;
     kb(T.push*(ch?1.25:1));o.st=Math.max(0,o.st-T.pow*.28);
-    const down=T.level==='head'&&!this.o.training&&(T.pow+(ch?14:0)+(f.isCounter?8:0))>o.st+26;
+    const down=T.level==='head'&&!this.o.training&&(T.pow+(ch?14:0)+(f.isCounter?8:0))>o.st+36;
     o.tech=null;o.buf=null;o.counter=0;
     const gap=Math.abs(this.f[0].score-this.f[1].score)>=this.o.gap;const final=!this.o.training&&gap&&f.score>o.score&&f.rounds===1;
     this.emit('hit',{who:f.i,on:o.i,tech:key,pts:T.pts,level:T.level,counter:f.isCounter,interrupt:ch,broken,down,final,power:T.pow,spin:!!T.spin});

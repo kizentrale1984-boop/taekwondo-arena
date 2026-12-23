@@ -108,8 +108,8 @@ export const MOVES={
   K(.7,{kw:.6,Lk:.7,pel:[-.12,-.42],pu:[.2,0],cu:[.4,0],hu:[.3,0],th:[.7,-.2,.1],sh:[-.3,-.95,0],lth:[.3,-.75,-.2],lsh:[-.8,-.6,-.1],lh:[.25,-.35,-.2],rh:[.3,-.32,.15],pyaw:30,cyaw:24}),
   K(1.0,{kw:0,Lk:0,pel:[0,-.16],pu:[.1,0],cu:[.24,0]})]},
  bow:{abs:true,att:true,keys:[K(0,{}),K(.3,{cu:[0],hu:[0]}),K(.75,{pu:[.16],cu:[.62],hu:[.72],pel:[-.07,0]}),K(1.15,{pu:[.16],cu:[.62],hu:[.72],pel:[-.07,0]}),K(1.65,{pu:[0],cu:[0],hu:[0],pel:[0,0]})]},
- win:{abs:true,keys:[K(0,{}),K(.45,{pyaw:30,cyaw:20,cu:[-.06],hu:[-.1],rh:[.12,.5,.24],lh:[.12,.42,-.3],Rhr:-60,Lhr:60,pel:[0,-.12]}),K(.7,{rh:[.1,.62,.2],lh:[.1,.6,-.22],pel:[0,-.0],cu:[-.12],hu:[-.22]}),K(1.1,{rh:[.14,.5,.22],lh:[.14,.5,-.24],pel:[0,-.1]}),K(1.5,{rh:[.1,.62,.2],lh:[.1,.6,-.22],pel:[0,-.0]}),K(2.4,{rh:[.1,.6,.22],lh:[.18,-.42,-.3],Lhr:0,cu:[-.08],hu:[-.12],pel:[0,-.03]})],hold:true},
- lose:{abs:true,keys:[K(0,{}),K(.8,{pyaw:24,cyaw:18,cu:[.3],hu:[.52],rh:[.12,-.46,.2],lh:[.12,-.46,-.22],pel:[0,-.09]}),K(2,{cu:[.34],hu:[.6]})],hold:true},
+ win:{abs:true,keys:[K(0,{}),K(.45,{pyaw:62,cyaw:66,hyaw:62,cu:[-.06],hu:[-.1],rh:[.12,.5,.24],lh:[.12,.42,-.3],Rhr:-60,Lhr:60,pel:[0,-.12]}),K(.7,{rh:[.1,.62,.2],lh:[.1,.6,-.22],pel:[0,-.0],cu:[-.12],hu:[-.22]}),K(1.1,{rh:[.14,.5,.22],lh:[.14,.5,-.24],pel:[0,-.1]}),K(1.5,{rh:[.1,.62,.2],lh:[.1,.6,-.22],pel:[0,-.0]}),K(2.4,{rh:[.1,.6,.22],lh:[.18,-.42,-.3],Lhr:0,cu:[-.08],hu:[-.12],pel:[0,-.03]})],hold:true},
+ lose:{abs:true,keys:[K(0,{}),K(.8,{pyaw:44,cyaw:40,hyaw:30,cu:[.3],hu:[.52],rh:[.12,-.46,.2],lh:[.12,-.46,-.22],pel:[0,-.09]}),K(2,{cu:[.34],hu:[.6]})],hold:true},
 };
 // Glatte Kurve ohne Überschwingen (PCHIP) je Kanal
 for(const n in MOVES){const m=MOVES[n],tr={};for(const k of m.keys)for(const c in k.r)(tr[C[c]]??=[]).push([k.p,k.r[c]]);m.tr=Object.entries(tr).map(([c,k])=>({c:+c,k}));m.end=m.abs?m.keys.at(-1).p:3}

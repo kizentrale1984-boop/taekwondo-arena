@@ -45,7 +45,7 @@ export class Rig{
   // f: Kämpfer aus der Kampflogik; o: {target:V3|null, show:'bow'|'win'|'lose'|'att'|null, showT}
   update(f,dt,o={}){
     this.time+=dt;const A=f.act,st=mSTANCE[f.front];let key=A+(A==='attack'?f.lastAtk:'')+(o.show||''),move=null,p=0,mir=false,s0=st,s1=st,flip=false;
-    if(o.show){if(o.show==='att'){this.tgt.set(ATTENTION)}else{const m=MOVES[o.show],b=m.att?ATTENTION:st;evalMove(o.show,Math.min(o.showT,m.end),b,b,this.tgt)}if(o.show==='bow'||o.show==='att')this.att=1;else this.att=0}
+    if(o.show){if(o.show==='att'){this.tgt.set(ATTENTION)}else{const m=MOVES[o.show],b=m.att?ATTENTION:STANCE;evalMove(o.show,Math.min(o.showT,m.end),b,b,this.tgt);if(!m.att&&(o.side??1)<0)mirror(this.tgt.slice(),this.tgt)}if(o.show==='bow'||o.show==='att')this.att=1;else this.att=0}
     else{this.att=0;
       if(A==='attack'||A==='feint'){
         const n=A==='feint'?'feint':f.tech,m=MOVES[n];if(this.key!==key)this.side0=f.front;const s=this.side0;move=m;
@@ -79,7 +79,7 @@ export class Rig{
     const qPel=lean(pux,puz,c[C.pyaw]+this.twist*.2,Q()).premultiply(root),qCh=lean(cux,cuz,c[C.cyaw]+this.twist+Math.sin(this.phase*.5)*2.2*bw2,Q()).premultiply(root);
     // --- Füße planen
     const hipH=R('hips').y;let pel=org(V(px,0,pz));pel.y=hipH*(1)+py*this.s;
-    const ideal=this.att?REST_FEET:o.show?mFEET[f.front]:null;const front=A==='attack'&&move?(flip?(this.side0==='L'?'R':'L'):this.side0):f.front;const fs=ideal||mFEET[front];
+    const ideal=this.att?REST_FEET:o.show?mFEET[(o.side??1)<0?'R':'L']:null;const front=A==='attack'&&move?(flip?(this.side0==='L'?'R':'L'):this.side0):f.front;const fs=ideal||mFEET[front];
     const wf={};for(const S of'LR'){const F=this.feet[S],i=fs[S],w=org(V(i[0]*this.s,0,i[1]*this.s)),yaw=i[2]-f.face/D;const kw=c[C[S+'k']];const kicking=kw>.02;
       if(!F.init){F.x=w.x;F.z=w.z;F.yaw=yaw;F.init=true;F.step=null;F.lift=0}
       let ay=null;if((A==='attack'||A==='feint')&&!(S===this.kick&&move!==MOVES.jirugi))ay=c[C[S+'fy']]-f.face/D;if(A==='attack'&&this.tech==='jirugi')ay=c[C[S+'fy']]-f.face/D;

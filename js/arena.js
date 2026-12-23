@@ -11,7 +11,7 @@ export function buildArena(scene,renderer,q){
   // --- Matte
   const M=1024*(q>0?2:1),W=13;const px=v=>(v/W+.5)*M;
   const mat=cv(M,M,(c)=>{const poly=(r,f)=>{c.beginPath();oct(r).forEach(([x,z],i)=>c[i?'lineTo':'moveTo'](px(x),px(z)));c.closePath();c.fillStyle=f;c.fill()};
-    c.fillStyle='#20242c';c.fillRect(0,0,M,M);poly(6.2,'#a51d26');poly(4.0,'#1c4f9e');
+    c.fillStyle='#20242c';c.fillRect(0,0,M,M);poly(6.2,'#7d141c');poly(4.0,'#123a7c');
     // Mattenfugen im 1-Meter-Raster
     for(let i=-6;i<6;i++)for(let j=-6;j<6;j++){c.fillStyle=`rgba(${Math.random()<.5?'255,255,255':'0,0,20'},${Math.random()*.035})`;c.fillRect(px(i),px(j),px(1)-px(0),px(1)-px(0))}
     c.strokeStyle='rgba(0,0,0,.28)';c.lineWidth=M/900;for(let i=-6;i<=6;i++){c.beginPath();c.moveTo(px(i),0);c.lineTo(px(i),M);c.moveTo(0,px(i));c.lineTo(M,px(i));c.stroke()}
@@ -22,7 +22,7 @@ export function buildArena(scene,renderer,q){
     // Startmarken
     c.globalAlpha=.8;c.fillStyle='#e9eef8';const e=M/W;for(const s of[-1,1])c.fillRect(px(s*1.15)-e*.03,px(0)-e*.2,e*.06,e*.4)});
   const bump=cv(256,256,(c,w,h)=>{const d=c.createImageData(w,h);for(let i=0;i<w*h;i++){const x=i%w,y=i/w|0;const v=128+26*Math.sin(x*Math.PI/8)*Math.sin(y*Math.PI/8)+(Math.random()-.5)*40;d.data[i*4]=d.data[i*4+1]=d.data[i*4+2]=v;d.data[i*4+3]=255}c.putImageData(d,0,0)});const bt=tex(bump,false);bt.wrapS=bt.wrapT=T.RepeatWrapping;bt.repeat.set(50,50);
-  const floor=new T.Mesh(new T.CylinderGeometry(6.2/Math.cos(Math.PI/8),6.3/Math.cos(Math.PI/8),.5,8,1),[new T.MeshStandardMaterial({color:0x0d1017,roughness:.6}),new T.MeshStandardMaterial({map:tex(mat),bumpMap:bt,bumpScale:.6,roughness:.72}),new T.MeshStandardMaterial({color:0})]);
+  const floor=new T.Mesh(new T.CylinderGeometry(6.2/Math.cos(Math.PI/8),6.3/Math.cos(Math.PI/8),.5,8,1),[new T.MeshStandardMaterial({color:0x0d1017,roughness:.6}),new T.MeshStandardMaterial({map:tex(mat),bumpMap:bt,bumpScale:.6,roughness:.62,envMapIntensity:.55}),new T.MeshStandardMaterial({color:0})]);
   // Deckfläche: eigene UV aus der Position
   {const p=floor.geometry.attributes.position,n=floor.geometry.attributes.normal,uv=floor.geometry.attributes.uv;const a=Math.PI/8;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),X=x*Math.cos(a)-z*Math.sin(a),Z=x*Math.sin(a)+z*Math.cos(a);p.setX(i,X);p.setZ(i,Z);if(n.getY(i)>.9)uv.setXY(i,X/W+.5,.5-Z/W)}floor.geometry.computeBoundingSphere()}
   floor.position.y=-.25;floor.receiveShadow=true;g.add(floor);
@@ -37,9 +37,9 @@ export function buildArena(scene,renderer,q){
   for(let r=0;r<rows;r++){const R=10.6+r*1.02;const m=new T.Mesh(new T.CylinderGeometry(R+1.04,R+1.04,.55,40,1,false),st);const ring=new T.Mesh(new T.RingGeometry(R,R+1.05,40),st);ring.rotation.x=-Math.PI/2;ring.position.y=.02+r*.52;g.add(ring);const riser=new T.Mesh(new T.CylinderGeometry(R,R,.54,40,1,true),new T.MeshStandardMaterial({color:0x181e2c,roughness:.8,side:T.BackSide}));riser.position.y=-.25+r*.52;g.add(riser)}
   {const pr=[];const prof=[[0,0],[.17,.02],[.23,.2],[.25,.42],[.2,.56],[.09,.62],[.075,.66],[.105,.72],[.12,.8],[.1,.89],[.05,.94],[0,.95]].map(p=>new T.Vector2(...p));const geo=new T.LatheGeometry(prof,q>0?8:6);
     let n=0;const list=[];for(let r=0;r<rows;r++){const R=11.1+r*1.02,c=Math.floor(2*Math.PI*R/.62);for(let i=0;i<c;i++){if(Math.random()<.1)continue;const a=i/c*Math.PI*2;const sect=(a/(Math.PI/4)+.5)%1;if(sect<.06)continue;list.push([a,R+(Math.random()-.5)*.1,.02+r*.52])}}
-    const mat=new T.MeshLambertMaterial({color:0xffffff});A.cu={t:{value:0},e:{value:0}};mat.onBeforeCompile=s=>{s.uniforms.uT=A.cu.t;s.uniforms.uE=A.cu.e;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uT,uE;attribute float ph;varying float vH;').replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.y+=max(0.,sin(uT*(5.+ph*3.)+ph*40.))*.22*uE*step(.25,fract(ph*7.));transformed.x+=sin(uT*.8+ph*30.)*.02*position.y;vH=position.y;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vH;').replace('#include <color_fragment>','#include <color_fragment>\nif(vH>.63)diffuseColor.rgb=mix(vec3(.62,.44,.34),vec3(.1,.07,.06),step(.83,vH));')};
+    const mat=new T.MeshLambertMaterial({color:0xffffff});A.cu={t:{value:0},e:{value:0}};mat.onBeforeCompile=s=>{s.uniforms.uT=A.cu.t;s.uniforms.uE=A.cu.e;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uT,uE;attribute float ph;varying float vH;').replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.y+=max(0.,sin(uT*(5.+ph*3.)+ph*40.))*.22*uE*step(.25,fract(ph*7.));transformed.x+=sin(uT*.8+ph*30.)*.02*position.y;vH=position.y;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vH;').replace('#include <color_fragment>','#include <color_fragment>\nif(vH>.63)diffuseColor.rgb=mix(vec3(.62,.44,.34)*.42,vec3(.03,.025,.025),step(.83,vH));')};
     const im=new T.InstancedMesh(geo,mat,list.length),ph=new Float32Array(list.length),o=new T.Object3D(),col=new T.Color();const pal=[0x31486e,0x7c2530,0x8a8f99,0x3b3f48,0x5a4a34,0x1f5a58,0xa6a08e,0x5b3a72,0x1c2740];
-    list.forEach(([a,R,y],i)=>{o.position.set(Math.cos(a)*R,y,Math.sin(a)*R);o.scale.setScalar(.92+Math.random()*.2);o.rotation.y=Math.random()*6;o.updateMatrix();im.setMatrixAt(i,o.matrix);im.setColorAt(i,col.set(pal[Math.random()*pal.length|0]).multiplyScalar(.7+Math.random()*.6));ph[i]=Math.random()});geo.setAttribute('ph',new T.InstancedBufferAttribute(ph,1));im.frustumCulled=false;g.add(im)}
+    list.forEach(([a,R,y],i)=>{o.position.set(Math.cos(a)*R,y,Math.sin(a)*R);o.scale.setScalar(.92+Math.random()*.2);o.rotation.y=Math.random()*6;o.updateMatrix();im.setMatrixAt(i,o.matrix);im.setColorAt(i,col.set(pal[Math.random()*pal.length|0]).multiplyScalar((.34+Math.random()*.34)*(1-r01(R)*.55)));ph[i]=Math.random()});geo.setAttribute('ph',new T.InstancedBufferAttribute(ph,1));im.frustumCulled=false;g.add(im)}
   const wall=new T.Mesh(new T.CylinderGeometry(24,24,14,40,1,true),new T.MeshStandardMaterial({color:0x0a0d15,roughness:1,side:T.BackSide}));wall.position.y=5;g.add(wall);
   // --- Traverse und Scheinwerfer
   const steel=new T.MeshStandardMaterial({color:0x2a2f3a,roughness:.45,metalness:.8});const bar=(x,y,z,l,ry)=>{for(const d of[[-.18,0],[.18,0],[0,.3]]){const b=new T.Mesh(new T.CylinderGeometry(.03,.03,l,6),steel);b.rotation.z=Math.PI/2;const h=new T.Group();b.position.set(0,d[1],d[0]);h.add(b);h.position.set(x,y,z);h.rotation.y=ry;g.add(h)}};
@@ -49,14 +49,14 @@ export function buildArena(scene,renderer,q){
   for(const s of[-1,1])for(const x of[-4,-1.5,1.5,4]){const l=new T.Mesh(new T.CylinderGeometry(.17,.22,.32,12),steel);l.position.set(x,6.2,s*4.4);const tgt=new T.Vector3(x*.45,0,s*.7);l.lookAt(tgt);l.rotateX(-Math.PI/2);g.add(l);const f=new T.Mesh(new T.CircleGeometry(.17,12),lampM);f.position.copy(l.position).add(tgt.clone().sub(l.position).normalize().multiplyScalar(.17));f.lookAt(tgt);g.add(f);
     const L=7,b=new T.Mesh(new T.CylinderGeometry(.18,1.15,L,20,1,true),new T.MeshBasicMaterial({map:ct,color:x*s>0?0x9fc2ff:0xffffff,transparent:true,opacity:.085,blending:T.AdditiveBlending,depthWrite:false,side:2,fog:false}));const dir=tgt.clone().sub(l.position).normalize();b.position.copy(l.position).addScaledVector(dir,L/2);b.quaternion.setFromUnitVectors(new T.Vector3(0,-1,0),dir);g.add(b);A.beams.push(b)}
   // --- Licht
-  g.add(new T.HemisphereLight(0xbfd2ff,0x24334e,.75));
-  const key=new T.DirectionalLight(0xfff4e6,3.1);key.castShadow=true;const sm=q>1?2048:q>0?1536:1024;key.shadow.mapSize.set(sm,sm);const sc=key.shadow.camera;sc.left=-3;sc.right=3;sc.top=3;sc.bottom=-3;sc.near=1;sc.far=14;key.shadow.bias=-.0004;key.shadow.normalBias=.018;key.shadow.radius=3;scene.add(key,key.target);
+  g.add(new T.HemisphereLight(0xd6e0f6,0x1c2738,.62));
+  const key=new T.DirectionalLight(0xfff2e2,3.3);key.castShadow=true;const sm=q>1?2048:q>0?1536:1024;key.shadow.mapSize.set(sm,sm);const sc=key.shadow.camera;sc.left=-3;sc.right=3;sc.top=3;sc.bottom=-3;sc.near=1;sc.far=14;key.shadow.bias=-.0004;key.shadow.normalBias=.018;key.shadow.radius=3;scene.add(key,key.target);
   const rimB=new T.DirectionalLight(0x6fa4ff,1.7),rimR=new T.DirectionalLight(0xff9a7a,1.05);scene.add(rimB,rimB.target,rimR,rimR.target);
   A.excite=0;A.light=(mid,right,back)=>{key.position.copy(mid).addScaledVector(back,-3.2).addScaledVector(right,-1.6).add(new T.Vector3(0,7,0));key.target.position.copy(mid);rimB.position.copy(mid).addScaledVector(back,5).addScaledVector(right,-3).add(new T.Vector3(0,3.4,0));rimB.target.position.copy(mid);rimR.position.copy(mid).addScaledVector(back,5).addScaledVector(right,4).add(new T.Vector3(0,3,0));rimR.target.position.copy(mid)};
   A.update=(dt,t)=>{A.led.offset.x=(t*.018)%1;A.cu.t.value=t;A.excite=Math.max(.08,A.excite-dt*.45);A.cu.e.value+=(Math.min(1,A.excite)-A.cu.e.value)*Math.min(1,dt*4)};
   return A;
 }
-const a8=Math.PI/8;
+const a8=Math.PI/8,r01=R=>Math.min(1,Math.max(0,(R-11)/9));
 // Trefferfunken, Staub und Tritt-Spur
 export class Effects{
   constructor(scene){const N=this.N=260;this.p=new Float32Array(N*3);this.v=new Float32Array(N*3);this.a=new Float32Array(N*4);this.life=new Float32Array(N);this.max=new Float32Array(N).fill(1);this.i=0;const g=this.g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(this.p,3));g.setAttribute('aC',new T.BufferAttribute(this.a,4));this.s=new Float32Array(N);g.setAttribute('aS',new T.BufferAttribute(this.s,1));
