@@ -24,6 +24,13 @@ Ohne Werbung, ohne Tracking, ohne fremde Dienste.
 
 Am Handy: quer halten, links der Steuerkreis, rechts die Knöpfe.
 
+## Tipps
+- **Konter:** Nach einem Block oder einer Ausweichbewegung ist der nächste Tritt schneller.
+- **Perfekter Block:** Block erst im letzten Moment drücken. Das spart Kraft und öffnet ein längeres Konterfenster.
+- **Kombination:** Nach einem sauberen Treffer sofort eine andere Technik drücken.
+- **Abstand:** Zu weit weg oder zu nah streift der Fuß nur, das gibt keine Punkte.
+- **Ausdauer:** Müde Tritte sind langsam und zählen nicht. Derselbe Tritt immer wieder kostet mehr Kraft, und der Gegner stellt sich darauf ein.
+
 ## Regeln
 Nach World Taekwondo, Fassung ab 1. Juni 2026: zwei Gewinnrunden, 15 Punkte Abstand oder fünf Gam-jeom beenden die Runde.
 Regelwerk: https://www.worldtaekwondo.org/upload/files/2026/05/9c7b3e13-0f32-4b64-b36b-36ca01747ad3.pdf
@@ -42,4 +49,19 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - `lib/three.min.js` Three.js 0.188 (MIT-Lizenz, lokal)
 - `tests/` Prüfprogramme, z. B. `node tests/balance.mjs 200`
 
-Stand und Verlauf: siehe `PROTOKOLL.md`.
+## Prüfen
+- `node tests/balance.mjs 200` Computer gegen Computer
+- `node tests/human.mjs` menschenähnliche Testspieler gegen die drei Stufen
+- `node tests/motion.mjs 10` Bewegungssprünge, rutschende Füße
+- `node tests/holes.mjs` Löcher in den 3D-Modellen
+- `python3 tests/functional.py` Tasten, Touch, Ton, Menüs
+- `python3 tests/soak.py 60` Dauertest
+
+## Bekannte Schwächen
+- Ein einziges Frontfoto zeigt keine Kopfseiten, Ohren oder Nasentiefe. Im vollen Profil ist die Ähnlichkeit nur ungefähr. Die Mimik des Fotos bleibt stehen, nur das Blinzeln ist ergänzt.
+- Arme, Beine und Stoff können sich in engen Situationen kurz durchdringen.
+- Töne und Schreie sind künstlich erzeugt und klingen nicht wie echte Aufnahmen.
+- Auf echten Handys nicht getestet (Bildrate, Touch-Gefühl).
+- Gam-jeom gibt es nur für das Verlassen der Matte und für Passivität, nicht für alle Regelverstöße.
+
+Verlauf der Verbesserungen: siehe `PROTOKOLL.md`.
