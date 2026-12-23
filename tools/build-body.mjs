@@ -56,20 +56,20 @@ function makeBody(sex){
  // ---- Hose
  const legD={},armD={};for(const S of 'LR'){legD[S]=norm(sub(J['foot'+S],J['thigh'+S]));armD[S]=norm(sub(J['farm'+S],J['uarm'+S]))}
  const pantLeg=S=>{const h=J['thigh'+S],k=J['shin'+S],a=J['foot'+S],q=S==='L'?-1:1;const hem=add(a,V(.0,Y(.035),0));
-  const c1=cone(add(h,V(-.005,-.02,0)),add(k,V(0,0,0)),.105*f,.086*f),c2=cone(k,hem,.086*f,.098*f);
+  const c1=cone(add(h,V(-.005,-.02,0)),add(k,V(0,0,0)),.105*f,.086*f),c2=cone(k,hem,.086*f,.098*f),ci=cone(add(hem,mul(sub(k,hem),.3)),add(hem,V(0,-.05,0)),.07*f,.081*f);
   return p=>{let d=smin(c1(p),c2(p),.05);d-=fold(p,k,legD[S],.13,.017,3+q)+fold(p,add(a,V(0,.09,0)),legD[S],.1,.013,7+q,.9)+fold(p,add(h,V(0,-.09,0)),legD[S],.1,.012,1+q);
    // lange Fallfalten
    const v=sub(p,k);const ang=Math.atan2(v[2],v[0]);d-=.005*Math.sin(ang*5+p[1]*7+q)*ss(Y(.85),Y(.6),p[1]);
-   return smax(d,hem[1]-p[1]+(p[0]-hem[0])*.12,.008)}};
+   d=smax(d,hem[1]-p[1]+(p[0]-hem[0])*.12,.008);return smax(d,-ci(p),.006)}};
  const pL=pantLeg('L'),pR=pantLeg('R');const pel=ell(V(-.012,Y(.965),0),[.118*f,.13*s,(m?.165:.17)*(m?1:.96)]),glut=S=>ell(V(-.045,Y(.915),(S==='L'?-1:1)*.075),[.09*f,.1,.085]);const gL=glut('L'),gR=glut('R');
  part('pants',9,p=>{const l=pL(p),r=pR(p);let d=smin(l,r,.012);d=smin(d,pel(p),.05);d=smin(d,smin(gL(p),gR(p),.03),.04);return smax(d,p[1]-Y(1.0),.01)},[[-.22,Y(.05),-.32],[.2,Y(1.03),.32]],.0115,(p,w)=>{const k=ss(-.012,.012,pL(p)-pR(p));leg(p,'L',w,1-k,true);leg(p,'R',w,k,true)});
  // ---- Jacke
  const tor=[ell(V(-.012,Y(1.03),0),[.118*f,.17*s,.158*f]),ell(V(-.012,Y(1.27),0),[.128*f,.21*s,(m?.178:.158)]),ell(V(-.015,Y(1.375),0),[.1*f,.1*s,(m?.19:.163)]),ell(V(-.03,Y(1.45),0),[.062*f,.05*s,.12*f])];
  const bust=m?null:[ell(V(.075,Y(1.285),-.062),[.055,.06,.06]),ell(V(.075,Y(1.285),.062),[.055,.06,.06])];
  const torD=p=>{let d=smin(tor[0](p),tor[1](p),.09);d=smin(d,tor[2](p),.07);d=smin(d,tor[3](p),.05);if(bust)d=smin(d,Math.min(bust[0](p),bust[1](p)),.05);return d};
- const slv=S=>{const a=J['uarm'+S],e=J['farm'+S],h=J['hand'+S],q=S==='L'?-1:1,end=add(e,mul(sub(h,e),.86));const c1=cone(a,e,.064*f,.062*f),c2=cone(e,end,.064*f,.07*f),dl=cone(add(a,V(0,.0,0)),add(a,mul(armD[S],.05)),.067*f,.064*f);
+ const slv=S=>{const a=J['uarm'+S],e=J['farm'+S],h=J['hand'+S],q=S==='L'?-1:1,end=add(e,mul(sub(h,e),.86));const c1=cone(a,e,.064*f,.062*f),c2=cone(e,end,.064*f,.07*f),ei=cone(add(end,mul(armD[S],-.07)),add(end,mul(armD[S],.05)),.046*f,.054*f),dl=cone(add(a,V(0,.0,0)),add(a,mul(armD[S],.05)),.067*f,.064*f);
   return p=>{let d=smin(smin(c1(p),dl(p),.04),c2(p),.04);d-=fold(p,e,armD[S],.1,.014,11+q)+fold(p,add(h,mul(armD[S],-.07)),armD[S],.08,.011,17+q)+fold(p,add(a,mul(armD[S],.06)),armD[S],.09,.011,23+q);
-   return smax(d,dot(sub(p,end),armD[S]),.008)}};
+   d=smax(d,dot(sub(p,end),armD[S]),.008);return smax(d,-ei(p),.005)}};
  const sL=slv('L'),sR=slv('R');
  const skirt=p=>{ // Schoß unter dem Gürtel
   const y=p[1]/s,t=clamp((1.02-y)/.24);const rx=(.122+t*.05)*f,rz=(.162+t*.05)*(m?1:.98);const ang=Math.atan2(p[2]/rz,(p[0]+.012)/rx);const fl=1+.05*t*Math.sin(ang*7+1)+.03*t*Math.sin(ang*13);

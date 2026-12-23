@@ -89,7 +89,7 @@ export class Effects{
   update(dt,cam){for(let i=0;i<this.N;i++){if(this.life[i]<=0){this.s[i]=0;continue}this.life[i]-=dt;const j=i*3,f=Math.exp(-3*dt);this.v[j]*=f;this.v[j+2]*=f;this.v[j+1]=this.v[j+1]*f-4*dt;this.p[j]+=this.v[j]*dt;this.p[j+1]=Math.max(.01,this.p[j+1]+this.v[j+1]*dt);this.p[j+2]+=this.v[j+2]*dt;const k=Math.max(0,this.life[i]/this.max[i]);this.a[i*4+3]*=k<.5?Math.exp(-6*dt):1;if(this.life[i]<=0)this.s[i]=0}
     for(const k of['position','aC','aS'])this.g.attributes[k].needsUpdate=true;
     for(const r of this.rings){const u=r.userData;if(u.t<1){u.t+=dt/.26;const e=1-(1-Math.min(1,u.t))**3;r.scale.setScalar(u.s*(.25+e));r.material.opacity=Math.max(0,1-u.t)*.95}else r.material.opacity=0}
-    for(const t of this.trails){const h=t.h;for(const q of h)q.a*=Math.exp(-dt*9);while(h.length&&h.at(-1).a<.02)h.pop();for(let i=0;i<t.n;i++){const q=h[Math.min(i,h.length-1)]||{x:0,y:-9,z:0,a:0},w=.055*(1-i/t.n);t.p.set([q.x,q.y+w,q.z,q.x,q.y-w,q.z],i*6);const a=q.a*(1-i/t.n)*.4,c=t.col||[1,1,1];t.c.set([...c,a,...c,a*.2],i*8)}t.geo.attributes.position.needsUpdate=t.geo.attributes.color.needsUpdate=true}}
+    for(const t of this.trails){const h=t.h;for(const q of h)q.a*=Math.exp(-dt*9);while(h.length&&h.at(-1).a<.02)h.pop();for(let i=0;i<t.n;i++){const q=h[Math.min(i,h.length-1)]||{x:0,y:-9,z:0,a:0},w=.055*(1-i/t.n);t.p.set([q.x,q.y+w,q.z,q.x,q.y-w,q.z],i*6);const a=q.a*(1-i/t.n)*.4*Math.min(1,(i+.2)/4),c=t.col||[1,1,1];t.c.set([...c,a,...c,a*.2],i*8)}t.geo.attributes.position.needsUpdate=t.geo.attributes.color.needsUpdate=true}}
 }
 
 // Konfetti für den Kampfsieg
