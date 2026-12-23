@@ -132,7 +132,7 @@ export class Rig{
       const qT=basisZ(th,hinge).multiply(this.dirs['th'+S]),qS=basisZ(sh,hinge).multiply(this.dirs['sh'+S]);
       set('thigh'+S,H,qT);const K=H.clone().addScaledVector(th,l1);set('shin'+S,K,qS);const An=K.clone().addScaledVector(sh,l2);
       const ft=c[C[S+'ft']]*D,kq=qS.clone().multiply(Q().setFromAxisAngle(V(0,0,1),-ft));const qF=fq.clone().slerp(kq,kw);
-      let tp=R('toe'+S).clone().sub(R('foot'+S)).applyQuaternion(qF).add(An);if(kw>0&&tp.y<.024){qF.slerp(fq,clamp((.024-tp.y)/.05,0,1));tp=R('toe'+S).clone().sub(R('foot'+S)).applyQuaternion(qF).add(An)}set('foot'+S,An,qF);const flat=Q().setFromAxisAngle(UP,-w.F.yaw*D);
+      let tp=R('toe'+S).clone().sub(R('foot'+S)).applyQuaternion(qF).add(An);if(kw>0&&tp.y<.024){qF.slerp(Q().setFromAxisAngle(UP,-w.F.yaw*D),clamp((.024-tp.y)/.05,0,1));tp=R('toe'+S).clone().sub(R('foot'+S)).applyQuaternion(qF).add(An)}set('foot'+S,An,qF);const flat=Q().setFromAxisAngle(UP,-w.F.yaw*D);
       const tq=flat.slerp(qF.clone().multiply(Q().setFromAxisAngle(V(0,0,1),(this.tech==='ap'?.7:-.15))),kw*ss(.03,.13,tp.y));set('toe'+S,tp,tq);
       const qHh=qPel.clone().slerp(qT,.5);set('hHip'+S,H,qHh);const qK=qT.clone().slerp(qS,.5);
       set('hKnee'+S,K,qK);this.S[I['hKnee'+S]]=1+.12*(1-y01(th.dot(sh)));
