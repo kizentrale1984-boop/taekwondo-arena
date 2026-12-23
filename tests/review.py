@@ -6,7 +6,7 @@ what=sys.argv[1:] or ['tech','ui','fight','mobil'];Q=os.environ.get('Q','2')
 def sheet(ims,cols,out):
     w,h=ims[0].size;s=Image.new('RGB',(w*cols,h*((len(ims)+cols-1)//cols)));[s.paste(m,((i%cols)*w,(i//cols)*h)) for i,m in enumerate(ims)];s.save(out);print(out)
 def grab(pg):return Image.open(io.BytesIO(pg.screenshot())).convert('RGB')
-R="G.R.render(G.scene,G.cam)"
+R="G.draw()"
 def opn(p,w,h,**k):
     b,pg=open_page(p,f'index.html?test=1&q={Q}',w,h,**k);pg.wait_for_function('window.G&&G.ready',timeout=90000);pg.wait_for_timeout(600);return b,pg
 with sync_playwright() as p:
@@ -22,7 +22,7 @@ with sync_playwright() as p:
         b,pg=opn(p,960,540);ims=[]
         pg.evaluate("()=>{for(let i=0;i<60;i++)G.frame(1/60);"+R+"}");ims.append(grab(pg))
         for a in ['f','b','k','b','h','b','s']:
-            pg.click(f'[data-a="{a}"]');pg.evaluate("()=>{for(let i=0;i<90;i++)G.frame(1/60);"+R+"}");pg.wait_for_timeout(350)
+            pg.click(f'[data-a="{a}"]');pg.evaluate("()=>{for(let i=0;i<90;i++)G.frame(1/60);"+R+"}");pg.wait_for_timeout(700)
             if a!='b':ims.append(grab(pg))
         pg.click('[data-a="b"]');pg.click('[data-a="t"]');pg.evaluate("()=>{for(let i=0;i<60;i++)G.frame(1/60);G.input.q={tech:'dollyo'};for(let i=0;i<14;i++)G.frame(1/60);"+R+"}");ims.append(grab(pg));sheet(ims,2,'/tmp/r_ui.png');b.close()
     if 'fight' in what:
@@ -38,7 +38,7 @@ with sync_playwright() as p:
         b,pg=opn(p,800,360,has_touch=True,is_mobile=True,device_scale_factor=1.5);ims=[]
         for a in [None,'f','b','k','b','h','b']:
             if a:pg.tap(f'[data-a="{a}"]')
-            pg.evaluate("()=>{for(let i=0;i<60;i++)G.frame(1/60);"+R+"}");pg.wait_for_timeout(300)
+            pg.evaluate("()=>{for(let i=0;i<60;i++)G.frame(1/60);"+R+"}");pg.wait_for_timeout(700)
             if a!='b':ims.append(grab(pg))
         pg.evaluate("()=>{document.getElementById('ui').innerHTML='';G.start('fight');for(let i=0;i<270;i++)G.frame(1/60);"+R+"}");ims.append(grab(pg))
         pg.evaluate("()=>{G.start('training');for(let i=0;i<30;i++)G.frame(1/60);"+R+"}");ims.append(grab(pg));sheet(ims,2,'/tmp/r_mobil.png');b.close()

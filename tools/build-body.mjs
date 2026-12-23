@@ -62,7 +62,7 @@ function makeBody(sex){
    const v=sub(p,k);const ang=Math.atan2(v[2],v[0]);d-=.005*Math.sin(ang*5+p[1]*7+q)*ss(Y(.85),Y(.6),p[1]);
    return smax(d,hem[1]-p[1]+(p[0]-hem[0])*.12,.008)}};
  const pL=pantLeg('L'),pR=pantLeg('R');const pel=ell(V(-.012,Y(.965),0),[.118*f,.13*s,(m?.165:.17)*(m?1:.96)]),glut=S=>ell(V(-.045,Y(.915),(S==='L'?-1:1)*.075),[.09*f,.1,.085]);const gL=glut('L'),gR=glut('R');
- part('pants',0,p=>{const l=pL(p),r=pR(p);let d=smin(l,r,.012);d=smin(d,pel(p),.05);d=smin(d,smin(gL(p),gR(p),.03),.04);return smax(d,p[1]-Y(1.0),.01)},[[-.22,Y(.05),-.32],[.2,Y(1.03),.32]],.0115,(p,w)=>{const k=ss(-.012,.012,pL(p)-pR(p));leg(p,'L',w,1-k,true);leg(p,'R',w,k,true)});
+ part('pants',9,p=>{const l=pL(p),r=pR(p);let d=smin(l,r,.012);d=smin(d,pel(p),.05);d=smin(d,smin(gL(p),gR(p),.03),.04);return smax(d,p[1]-Y(1.0),.01)},[[-.22,Y(.05),-.32],[.2,Y(1.03),.32]],.0115,(p,w)=>{const k=ss(-.012,.012,pL(p)-pR(p));leg(p,'L',w,1-k,true);leg(p,'R',w,k,true)});
  // ---- Jacke
  const tor=[ell(V(-.012,Y(1.03),0),[.118*f,.17*s,.158*f]),ell(V(-.012,Y(1.27),0),[.128*f,.21*s,(m?.178:.158)]),ell(V(-.015,Y(1.375),0),[.1*f,.1*s,(m?.19:.163)]),ell(V(-.03,Y(1.45),0),[.062*f,.05*s,.12*f])];
  const bust=m?null:[ell(V(.075,Y(1.285),-.062),[.055,.06,.06]),ell(V(.075,Y(1.285),.062),[.055,.06,.06])];

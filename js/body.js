@@ -57,11 +57,11 @@ export function makeFigure(body,opt){
   const team=TEAM[opt.team]||opt.team;
   const mats=[detail(S({color:0xf3f2ee,roughness:.88}),1500,.00022,'weave'),detail(S({color:0x15161a,roughness:.8}),1500,.0002,'weave'),detail(S({color:0x111216,roughness:.62}),900,.0003,'weave'),
     detail(S({color:team,roughness:.42}),420,.00028,'leather'),S({color:0x18191d,roughness:.7}),S({color:opt.skin||0xd9a583,roughness:.55}),detail(S({color:0xf4f4f2,roughness:.6}),420,.0002,'leather'),
-    S({color:0xffffff,roughness:.52}),S({color:opt.hair||0x1d1410,roughness:.5})];
+    S({color:0xffffff,roughness:.52}),S({color:opt.hair||0x1d1410,roughness:.5}),detail(S({color:0xf3f2ee,roughness:.88}),1500,.00022,'weave')];if(opt.referee){mats[0].color.set(0xb9cfe6);mats[9].color.set(0x141c2e);mats[1].color.set(0x22304a);mats[2].color.set(0x0c0f16);mats[6].color.set(0x0e1118)}
   const bones=body.bones.map(()=>{const b=new T.Bone();b.matrixAutoUpdate=false;b.matrixWorldAutoUpdate=false;return b});
   const inv=body.bones.map(b=>new T.Matrix4().makeTranslation(-b.pos[0],-b.pos[1],-b.pos[2]));
   const skel=new T.Skeleton(bones,inv);const group=new T.Group();const meshes=[];
-  for(const k in body.geos){const m=new T.SkinnedMesh(body.geos[k],mats[k]);m.bind(skel,new T.Matrix4());m.bindMode='detached';m.frustumCulled=false;m.castShadow=k!=1&&k!=4;m.receiveShadow=true;m.userData.mat=+k;group.add(m);meshes.push(m)}
+  for(const k in body.geos){if(opt.referee&&(k==3||k==4))continue;const m=new T.SkinnedMesh(body.geos[k],mats[k]);m.bind(skel,new T.Matrix4());m.bindMode='detached';m.frustumCulled=false;m.castShadow=k!=1&&k!=4;m.receiveShadow=true;m.userData.mat=+k;group.add(m);meshes.push(m)}
   body.bones.forEach((b,i)=>bones[i].matrixWorld.makeTranslation(...b.pos));
   return {group,mats,bones,skel,meshes,body};
 }
