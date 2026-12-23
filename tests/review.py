@@ -28,7 +28,7 @@ with sync_playwright() as p:
     if 'fight' in what:
         b,pg=opn(p,960,540);ims=[];seed=int(os.environ.get('SEED','5'))
         pg.evaluate("s=>{document.getElementById('ui').innerHTML='';G.start('demo',{seed:s,level:'mittel'});for(let i=0;i<60;i++)G.frame(1/60);"+R+"}",seed);ims.append(grab(pg))
-        pg.evaluate("()=>{for(let i=0;i<270;i++)G.frame(1/60);"+R+"}");ims.append(grab(pg))
+        pg.evaluate("()=>{for(let i=0;i<440;i++)G.frame(1/60);"+R+"}");ims.append(grab(pg))
         for k in range(3):
             pg.evaluate("()=>{const f=G.match.f,s=f[0].stats.landed+f[1].stats.landed;let n=0;while(f[0].stats.landed+f[1].stats.landed===s&&n++<4000)G.frame(1/60);for(let i=0;i<4;i++)G.frame(1/60);"+R+"}");ims.append(grab(pg))
         pg.evaluate("()=>{let n=0;while(G.match.phase!=='count'&&G.match.phase!=='matchEnd'&&n++<30000)G.frame(1/60);for(let i=0;i<110;i++)G.frame(1/60);"+R+"}");ims.append(grab(pg))
@@ -40,5 +40,5 @@ with sync_playwright() as p:
             if a:pg.tap(f'[data-a="{a}"]')
             pg.evaluate("()=>{for(let i=0;i<60;i++)G.frame(1/60);"+R+"}");pg.wait_for_timeout(700)
             if a!='b':ims.append(grab(pg))
-        pg.evaluate("()=>{document.getElementById('ui').innerHTML='';G.start('fight');for(let i=0;i<270;i++)G.frame(1/60);"+R+"}");ims.append(grab(pg))
+        pg.evaluate("()=>{document.getElementById('ui').innerHTML='';G.start('fight');for(let i=0;i<440;i++)G.frame(1/60);"+R+"}");ims.append(grab(pg))
         pg.evaluate("()=>{G.start('training');for(let i=0;i<30;i++)G.frame(1/60);"+R+"}");ims.append(grab(pg));sheet(ims,2,'/tmp/r_mobil.png');b.close()

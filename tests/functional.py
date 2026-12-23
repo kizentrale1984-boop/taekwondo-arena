@@ -10,7 +10,7 @@ with sync_playwright() as p:
     # Ton mithören
     pg.evaluate("""()=>{const A=AudioContext.prototype.createDynamicsCompressor;AudioContext.prototype.createDynamicsCompressor=function(){const c=A.call(this);window.an=this.createAnalyser();an.fftSize=2048;c.connect(an);window.ac=this;return c};window.peak=()=>{const d=new Float32Array(2048);an.getFloatTimeDomainData(d);return Math.max(...d.map(Math.abs))}}""")
     pg.click('[data-a="f"]');pg.click('[data-a="l"][data-v="leicht"]');chk('Stufe gemerkt',pg.evaluate("G.cfg.level==='leicht'"));pg.click('[data-a="go"]');chk('Kampf startet',pg.evaluate("G.match&&G.mode==='fight'"))
-    pg.evaluate(F,260);chk('Runde läuft',pg.evaluate("G.match.phase==='fight'"))
+    pg.evaluate(F,430);chk('Runde läuft',pg.evaluate("G.match.phase==='fight'"))
     keys={'KeyJ':'jirugi','KeyK':'ap','KeyL':'dollyo','Semicolon':'dollyoH','KeyU':'yop','KeyI':'naeryo','KeyO':'dwit','KeyP':'huryeo'}
     for k,t in keys.items():
         pg.evaluate("()=>{G.match.resetPositions();G.match.phase='fight';G.match.f[0].st=100;G.match.f[0].stale={}}");pg.keyboard.down(k);pg.evaluate(F,3);pg.keyboard.up(k);chk('Taste '+k+' = '+t,pg.evaluate("G.match.f[0].act==='attack'&&G.match.f[0].tech")==t)
@@ -32,7 +32,7 @@ with sync_playwright() as p:
     pg.keyboard.press('Escape');chk('Esc = Pause',pg.evaluate('G.paused'));t=pg.evaluate('G.match.time');pg.evaluate(F,60);chk('Pause hält die Uhr an',pg.evaluate('G.match.time')==t);pg.keyboard.press('Escape');chk('Esc = weiter',not pg.evaluate('G.paused'))
     pg.keyboard.press('Escape');pg.click('[data-a="n"]');chk('Neu starten',pg.evaluate("G.match.phase==='intro'&&!G.paused"));pg.keyboard.press('Escape');pg.click('[data-a="h"]');pg.click('[data-a="b"]');chk('Hilfe aus der Pause führt zurück',pg.locator('text=Weiter').count()==1);pg.click('[data-a="q"]');chk('Zum Menü',pg.evaluate("G.mode==='menu'"))
     pg.click('[data-a="s"]');pg.click('[data-a="ab"][data-v="0"]');chk('Abstandshilfe aus',pg.evaluate("G.cfg.aid===false"));e=[x for x in pg.errs if 'script-src' not in x];chk('Keine Konsolenfehler PC '+str(e[:2]),not e);b.close()
-    b,pg=open_page(p,'index.html?test=1&q=0',800,360,has_touch=True,is_mobile=True);pg.wait_for_function('window.G&&G.ready',timeout=90000);pg.wait_for_timeout(500);pg.tap('[data-a="f"]');pg.tap('[data-a="go"]');pg.evaluate(F,260);pg.evaluate(R)
+    b,pg=open_page(p,'index.html?test=1&q=0',800,360,has_touch=True,is_mobile=True);pg.wait_for_function('window.G&&G.ready',timeout=90000);pg.wait_for_timeout(500);pg.tap('[data-a="f"]');pg.tap('[data-a="go"]');pg.evaluate(F,430);pg.evaluate(R)
     pg.tap('#pads button:has-text("Naeryo")');pg.evaluate(F,3);chk('Touch Naeryo',pg.evaluate("G.match.f[0].tech")=='naeryo');pg.evaluate(R)
     r=pg.evaluate("(()=>{const r=document.getElementById('stick').getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,r.width/2]})()");pg.mouse.move(r[0],r[1]);pg.mouse.down();pg.mouse.move(r[0]+r[2]*.9,r[1]);x=pg.evaluate("G.match.f[0].x");pg.evaluate(F,20);chk('Steuerkreis geht vor',pg.evaluate("G.match.f[0].x")>x+.2);pg.mouse.up();pg.evaluate(F,2);chk('Steuerkreis losgelassen',pg.evaluate("G.match.f[0].moving")==0)
     z=pg.evaluate("[...document.querySelectorAll('#pads button')].map(b=>{const r=b.getBoundingClientRect();return Math.min(r.width,r.height)})");chk(f'Knöpfe groß genug ({min(z):.0f} px)',min(z)>=44);chk('Knöpfe im Bild',pg.evaluate("[...document.querySelectorAll('#pads button')].every(b=>{const r=b.getBoundingClientRect();return r.right<=innerWidth&&r.bottom<=innerHeight})"))
