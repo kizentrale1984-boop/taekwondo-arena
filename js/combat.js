@@ -71,7 +71,7 @@ export class Match{
   begin(f,act,dur){f.act=act;f.t=0;f.dur=dur;f.buf=null}
   attack(f,o,k){
     const T=TECH[k],s=f.stale[k]||0;f.weak=f.st<T.cost*.8;const mul=(f.weak?1.3:f.st<30?1.12:1)*(1+.14*Math.min(s,3));
-    f.isCounter=f.counter>0;f.act='attack';f.tech=k;f.t=0;f.wind=Math.max(8,Math.round(T.w*mul*(f.isCounter?.74:1)));f.actv=T.a;f.rec=Math.round(T.r*(f.weak?1.25:1));f.dur=f.wind+f.actv+f.rec;f.landed=false;f.buf=null;f.counter=0;
+    f.isCounter=f.counter>0;f.act='attack';f.tech=k;f.t=0;f.wind=Math.max(8,Math.round(T.w*mul*(f.isCounter?.74:1)));f.actv=T.a;f.rec=Math.round(T.r*(f.weak?1.25:1));f.dur=f.wind+f.actv+f.rec;f.landed=false;f.clean=false;f.combo=0;f.buf=null;f.counter=0;
     const cost=T.cost*(1+.3*Math.min(s,4))*(f.isCounter?.5:1);f.st=Math.max(0,f.st-cost);for(const q in f.stale)f.stale[q]=Math.max(0,f.stale[q]-.5);f.stale[k]=s+1;
     f.aim=Math.atan2(-(o.z-f.z),o.x-f.x);f.lastAtk=this.frame;f.stats.thrown++;(f.stats.by[k]??={n:0,hit:0,pts:0}).n++;this.idle=0;
     // Mitte des Schwungs: so weit nach vorn, dass der Tritt passt (nie durch den Gegner)
@@ -106,7 +106,9 @@ export class Match{
             // Konterfenster für den Gegner, wenn der Angriff knapp vorbeiging
             const d=Math.hypot(o.x-f.x,o.z-f.z);if(d<2.1&&['lean','side','hop','idle'].includes(o.act)&&(o.act!=='idle'||d<1.75)){if(o.act!=='idle'){o.counter=38;this.emit('evade',{who:o.i})}}}
           if(T.leg==='rear'&&f.t===f.wind+f.actv+Math.round(f.rec*.45)&&f.tech!=='huryeo'){f.front=f.front==='L'?'R':'L'}
-          if(f.t>=f.dur)this.begin(f,'idle',0);break}
+          // Kombination: Nach einem sauberen Treffer darf eine andere Technik früher folgen
+          if(f.clean&&f.buf&&TECH[f.buf]&&f.buf!==f.tech&&f.t>f.wind+f.actv+f.rec*.62){const c=(f.combo||1)+1;this.attack(f,o,f.buf);f.combo=c;this.emit('combo',{who:f.i,n:c});break}
+          if(f.t>=f.dur){f.combo=0;this.begin(f,'idle',0)}break}
         case'feint':if(f.t===7)this.emit('swing',{who:f.i,tech:'feint'});if(f.t>=9&&f.buf&&f.buf!=='feint'&&f.buf!=='dodge')this.attack(f,o,f.buf);else if(f.t>=f.dur)this.begin(f,'idle',0);break;
         case'hop':{const v=f.t<13?-3.5:-.4;tvx=cx*v;tvz=cz*v;acc=.4;if(f.t>=f.dur)this.begin(f,'idle',0);break}
         case'side':{const v=f.t<13?3.1:.3;tvx=-cz*f.side*v;tvz=cx*f.side*v;acc=.45;if(f.t>=f.dur)this.begin(f,'idle',0);break}
@@ -134,9 +136,9 @@ export class Match{
   apply({f,o,T,key,blocked,weak,graze,ch,broken}){
     const ax=Math.cos(f.aim),az=-Math.sin(f.aim);
     const kb=(m)=>{o.vx+=ax*m*6.2;o.vz+=az*m*6.2};
-    if(blocked){o.st=Math.max(0,o.st-(T.spin?14:5));kb(T.push*.55);o.act='blockstun';o.t=0;o.dur=T.spin?17:8;o.counter=T.spin?26:34;o.stats.blocked++;if(!T.spin){f.rec+=4;f.dur+=4}this.emit('block',{who:o.i,by:f.i,tech:key});return}
+    if(blocked){o.st=Math.max(0,o.st-(T.spin?14:5));kb(T.push*.55);const perfect=o.block<=9;o.act='blockstun';o.t=0;o.dur=perfect?4:T.spin?17:8;o.counter=perfect?46:T.spin?26:34;if(perfect){o.st=Math.min(100,o.st+(T.spin?18:11));f.rec+=5;f.dur+=5}o.stats.blocked++;if(!T.spin){f.rec+=4;f.dur+=4}this.emit('block',{who:o.i,by:f.i,tech:key,perfect});return}
     if(weak){kb(.1);o.act='stun';o.t=0;o.dur=7;this.emit('weakhit',{who:f.i,tech:key,graze});return}
-    f.score+=T.pts;f.stats.landed++;f.stats.hits++;const by=f.stats.by[key];by.hit++;by.pts+=T.pts;
+    f.clean=true;f.score+=T.pts;f.stats.landed++;f.stats.hits++;const by=f.stats.by[key];by.hit++;by.pts+=T.pts;
     if(T.spin)f.stats.turn+=T.pts;if(T.level==='head')f.stats.head+=T.pts;else if(key==='jirugi')f.stats.punch+=T.pts;else f.stats.trunk+=T.pts;
     kb(T.push*(ch?1.25:1));o.st=Math.max(0,o.st-T.pow*.28);
     const down=T.level==='head'&&!this.o.training&&(T.pow+(ch?14:0)+(f.isCounter?8:0))>o.st+36;

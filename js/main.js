@@ -53,7 +53,8 @@ function events(m){for(const e of m.takeEvents())switch(e.type){
   case'swing':S.whoosh(e.tech==='feint'?.1:TECH[e.tech].pow/60);break;
   case'whiff':S.whiff();break;
   case'evade':pop(G.rigs[e.who].pos('head').clone().add(V(0,.35,0)),'<span>AUSGEWICHEN</span>','#8df0c0');break;
-  case'block':{const p=contact(e.by,e.who,e.tech);S.block();fx.burst(p,dirOf(e.by),6);G.stop=3;G.shake=Math.max(G.shake,.25);G.rigs[e.who].hit(-1,0,.7);pop(p.clone().add(V(0,.3,0)),'<span>GEBLOCKT</span>','#dfe6f5');break}
+  case'block':{const p=contact(e.by,e.who,e.tech);S.block();fx.burst(p,dirOf(e.by),6);G.stop=3;G.shake=Math.max(G.shake,.25);G.rigs[e.who].hit(-1,0,.7);pop(p.clone().add(V(0,.3,0)),e.perfect?'<b style="font-size:.8em">PERFEKT</b><span>GEBLOCKT</span>':'<span>GEBLOCKT</span>',e.perfect?'#7dffb0':'#dfe6f5');if(e.perfect){G.stop=6;S.point(1)}break}
+  case'combo':pop(G.rigs[e.who].pos('head').clone().add(V(0,.5,0)),`<span>KOMBINATION ×${e.n}</span>`,'#ffcf5a');break;
   case'weakhit':G.hitHead[1-e.who]=TECH[e.tech].level==='head';S.block();pop(contact(e.who,1-e.who,e.tech),e.graze?'<span>GESTREIFT</span>':'<span>ZU SCHWACH</span>','#aab4c8');break;
   case'hit':{const p=contact(e.who,e.on,e.tech),h=e.level==='head';h?S.head(.5+e.power/90):S.body(.35+e.power/60);G.hitHead[e.on]=h;fx.burst(p,dirOf(e.who),e.power,h);
     G.stop=e.final||e.down?9:3+Math.round(e.power/9);G.shake=Math.max(G.shake,.35+e.power/55);const r=G.rigs[e.on];r.hit(-1,(Math.random()-.5)*.8,h?3.4:2.3+e.power/15);G.punch=Math.min(1,.35+e.power/50);S.point(e.pts);cheer(.25+e.power/70);arena.excite=Math.min(1.2,arena.excite+.2+e.power/60);

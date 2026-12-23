@@ -15,3 +15,4 @@ Start (Befehl `date`): 2026-12-23 12:37:23
 | 13:09 | Hosenbeine und Ärmel innen hohl modelliert, Tritt-Spur weicher | Bewegung 9, Grafik 9, Gesichter 9, Spielgefühl 8, Balance 8, Bedienung 9, Stabilität 9 |
 | 13:12 | Lange Statistik (rund 5000 Testkämpfe): Stufe Mittel zugänglicher, Dwit Chagi etwas langsamer, Gegner achtet auf die Mattengrenze | Balance 9, übrige unverändert |
 | 13:15 | Löcher in den Handy-Modellen behoben und automatische Modellprüfung ergänzt, Kämpfer schauen im Auswahlmenü zur Kamera, Touch-Anleitung | Alle Prüfungen bestanden |
+| 13:17 | Neu: perfekter Block im letzten Moment und Kombination nach sauberem Treffer; Stufen neu abgestimmt | Spielgefühl 9, Balance 9, übrige unverändert |

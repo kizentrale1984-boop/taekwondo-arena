@@ -2,9 +2,9 @@
 // Tastendrücke oder geplante Aktionen des Spielers kennt er nicht.
 import {TECH,FPS,RING,noInput,rng} from './combat.js';
 export const LEVELS={
-  leicht:{name:'Leicht',react:32,jit:11,think:32,defend:.18,counter:.12,aggr:.1,err:.46,spin:.04,feint:.02,range:.26,save:18,calm:115},
-  mittel:{name:'Mittel',react:25,jit:7,think:18,defend:.48,counter:.27,aggr:.155,err:.21,spin:.10,feint:.08,range:.13,save:34,calm:85},
-  schwer:{name:'Schwer',react:16,jit:5,think:10,defend:.72,counter:.52,aggr:.24,err:.06,spin:.13,feint:.15,range:.06,save:42,calm:62},
+  leicht:{name:'Leicht',react:34,jit:11,think:32,defend:.14,counter:.1,aggr:.092,err:.46,spin:.04,feint:.02,range:.26,save:18,calm:115,combo:.05},
+  mittel:{name:'Mittel',react:25,jit:7,think:18,defend:.54,counter:.27,aggr:.155,err:.21,spin:.10,feint:.08,range:.13,save:34,calm:85,combo:.22},
+  schwer:{name:'Schwer',react:16,jit:5,think:10,defend:.72,counter:.52,aggr:.24,err:.06,spin:.13,feint:.15,range:.06,save:42,calm:62,combo:.42},
 };
 export class AI{
   constructor(i,level='mittel',seed=1){this.i=i;this.L=typeof level==='string'?LEVELS[level]:level;this.r=rng(seed*7919+13);this.mem=[];this.think=0;this.plan=null;this.hold=0;this.mx=0;this.mz=0;this.seen=null;this.resp=null;this.habits={};this.style={dist:1.85+this.r()*.15};this.style2=this.r()}
@@ -31,6 +31,8 @@ export class AI{
     if(me.counter>4&&!this.plan&&this.cdone!==me.lastAtk+v.id*1e6){this.cdone=me.lastAtk+v.id*1e6;if(r()<L.counter)this.plan={k:this.pick(me,d,true)}}
     // Nach jedem Punkt lösen sich gute Kämpfer kurz und sortieren sich neu
     const sum=me.score+m.f[1-this.i].score;if(sum!==this.sum){if(this.sum!==undefined&&sum>this.sum){this.calm=L.calm*(.6+r()*.8);if(r()<.85)this.plan=null}this.sum=sum}if(m.round!==this.rd){this.rd=m.round;this.calm=L.calm*(1.2+r()*.8)}if(this.calm>0)this.calm--;
+    // Kombination nach eigenem Treffer
+    if(me.act==='attack'&&me.clean&&me.t===me.wind+me.actv+Math.round(me.rec*.6)&&me.st>40&&d<1.7&&r()<L.combo){let k=this.pick(me,d,false);if(k!==me.tech){inp.tech=k;return inp}}
     // --- Eigene Absicht
     if(--this.think<=0){this.think=L.think*(.7+r()*.8);this.errD=(r()-.5)*2*L.range;this.decide(m,me,v,d)}
     inp.mx=this.mx;inp.mz=this.mz;
