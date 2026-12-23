@@ -59,7 +59,7 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - `tools/figur/` erzeugt die Kämpfer in `data/fig_*` (Python und Blender, nur zum Bauen nötig, nicht zum Spielen). Körperform, Gesicht und Mimik stammen aus MakeHuman (CC0, also frei nutzbar). Anzug, Ausrüstung, Haut und Texturen sind selbst berechnet, der Faltenwurf mit einer eigenen Stoffsimulation (`cloth.c`)
 - `js/stoff.js` echte Stoffsimulation für Jacke und Hose (Grafik „Mittel“ und „Hoch“)
 - `js/schweiss.js` Schweiß, gerötete Haut und Trefferspuren (Grafik „Mittel“ und „Hoch“)
-- `js/mocap.js` echte Bewegungsaufnahmen für Ap Chagi, Dollyo Chagi, Yop Chagi und das Stehen, gebaut mit `tools/bewegung/bauen.py`. Quelle: CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu, laut Beschreibung frei nutzbar für Forschung und kommerzielle Projekte. „The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.“
+- `js/mocap.js` echte Bewegungsaufnahmen für Ap Chagi, Dollyo Chagi, Yop Chagi, den Fauststoß und das Stehen, gebaut mit `tools/bewegung/bauen.py`. Quelle: CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu, laut Beschreibung frei nutzbar für Forschung und kommerzielle Projekte. „The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.“
 - `js/figur.js` lädt die Kämpfer, `js/face.js` legt Hautton oder Foto auf den Kopf
 - `data/publikum.*` Zuschauer, gebaut mit `tools/figur/publikum.py`
 - `ton/` echte, frei nutzbare Aufnahmen (CC0), Herkunft in `ton/QUELLEN.md`, gemischt mit `tools/klang/mischen.py`
@@ -76,7 +76,7 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 
 ## Bekannte Schwächen
 - Ein einziges Frontfoto zeigt keine Kopfseiten, Ohren oder Nasentiefe. Im vollen Profil ist die Ähnlichkeit nur ungefähr. Ein Lächeln auf dem Foto bleibt im Gesicht stehen, darum am besten mit geschlossenem Mund fotografieren.
-- Naeryo Chagi, Dwit Chagi, Dwit Huryeo Chagi und der Fauststoß sind weiter von Hand gezeichnete Bewegungen, weil es dafür keine passenden freien Aufnahmen gab.
+- Bei Dwit Chagi, Dwit Huryeo Chagi und Naeryo Chagi ist die Bewegung der Beine gezeichnet. Rumpf, Höhe und Arme kommen zum Teil aus echten Aufnahmen ähnlicher Tritte, denn passende freie Aufnahmen dieser Tritte gab es nicht.
 - Arme, Beine und Stoff können sich in engen Situationen kurz durchdringen.
 - Die Geräusche wurden nur gemessen (Pegel, Aufbau), nicht mit Ohren geprüft.
 - Halle, Publikum und Spiegelungen sind auf echten Grafikkarten und Handys noch nicht getestet. Ruckelt es, senkt „Auto“ zuerst die Auflösung, dann die Effekte. Beim ersten Start werden am Handy etwa 7 MB geladen, am PC und auf Grafik „Hoch“ etwa 15 MB.

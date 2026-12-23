@@ -55,6 +55,18 @@ def kick(fn,side,t,act,rec=.55,wind=None):
         b={'pyaw':48,'cyaw':44,'Lfy':14}[k];d=360*round((b-K[0][k])/360)
         for o in K:o[k]+=d
     return dict(p=ps,c={k:[round(o[k],1 if k.endswith('yaw') or k=='Lfy' else 3) for o in K] for k in K[0]})
+def punch(fn,side,t,act=.05,wind=.26,rec=.36):
+    """Fauststoß der hinteren Hand zum Körper; Beine setzt das Spiel selbst"""
+    P,R,I,fps=load(f'{D}/data/{fn}.bvh');P=smooth(P,1);q=int(t*fps);S={'L':'Left','R':'Right'}[side];x=(P[:,I[S+'Hand']]-P[:,I[S+'Arm']])[q];c=channels(P,R,I,x)
+    if side=='L':c=mirror(c)
+    ps=[.15,.3,.45,.6,.72,.82,.91,1.0,1.5,2.0,2.15,2.35,2.55,2.8];K=[];ph=np.percentile(c['_pel'][:,1],90)
+    for p in ps:
+        tt=q-(1-p)*wind*fps if p<1 else q+(p-1)*act*fps if p<2 else q+(act+(p-2)*rec)*fps;i=int(np.clip(tt,0,len(P)-2));u=np.clip(tt-i,0,1);g=lambda v:v[i]*(1-u)+v[i+1]*u
+        o={k:float(g(c[k])) for k in('pux','puz','pyaw','cux','cuz','cyaw','Rhx','Rhy','Rhz','Lhx','Lhy','Lhz')};o['py']=float(np.clip(g(c['_pel'][:,1])-ph,-.2,.02));K.append(o)
+    for k,b in(('pyaw',50),('cyaw',44)):
+        d=360*round((b-K[0][k])/360)
+        for o in K:o[k]+=d
+    return dict(p=ps,c={k:[round(o[k],1 if k.endswith('yaw') else 3) for o in K] for k in K[0]})
 def idle(fn,a,b):
     """Lebendigkeit: Abweichungen eines Boxers von seiner Grundhaltung als nahtlose Schleife"""
     P,R,I,fps=load(f'{D}/data/{fn}.bvh');P=smooth(P);s=slice(int(a*fps),int(b*fps));f=np.einsum('tij->tj',R[s][:,I['Hips']][:,:,2:3].transpose(0,2,1));c=channels(P[s],R[s],I,f.mean(0));n=len(c['pux']);o={}
@@ -64,6 +76,7 @@ def idle(fn,a,b):
     return dict(hz=fps/3,c=o)
 if __name__=='__main__':
     M=dict(ap=[kick('135/135_04','R',6.77,.07),kick('135/135_04','L',4.87,.07)],dollyoH=[kick('135/135_07','R',6.45,.07),kick('135/135_07','L',9.38,.07)],yop=[kick('135/135_11','R',5.07,.08),kick('135/135_11','L',17.77,.08)])
+    M['jirugi']=[punch('013/13_17','R',18.67),punch('013/13_17','R',20.13)];M['naeryo']=[kick('144/144_05','R',6.68,.12),kick('144/144_09','L',7.52,.12)]
     M['idle']=[idle('013/13_17',35.0,40.3),idle('014/14_02',7.0,12.5)]
     open(os.path.join(os.path.dirname(__file__),'../../js/mocap.js'),'w').write('// Erzeugt mit tools/bewegung/bauen.py aus echten Bewegungsaufnahmen (CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu)\nexport const MOCAP='+json.dumps(M,separators=(',',':'))+';\n')
     for k,v in list(M.items())[:0]:

@@ -125,10 +125,19 @@ export const MOVES={
 // Echte Aufnahmen über die gezeichneten Schlüsselbilder legen: Rumpf, Hüfte und Tritt- und Standbein kommen vom Menschen,
 // Fußhaltung und Blick bleiben. Die Arme halten im Taekwondo mehr Deckung als im Karate, darum nur zum Teil.
 {const at=(m,c,p)=>{const k=m.keys.filter(x=>c in x.r).map(x=>[x.p,x.r[c]]);if(!k.length)return null;if(p<=k[0][0])return k[0][1];for(let i=1;i<k.length;i++)if(p<=k[i][0]){const s=(p-k[i-1][0])/(k[i][0]-k[i-1][0]);return k[i-1][1]+(k[i][1]-k[i-1][1])*s}return k.at(-1)[1]};
- const add=(name,src,fn)=>src.forEach((s,i)=>{const o=MOVES[name],keys=o.keys.map(k=>({p:k.p,r:Object.fromEntries(Object.entries(k.r).filter(([c])=>!(c in s.c)||c==='Rk'&&(k.p===0||k.p>2.7)))}));
-  s.p.forEach((p,j)=>{const r={};for(const c in s.c)r[c]=s.c[c][j];for(const S of'RL')for(const a of'xyz'){const c=S+'h'+a,g=at(o,c,p)??STANCE[C[c]];r[c]=g+(r[c]-g)*.5}r.hux*=.6;r.huz*=.6;fn?.(r,p);if(p>2.7)delete r.Rk;keys.push({p,r})});keys.sort((a,b)=>a.p-b.p);MOVES[name+'#'+i]={...o,keys}});
+ const add=(name,src,fn,hw=.5)=>src.forEach((s,i)=>{const o=MOVES[name],keys=o.keys.map(k=>({p:k.p,r:Object.fromEntries(Object.entries(k.r).filter(([c])=>!(c in s.c)||c==='Rk'&&(k.p===0||k.p>2.7)))}));
+  s.p.forEach((p,j)=>{const r={};for(const c in s.c)r[c]=s.c[c][j];for(const S of'RL')for(const a of'xyz'){const c=S+'h'+a,g=at(o,c,p)??STANCE[C[c]];if(c in r)r[c]=g+(r[c]-g)*hw}if('hux'in r){r.hux*=.6;r.huz*=.6}fn?.(r,p);if(p>2.7)delete r.Rk;keys.push({p,r})});keys.sort((a,b)=>a.p-b.p);MOVES[name+'#'+i]={...o,keys}});
+ const torso=['pux','puz','cux','cuz','py','Lhe','Rhx','Rhy','Rhz','Lhx','Lhy','Lhz'],only=(s,ks,p0=0,p1=3)=>s.map(m=>{const ix=m.p.map((p,i)=>i).filter(i=>m.p[i]>=p0&&m.p[i]<=p1);return{p:ix.map(i=>m.p[i]),c:Object.fromEntries(ks.filter(k=>m.c[k]).map(k=>[k,ix.map(i=>m.c[k][i])]))}});
+ // mischt die Aufnahme mit der gezeichneten Haltung (w = Anteil der Aufnahme)
+ const soft=(name,w)=>(r,p)=>{for(const c in r)if(c[1]!=='h'){const g=at(MOVES[name],c,p);if(g!==null)r[c]=g+(r[c]-g)*w}};
  const nrm=(r,k)=>{const l=Math.hypot(r[k+'x'],r[k+'y'],r[k+'z']);for(const a of'xyz')r[k+a]/=l};
  add('ap',MOCAP.ap);add('dollyoH',MOCAP.dollyoH);add('yop',MOCAP.yop);
+ // Fauststoß: ganzer Oberkörper vom Boxer, Hand trifft waagrecht auf die Weste
+ add('jirugi',only(MOCAP.jirugi,Object.keys(MOCAP.jirugi[0].c),0,2),(r,p)=>{for(const c of['pux','cux','pyaw','cyaw']){const g=at(MOVES.jirugi,c,p);if(g!==null)r[c]=g+(r[c]-g)*.6}r.py=at(MOVES.jirugi,'py',p)*.6+r.py*.4;r.puz*=.6;r.cuz*=.6},1);
+ // Abwärtstritt: Rumpf und Arme aus hohen Beinschwüngen; der Fuß ist vor dem Treffer am höchsten, darum etwas früher
+ add('naeryo',only(MOCAP.naeryo,torso).map(m=>({p:m.p.map(p=>p<1?p*.88:p<2?.9+(p-1)*.5:p),c:m.c})),soft('naeryo',.6));
+ // Drehtritte: die Drehung ist gezeichnet, Neigung, Höhe und Arme kommen aus Seit- und Halbkreistritt
+ add('dwit',only(MOCAP.yop,torso,.6,2.6),soft('dwit',.55));add('huryeo',only(MOCAP.dollyoH,torso,.6,2.6),soft('huryeo',.5));
  // Halbkreistritt zum Körper: dieselbe Aufnahme, Bein und Oberkörper weniger weit geneigt
  add('dollyo',MOCAP.dollyoH,(r,p)=>{const w=p<.5?0:p<1?(p-.5)*2:p<2?1:Math.max(0,3-p);r.Rty-=.24*w;r.Rsy-=.2*w;nrm(r,'Rt');nrm(r,'Rs');const k=1-.32*w;r.pux*=k;r.puz*=k;r.cux*=k;r.cuz*=k-.15*w;r.hux*=.6;r.huz*=.6})}
 // Glatte Kurve ohne Überschwingen (PCHIP) je Kanal
