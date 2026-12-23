@@ -29,3 +29,4 @@ Start (Befehl `date`): 2026-12-23 12:37:23
 | 14:15 | Foto-Editor findet das Gesicht grob von selbst und zoomt heran; Zehen bleiben über der Matte | Gesichter 9, Bedienung 9 |
 | 14:23 | Zweite Feinabstimmung (Techniken jetzt 64 bis 78 Prozent), vier Kampfstile des Gegners werden je Kampf ausgelost | Balance 10, Spielgefühl 9 |
 | 14:26 | Kleines Loch im Ärmel geschlossen, Revanche startet ohne lange Vorstellung | Grafik 9 |
+| 14:31 | Treffer drehen Kopf und Oberkörper in Trittrichtung | Bewegung 9 |

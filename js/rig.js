@@ -41,7 +41,7 @@ export class Rig{
   }
   reset(){for(const S of'LR')this.feet[S].init=false;this.sp.forEach(s=>s[2].p=null);this.key='';this.imp.set(0,0,0);this.impV.set(0,0,0)}
   // Treffer-Impuls (Richtung im Kämpferraum)
-  hit(x,z,s){this.impV.x+=x*s;this.impV.z+=z*s;this.twistV+=(Math.random()<.5?-1:1)*s*30;this.shake=1}
+  hit(x,z,s){this.impV.x+=x*s;this.impV.z+=z*s;this.push=Math.abs(z)>.3?Math.sign(z):0;this.twistV+=(z?Math.sign(z):1)*s*34;this.shake=1}
   // f: Kämpfer aus der Kampflogik; o: {target:V3|null, show:'bow'|'win'|'lose'|'att'|null, showT}
   update(f,dt,o={}){
     this.time+=dt;const A=f.act,st=mSTANCE[f.front];let key=A+(A==='attack'?f.lastAtk:'')+(o.show||''),move=null,p=0,mir=false,s0=st,s1=st,flip=false;
@@ -56,6 +56,8 @@ export class Rig{
         const canon=m.front?mSTANCE.R:STANCE,end=flip?mSTANCE.R:canon;evalMove(n,p,canon,end,this.tmp);if(mir)mirror(this.tmp,this.tgt);else this.tgt.set(this.tmp);this.kick=kick;this.p=p;this.tech=n;
       }else if(A==='stun'||A==='down'||A==='getup'||A==='lean'){
         const n=A==='stun'?(f.hitHead?'hitHead':'hitBody'):A;const m=MOVES[n];p=m.abs?f.t/FPS:f.t/f.dur*3;if(n==='down')p=Math.min(p,3.6);const mm=f.front==='R';evalMove(n,p,STANCE,STANCE,this.tmp);if(mm)mirror(this.tmp,this.tgt);else this.tgt.set(this.tmp);
+        // Kopf und Oberkörper kippen in die Richtung, in die der Tritt sie schiebt
+        if(A==='stun'&&this.push&&this.push!==(mm?-1:1))for(const k of[C.puz,C.cuz,C.huz,C.hyaw])this.tgt[k]=-this.tgt[k];
       }else if(A==='block'||A==='blockstun'){this.tgt.set(mBLOCK[f.front])}
       else{this.tgt.set(st);if(A==='hop'){const k=Math.sin(Math.PI*clamp(f.t/14,0,1));this.tgt[C.py]+=.05*k-.03;this.tgt[C.pux]-=.1*k;this.tgt[C.cux]+=.1*k}
         if(A==='side'){const k=Math.sin(Math.PI*clamp(f.t/15,0,1));this.tgt[C.puz]+=.2*k*f.side;this.tgt[C.cuz]+=.12*k*f.side;this.tgt[C.py]-=.04*k}}
