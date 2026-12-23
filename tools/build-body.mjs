@@ -57,7 +57,7 @@ function makeBody(sex){
  // ---- Hose
  const legD={},armD={};for(const S of 'LR'){legD[S]=norm(sub(J['foot'+S],J['thigh'+S]));armD[S]=norm(sub(J['farm'+S],J['uarm'+S]))}
  const pantLeg=S=>{const h=J['thigh'+S],k=J['shin'+S],a=J['foot'+S],q=S==='L'?-1:1;const hem=add(a,V(.0,Y(.035),0));
-  const c1=cone(add(h,V(-.005,-.02,0)),add(k,V(0,0,0)),.105*f,.086*f),c2=cone(k,hem,.086*f,.098*f),ci=cone(add(hem,mul(sub(k,hem),.3)),add(hem,V(0,-.05,0)),.07*f,.081*f);
+  const c1=cone(add(h,V(-.005,-.02,0)),add(k,V(0,0,0)),.105*f,.086*f),c2=cone(k,hem,.086*f,.098*f),ci=cone(add(hem,mul(sub(k,hem),.3)),add(hem,V(0,-.05,0)),.065*f,.077*f);
   return p=>{let d=smin(c1(p),c2(p),.05);d-=fold(p,k,legD[S],.13,.017,3+q)+fold(p,add(a,V(0,.09,0)),legD[S],.1,.013,7+q,.9)+fold(p,add(h,V(0,-.09,0)),legD[S],.1,.012,1+q);
    // lange Fallfalten
    const v=sub(p,k);const ang=Math.atan2(v[2],v[0]);d-=.005*Math.sin(ang*5+p[1]*7+q)*ss(Y(.85),Y(.6),p[1]);
@@ -68,7 +68,7 @@ function makeBody(sex){
  const tor=[ell(V(-.012,Y(1.03),0),[.118*f,.17*s,.158*f]),ell(V(-.012,Y(1.27),0),[.128*f,.21*s,(m?.178:.158)]),ell(V(-.015,Y(1.375),0),[.1*f,.1*s,(m?.19:.163)]),ell(V(-.03,Y(1.45),0),[.062*f,.05*s,.12*f])];
  const bust=m?null:[ell(V(.075,Y(1.285),-.062),[.055,.06,.06]),ell(V(.075,Y(1.285),.062),[.055,.06,.06])];
  const torD=p=>{let d=smin(tor[0](p),tor[1](p),.09);d=smin(d,tor[2](p),.07);d=smin(d,tor[3](p),.05);if(bust)d=smin(d,Math.min(bust[0](p),bust[1](p)),.05);return d};
- const slv=S=>{const a=J['uarm'+S],e=J['farm'+S],h=J['hand'+S],q=S==='L'?-1:1,end=add(e,mul(sub(h,e),.86));const c1=cone(a,e,.064*f,.062*f),c2=cone(e,end,.064*f,.07*f),ei=cone(add(end,mul(armD[S],-.07)),add(end,mul(armD[S],.05)),.046*f,.054*f),dl=cone(add(a,V(0,.0,0)),add(a,mul(armD[S],.05)),.067*f,.064*f);
+ const slv=S=>{const a=J['uarm'+S],e=J['farm'+S],h=J['hand'+S],q=S==='L'?-1:1,end=add(e,mul(sub(h,e),.86));const c1=cone(a,e,.064*f,.062*f),c2=cone(e,end,.064*f,.07*f),ei=cone(add(end,mul(armD[S],-.07)),add(end,mul(armD[S],.05)),.041*f,.049*f),dl=cone(add(a,V(0,.0,0)),add(a,mul(armD[S],.05)),.067*f,.064*f);
   return p=>{let d=smin(smin(c1(p),dl(p),.04),c2(p),.04);d-=fold(p,e,armD[S],.1,.014,11+q)+fold(p,add(h,mul(armD[S],-.07)),armD[S],.08,.011,17+q)+fold(p,add(a,mul(armD[S],.06)),armD[S],.09,.011,23+q);
    d=smax(d,dot(sub(p,end),armD[S]),.008);return HOLLOW?smax(d,-ei(p),.005):d}};
  const sL=slv('L'),sR=slv('R');
