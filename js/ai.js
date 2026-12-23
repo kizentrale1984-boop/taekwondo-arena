@@ -3,8 +3,8 @@
 import {TECH,FPS,RING,noInput,rng} from './combat.js';
 export const LEVELS={
   leicht:{name:'Leicht',react:34,jit:11,think:32,defend:.14,counter:.1,aggr:.092,err:.46,spin:.04,feint:.02,range:.26,save:18,calm:115,combo:.05},
-  mittel:{name:'Mittel',react:25,jit:7,think:18,defend:.54,counter:.27,aggr:.155,err:.21,spin:.10,feint:.08,range:.13,save:34,calm:85,combo:.22},
-  schwer:{name:'Schwer',react:16,jit:5,think:10,defend:.72,counter:.52,aggr:.24,err:.06,spin:.13,feint:.15,range:.06,save:42,calm:62,combo:.42},
+  mittel:{name:'Mittel',react:25,jit:7,think:18,defend:0.46,counter:0.27,aggr:0.179,err:.21,spin:.10,feint:.08,range:.13,save:34,calm:85,combo:.22},
+  schwer:{name:'Schwer',react:17,jit:5,think:10,defend:0.68,counter:0.56,aggr:0.24,err:.06,spin:.13,feint:.15,range:.06,save:42,calm:62,combo:.42},
 };
 export class AI{
   constructor(i,level='mittel',seed=1){this.i=i;this.L=typeof level==='string'?LEVELS[level]:level;this.r=rng(seed*7919+13);this.mem=[];this.think=0;this.plan=null;this.hold=0;this.mx=0;this.mz=0;this.seen=null;this.resp=null;this.habits={};this.style={dist:1.85+this.r()*.15};this.style2=this.r()}

@@ -23,3 +23,4 @@ Start (Befehl `date`): 2026-12-23 12:37:23
 | 13:29 | Treffer klingen voller, sanfte Begrenzung gegen Übersteuern, Siegesserie und Empfehlung der nächsten Stufe | Alle Prüfungen bestanden |
 | 13:31 | Stoff-Rechnung für Handys vereinfacht (Grafikstufen) | Bild auf Stufe Mittel im Software-Test rund 15 Prozent schneller |
 | 13:42 | Anleitung (README) mit Tipps, Prüfprogrammen und bekannten Schwächen, Foto-Editor am Handy kompakter | Dokumentation aktuell |
+| 13:58 | Automatische Feinabstimmung (67 Varianten, je rund 1950 Kämpfe): Techniken liegen für gute Spieler jetzt nah beieinander | Balance 9 |
