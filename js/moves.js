@@ -1,5 +1,8 @@
 // Bewegungen als Schlüsselbilder. Raum: x = zum Gegner, y = oben, z = rechts. Trittbein ist immer rechts,
 // links wird gespiegelt. Zeit p: 0-1 Ausholen, 1-2 Treffer, 2-3 Zurücknehmen.
+import {MOCAP} from './mocap.js';
+// Lebendiges Stehen: kleine Gewichts- und Armbewegungen eines echten Boxers als Endlosschleife
+export const IDLE=MOCAP.idle.map(l=>({n:Object.values(l.c)[0].length,hz:l.hz,c:Object.entries(l.c)}));
 export const CH=['px','py','pz','pux','puz','pyaw','cux','cuz','cyaw','hux','huz','hyaw',
  'Rk','Rtx','Rty','Rtz','Rsx','Rsy','Rsz','Rnx','Rny','Rnz','Rft','Lk','Ltx','Lty','Ltz','Lsx','Lsy','Lsz','Lnx','Lny','Lnz','Lft',
  'Rhx','Rhy','Rhz','Rhr','Lhx','Lhy','Lhz','Lhr','Rfy','Rhe','Lfy','Lhe'];
@@ -119,6 +122,15 @@ export const MOVES={
  refCount:{abs:true,hold:true,keys:[K(0,{}),K(.25,{rh:[.46,.0,.1],cu:[.16],hu:[.3]}),K(3.4,{rh:[.46,-.02,.1],cu:[.16],hu:[.3]}),K(3.8,{rh:[.05,-.5,.27],cu:[0],hu:[0]})]},
  lose:{abs:true,keys:[K(0,{}),K(.8,{pyaw:44,cyaw:40,hyaw:30,cu:[.3],hu:[.52],rh:[.12,-.46,.2],lh:[.12,-.46,-.22],pel:[0,-.09]}),K(2,{cu:[.34],hu:[.6]})],hold:true},
 };
+// Echte Aufnahmen über die gezeichneten Schlüsselbilder legen: Rumpf, Hüfte und Tritt- und Standbein kommen vom Menschen,
+// Fußhaltung und Blick bleiben. Die Arme halten im Taekwondo mehr Deckung als im Karate, darum nur zum Teil.
+{const at=(m,c,p)=>{const k=m.keys.filter(x=>c in x.r).map(x=>[x.p,x.r[c]]);if(!k.length)return null;if(p<=k[0][0])return k[0][1];for(let i=1;i<k.length;i++)if(p<=k[i][0]){const s=(p-k[i-1][0])/(k[i][0]-k[i-1][0]);return k[i-1][1]+(k[i][1]-k[i-1][1])*s}return k.at(-1)[1]};
+ const add=(name,src,fn)=>src.forEach((s,i)=>{const o=MOVES[name],keys=o.keys.map(k=>({p:k.p,r:Object.fromEntries(Object.entries(k.r).filter(([c])=>!(c in s.c)||c==='Rk'&&(k.p===0||k.p>2.7)))}));
+  s.p.forEach((p,j)=>{const r={};for(const c in s.c)r[c]=s.c[c][j];for(const S of'RL')for(const a of'xyz'){const c=S+'h'+a,g=at(o,c,p)??STANCE[C[c]];r[c]=g+(r[c]-g)*.5}r.hux*=.6;r.huz*=.6;fn?.(r,p);if(p>2.7)delete r.Rk;keys.push({p,r})});keys.sort((a,b)=>a.p-b.p);MOVES[name+'#'+i]={...o,keys}});
+ const nrm=(r,k)=>{const l=Math.hypot(r[k+'x'],r[k+'y'],r[k+'z']);for(const a of'xyz')r[k+a]/=l};
+ add('ap',MOCAP.ap);add('dollyoH',MOCAP.dollyoH);add('yop',MOCAP.yop);
+ // Halbkreistritt zum Körper: dieselbe Aufnahme, Bein und Oberkörper weniger weit geneigt
+ add('dollyo',MOCAP.dollyoH,(r,p)=>{const w=p<.5?0:p<1?(p-.5)*2:p<2?1:Math.max(0,3-p);r.Rty-=.24*w;r.Rsy-=.2*w;nrm(r,'Rt');nrm(r,'Rs');const k=1-.32*w;r.pux*=k;r.puz*=k;r.cux*=k;r.cuz*=k-.15*w;r.hux*=.6;r.huz*=.6})}
 // Glatte Kurve ohne Überschwingen (PCHIP) je Kanal
 for(const n in MOVES){const m=MOVES[n],tr={};for(const k of m.keys)for(const c in k.r)(tr[C[c]]??=[]).push([k.p,k.r[c]]);m.tr=Object.entries(tr).map(([c,k])=>({c:+c,k}));m.end=m.abs?m.keys.at(-1).p:3}
 function evalK(k,t){const n=k.length;if(t<=k[0][0])return k[0][1];if(t>=k[n-1][0])return k[n-1][1];let i=0;while(t>k[i+1][0])i++;const h=k[i+1][0]-k[i][0],d=(k[i+1][1]-k[i][1])/h;

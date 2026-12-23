@@ -1,5 +1,6 @@
 // Lädt die Kämpfermodelle (gebaut mit tools/figur) und setzt daraus bewegliche 3D-Figuren zusammen.
 import * as T from '../lib/three.min.js';
+import {clothNet,Cloth,clothShader} from './stoff.js';
 const cache={},base=new URL('../data/',import.meta.url);
 const HEAD=['skin','lash','teeth','tongue'];
 export async function loadBody(sex,lod=0){
@@ -11,12 +12,14 @@ export async function loadBody(sex,lod=0){
     for(const mat in by){
       const ps=by[mat],n=ps.reduce((s,p)=>s+p.n,0),ni=ps.reduce((s,p)=>s+p.ni,0),nm=Math.max(...ps.map(p=>p.morph?.length||0));
       const P=new Float32Array(n*3),N=new Int16Array(n*4),U=new Uint16Array(n*2),SI=new Uint8Array(n*4),SW=new Uint8Array(n*4),I=n>65535?new Uint32Array(ni):new Uint16Array(ni);
-      const KD=mat==='gear'?new Uint8Array(n):null,MP=[...Array(nm)].map(()=>new Float32Array(n*3)),MN=[...Array(nm)].map(()=>new Float32Array(n*3));let v=0,q=0;
+      const KD=mat==='gear'||mat==='limb'?new Float32Array(n):null,bp=x=>meta.bones.find(b=>b.n===x).pos,sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},MP=[...Array(nm)].map(()=>new Float32Array(n*3)),MN=[...Array(nm)].map(()=>new Float32Array(n*3));let v=0,q=0;
       for(const p of ps){const a=new Uint16Array(buf,p.o[0],p.n*3);for(let i=0;i<p.n*3;i++)P[v*3+i]=p.lo[i%3]+a[i]/65535*p.sc;
         N.set(new Int16Array(buf,p.o[1],p.n*4),v*4);U.set(new Uint16Array(buf,p.o[2],p.n*2),v*2);SI.set(new Uint8Array(buf,p.o[3],p.n*4),v*4);SW.set(new Uint8Array(buf,p.o[4],p.n*4),v*4);
         const ix=p.i32?new Uint32Array(buf,p.o[5],p.ni):new Uint16Array(buf,p.o[5],p.ni);for(let i=0;i<p.ni;i++)I[q+i]=ix[i]+v;
         p.morph?.forEach(([s,o1,o2],j)=>{const d=new Int16Array(buf,o1,p.n*3),e=new Int8Array(buf,o2,p.n*3);for(let i=0;i<p.n*3;i++){MP[j][v*3+i]=d[i]/32767*s;MN[j][v*3+i]=e[i]/127*2}});
-        if(mat==='gear'){const k=p.name==='belt'?1:p.name==='collar'?2:p.name==='hogu'||p.name==='laces'?3:p.name.startsWith('sock')?4:0;for(let i=0;i<p.n;i++)KD[v+i]=k}p.v0=v;v+=p.n;q+=p.ni}
+        if(mat==='gear'){const k=p.name==='belt'?1:p.name==='collar'?2:p.name==='hogu'||p.name==='laces'?3:p.name.startsWith('sock')?4:0,a=bp('footL')[1];for(let i=0;i<p.n;i++)KD[v+i]=k===4?4+sm(a+.012,a+.05,P[(v+i)*3+1]):k}
+        // Haut, die unter Hose oder Ärmel liegt, darf nie durch den Stoff scheinen: im Tiefenbild etwas nach hinten
+        if(mat==='limb'){const S=p.name.at(-1),ft=p.name.startsWith('foot'),a=bp((ft?'foot':'hand')+S),e=bp((ft?'shin':'farm')+S),l=Math.hypot(e[0]-a[0],e[1]-a[1],e[2]-a[2]);for(let i=0;i<p.n;i++){const j=(v+i)*3,t=((P[j]-a[0])*(e[0]-a[0])+(P[j+1]-a[1])*(e[1]-a[1])+(P[j+2]-a[2])*(e[2]-a[2]))/l;KD[v+i]=ft?sm(.012,.05,t):sm(-.005,.03,t)}}p.v0=v;v+=p.n;q+=p.ni}
       const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,4,true));g.setAttribute('uv',new T.BufferAttribute(U,2,true));g.setAttribute('skinIndex',new T.BufferAttribute(SI,4));g.setAttribute('skinWeight',new T.BufferAttribute(SW,4,true));g.setAttribute('rest',new T.BufferAttribute(P,3));
       if(KD)g.setAttribute('kd',new T.BufferAttribute(KD,1));
       if(nm){g.morphTargetsRelative=true;g.morphAttributes.position=MP.map(a=>new T.BufferAttribute(a,3));g.morphAttributes.normal=MN.map(a=>new T.BufferAttribute(a,3))}
@@ -35,8 +38,11 @@ float ns(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h
 // Feinstruktur (Gewebe, Leder) direkt im Shader; frag: Zusätze zur Farbe
 function patch(m,{h,freq=1000,amp=0,color='',pars='',light=''}){
   m.onBeforeCompile=s=>{
-    if(m.userData.team){s.uniforms.uTeam=m.userData.team;s.uniforms.uBelt=m.userData.belt;s.uniforms.uKr=m.userData.kr;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float kd;varying float vKd;').replace('#include <begin_vertex>','#include <begin_vertex>\nvKd=kd;').replace('#include <project_vertex>',`#include <project_vertex>
-{float sh=kd>3.5?-.010:kd>2.5?.009:kd>.5&&kd<1.5?.028:0.;if(sh!=0.){vec4 q=projectionMatrix*(mvPosition+vec4(0.,0.,sh,0.));gl_Position.z=q.z/q.w*gl_Position.w;}}`)}
+    if(m.userData.cl)clothShader(s,m.userData.cl);
+    if(m.userData.team){s.uniforms.uTeam=m.userData.team;s.uniforms.uBelt=m.userData.belt;s.uniforms.uKr=m.userData.kr;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float kd;varying float vKd;').replace('#include <begin_vertex>','#include <begin_vertex>\nvKd=kd;')
+.replace('#include <project_vertex>',`#include <project_vertex>
+{float sh=kd>3.5?-.034*(kd-4.):kd>2.5?.009:kd>.5&&kd<1.5?.028:0.;if(sh!=0.){vec4 q=projectionMatrix*(mvPosition+vec4(0.,0.,sh,0.));gl_Position.z=q.z/q.w*gl_Position.w;}}`)}
+    if(m.userData.unter)s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float kd;').replace('#include <project_vertex>','#include <project_vertex>\nif(kd>0.){vec4 q=projectionMatrix*(mvPosition-vec4(0.,0.,.034*kd,0.));gl_Position.z=q.z/q.w*gl_Position.w;}');
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 rest;varying vec3 vRest;').replace('#include <begin_vertex>','#include <begin_vertex>\nvRest=rest;');
     let f=s.fragmentShader.replace('#include <common>','#include <common>\n'+NOISE+pars+(h?`float hgt(vec3 p){${h}}`:''));
     if(color)f=f.replace('#include <color_fragment>','#include <color_fragment>\n'+color);
@@ -46,7 +52,7 @@ if(fade>0.){float h0=hgt(vRest);vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosit
 vec3 r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 gr=sign(dt)*(hx*r1+hy*r2);normal=normalize(abs(dt)*normal-gr*${amp.toFixed(6)}*fade);}}`);
     if(light)f=light(f);
     s.fragmentShader=f};
-  const key=[h,freq,amp,color,light&&light.name].join('|');m.customProgramCacheKey=()=>key;return m}
+  const key=[h,freq,amp,color,light&&light.name].join('|');m.customProgramCacheKey=()=>key+(m.userData.cl?'|stoff':'')+(m.userData.unter?'|unter':'');return m}
 // Haut: Licht läuft an der Schattengrenze weich und rötlich aus (wie echtes Unterhautgewebe)
 function skinLight(f){const c=T.ShaderChunk.lights_physical_pars_fragment.replace(/float dotNL = saturate\( dot\( geometryNormal, directLight\.direction \) \);\s*vec3 irradiance = dotNL \* directLight\.color;/,'float nl0=dot(geometryNormal,directLight.direction);float dotNL=saturate(nl0);vec3 wr=vec3(.26,.13,.10);vec3 irradiance=saturate((nl0+wr)/(1.+wr))*directLight.color;').replace(/reflectedLight\.directSpecular \+= irradiance \*/,'reflectedLight.directSpecular += dotNL * directLight.color *');return f.replace('#include <lights_physical_pars_fragment>',c)}
 export const TEAM={blue:0x0f4fc8,red:0xc8121c};
@@ -62,6 +68,7 @@ export function makeFigure(body,o){
   m.gear.userData.team={value:new T.Color(TEAM[o.team]??TEAM.blue)};m.gear.userData.belt={value:new T.Color(o.belt??0x0b0c10)};m.gear.userData.kr={value:new T.Color((o.belt??0x0b0c10)===0x0b0c10?0x0b0c10:0xe9e7e0)};
   m.skin=patch(S({color:0xffffff,...orm('skin'),normalScale:nv(1),envMapIntensity:.7}),{h:q>1?'return ns(p*900.)+.6*ns(p*2100.);':'',freq:900,amp:.00010,light:q>0?skinLight:''});
   m.limb=patch(S({color:0xd9a583,map:X.limb_a,aoMap:X.limb_o,roughnessMap:X.limb_o,roughness:1,envMapIntensity:.7}),{light:q>0?skinLight:'',color:'diffuseColor.rgb=diffuse*pow(sampledDiffuseColor.rgb*2.,vec3(2.2));'});
+  m.limb.userData.unter=true;
   m.eye=S({color:0xffffff,roughness:.09,envMapIntensity:1.1});
   m.hair=patch(S({color:o.hair||0x1a120d,...orm('hair'),roughness:.52,normalScale:nv(1.3),envMapIntensity:.8,side:2}),{color:AOC+'diffuseColor.rgb*=(.35+.65*aoC)*(.7+.6*ns(vRest*vec3(420.,30.,420.)));'});
   m.belt=S({color:0x101218,roughness:.7});m.lash=S({color:0x0c0705,roughness:.7,alphaMap:LT??=lashTex(),alphaTest:.42,side:2});m.teeth=S({color:0xe9e2d4,roughness:.25});m.tongue=S({color:0x9c4a48,roughness:.4});
@@ -77,4 +84,6 @@ export function makeFigure(body,o){
     face(e){for(const h of heads){const I=h.morphTargetInfluences;I[0]=e.blink*(1-.75*e.pain);I[1]=e.shout;I[2]=e.pain*(1-e.shout);I[3]=e.focus*(1-e.pain)*(1-e.shout)}},
     legs(bl,br,cl,cr){if(hose){const I=hose.morphTargetInfluences;I[0]=bl;I[1]=br;I[2]=cl;I[3]=cr}},
     dispose(){for(const k in m){if(k==='skin'||k==='eye')m[k].map?.dispose();m[k].dispose()}skel.dispose()}};
+  // Stoffsimulation: am Handy mit gröberem Netz, auf „Niedrig“ ohne
+  if(q>0&&!ref&&meshes.cloth&&o.cloth!==false){body.net||clothNet(body,q>1?.045:.062);fig.cloth=new Cloth(fig,{it:q>1?5:4,hz:q>1?110:62});const u={value:fig.cloth.tex};m.cloth.userData.cl=u;const d=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:2});d.onBeforeCompile=s=>clothShader(s,u);d.customProgramCacheKey=()=>'stoffschatten';meshes.cloth.customDepthMaterial=d;const od=fig.dispose;const cl=fig.cloth;cl.off=()=>{cl.data.fill(0);cl.tex.needsUpdate=true;fig.cloth=null};fig.dispose=()=>{od();cl.dispose();d.dispose()}}
   return fig}
