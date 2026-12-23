@@ -1,5 +1,6 @@
 // Lädt die Kämpfermodelle (gebaut mit tools/figur) und setzt daraus bewegliche 3D-Figuren zusammen.
 import * as T from '../lib/three.min.js';
+import {sweatU,sweatShader} from './schweiss.js';
 import {clothNet,Cloth,clothShader} from './stoff.js';
 const cache={},base=new URL('../data/',import.meta.url);
 const HEAD=['skin','lash','teeth','tongue'];
@@ -51,12 +52,15 @@ function patch(m,{h,freq=1000,amp=0,color='',pars='',light=''}){
 if(fade>0.){float h0=hgt(vRest);vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);float hx=hgt(vRest+dFdx(vRest))-h0,hy=hgt(vRest+dFdy(vRest))-h0;
 vec3 r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 gr=sign(dt)*(hx*r1+hy*r2);normal=normalize(abs(dt)*normal-gr*${amp.toFixed(6)}*fade);}}`);
     if(light)f=light(f);
-    s.fragmentShader=f};
-  const key=[h,freq,amp,color,light&&light.name].join('|');m.customProgramCacheKey=()=>key+(m.userData.cl?'|stoff':'')+(m.userData.unter?'|unter':'');return m}
+    s.fragmentShader=f;if(m.userData.sw)sweatShader(s,m.userData.sw,m.userData.face)};
+  const key=[h,freq,amp,color,light&&light.name].join('|');m.customProgramCacheKey=()=>key+(m.userData.cl?'|stoff':'')+(m.userData.unter?'|unter':'')+(m.userData.sw?'|sw'+(m.userData.face?1:0):'');return m}
 // Haut: Licht läuft an der Schattengrenze weich und rötlich aus (wie echtes Unterhautgewebe)
 function skinLight(f){const c=T.ShaderChunk.lights_physical_pars_fragment.replace(/float dotNL = saturate\( dot\( geometryNormal, directLight\.direction \) \);\s*vec3 irradiance = dotNL \* directLight\.color;/,'float nl0=dot(geometryNormal,directLight.direction);float dotNL=saturate(nl0);vec3 wr=vec3(.26,.13,.10);vec3 irradiance=saturate((nl0+wr)/(1.+wr))*directLight.color;').replace(/reflectedLight\.directSpecular \+= irradiance \*/,'reflectedLight.directSpecular += dotNL * directLight.color *');return f.replace('#include <lights_physical_pars_fragment>',c)}
 export const TEAM={blue:0x0f4fc8,red:0xc8121c};
-const lashTex=()=>{const c=document.createElement('canvas');c.width=128;c.height=64;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,128,64);g.strokeStyle='#fff';g.lineCap='round';for(let i=0;i<46;i++){const x=(i+Math.random())*128/46;g.lineWidth=3;g.beginPath();g.moveTo(x,64);g.lineTo(x+(Math.random()-.5)*4,34+Math.random()*8);g.stroke();g.lineWidth=1.6;g.lineTo(x+(Math.random()-.5)*8,4+Math.random()*22);g.stroke()}const t=new T.CanvasTexture(c);return t};let LT;
+const lashTex=()=>{const c=document.createElement('canvas');c.width=1024;c.height=128;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,1024,128);g.fillStyle='#fff';
+  // jedes Haar läuft spitz zu und biegt sich zur Schläfe; am Lidrand ein schmaler dunkler Saum
+  for(let i=0;i<74;i++){const u=(i+Math.random()*.8)/74,x=u*1024,l=(52+Math.random()*50)*(.72+.28*Math.sin(Math.min(1,u*1.15)*Math.PI)),b=(u-.32)*46+(Math.random()-.5)*16,w=6+Math.random()*3.5;g.globalAlpha=.8+Math.random()*.2;g.beginPath();g.moveTo(x-w,128);g.quadraticCurveTo(x+b*.2-w*.5,128-l*.55,x+b,128-l);g.quadraticCurveTo(x+b*.2+w*.5,128-l*.55,x+w,128);g.fill()}
+  const G=g.createLinearGradient(0,128,0,112);G.addColorStop(0,'rgba(255,255,255,.9)');G.addColorStop(1,'rgba(255,255,255,0)');g.globalAlpha=1;g.fillStyle=G;g.fillRect(0,112,1024,16);const t=new T.CanvasTexture(c);t.anisotropy=8;return t};let LT;
 export function makeFigure(body,o){
   const q=o.q??2,X=body.tex,ref=o.referee,S=p=>new T.MeshStandardMaterial(p),nv=k=>new T.Vector2(k,k);
   const orm=(k,ao=1)=>({normalMap:X[k+'_n'],aoMap:X[k+'_o'],roughnessMap:X[k+'_o'],aoMapIntensity:ao,roughness:1});
@@ -68,10 +72,13 @@ export function makeFigure(body,o){
   m.gear.userData.team={value:new T.Color(TEAM[o.team]??TEAM.blue)};m.gear.userData.belt={value:new T.Color(o.belt??0x0b0c10)};m.gear.userData.kr={value:new T.Color((o.belt??0x0b0c10)===0x0b0c10?0x0b0c10:0xe9e7e0)};
   m.skin=patch(S({color:0xffffff,...orm('skin'),normalScale:nv(1),envMapIntensity:.7}),{h:q>1?'return ns(p*900.)+.6*ns(p*2100.);':'',freq:900,amp:.00010,light:q>0?skinLight:''});
   m.limb=patch(S({color:0xd9a583,map:X.limb_a,aoMap:X.limb_o,roughnessMap:X.limb_o,roughness:1,envMapIntensity:.7}),{light:q>0?skinLight:'',color:'diffuseColor.rgb=diffuse*pow(sampledDiffuseColor.rgb*2.,vec3(2.2));'});
-  m.limb.userData.unter=true;
+  m.limb.userData.unter=true;const eb=body.bones[body.id.eyeL]?.pos||[0,1.6,0],sw=sweatU(T,[eb[0],eb[1],0],body.lm?.mouth?[body.lm.mouth[0],body.lm.mouth[1],body.lm.corner[0],body.lm.corner[2]]:[.034,-.07,.018,.024]);if(q>0&&!ref){m.skin.userData.sw=m.limb.userData.sw=sw;m.skin.userData.face=true}
   m.eye=S({color:0xffffff,roughness:.09,envMapIntensity:1.1});
   m.hair=patch(S({color:o.hair||0x1a120d,...orm('hair'),roughness:.52,normalScale:nv(1.3),envMapIntensity:.8,side:2}),{color:AOC+'diffuseColor.rgb*=(.35+.65*aoC)*(.7+.6*ns(vRest*vec3(420.,30.,420.)));'});
-  m.belt=S({color:0x101218,roughness:.7});m.lash=S({color:0x0c0705,roughness:.7,alphaMap:LT??=lashTex(),alphaTest:.42,side:2});m.teeth=S({color:0xe9e2d4,roughness:.25});m.tongue=S({color:0x9c4a48,roughness:.4});
+  m.belt=S({color:0x101218,roughness:.7});m.lash=S({color:0x120a07,roughness:.7,alphaMap:LT??=lashTex(),transparent:true,alphaTest:.04,depthWrite:false,side:2});m.teeth=S({color:0xded6c6,roughness:.22});m.tongue=S({color:0x8c3f3f,roughness:.35});
+  // Zähne und Zunge im Tiefenbild etwas nach hinten, damit sie nie durch Lippen oder Wangen stechen
+  for(const k of['teeth','tongue']){m[k].onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 q=projectionMatrix*(mvPosition-vec4(0.,0.,.011,0.));gl_Position.z=q.z/q.w*gl_Position.w;}')};m[k].customProgramCacheKey=()=>'mund'}
+  m.belt.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 q=projectionMatrix*(mvPosition+vec4(0.,0.,.028,0.));gl_Position.z=q.z/q.w*gl_Position.w;}')};m.belt.customProgramCacheKey=()=>'guertel';
   const bones=body.bones.map(()=>{const b=new T.Bone();b.matrixAutoUpdate=false;b.matrixWorldAutoUpdate=false;return b});
   const skel=new T.Skeleton(bones,body.bones.map(b=>new T.Matrix4().makeTranslation(-b.pos[0],-b.pos[1],-b.pos[2])));
   const group=new T.Group(),meshes={},heads=[];let hose=null;
@@ -81,7 +88,8 @@ export function makeFigure(body,o){
     if(HEAD.includes(mat)&&x.morphTargetInfluences)heads.push(x);if(k==='cloth'&&x.morphTargetInfluences)hose=x}
   body.bones.forEach((b,i)=>bones[i].matrixWorld.makeTranslation(...b.pos));
   const fig={group,mats:m,bones,skel,meshes,body,hose,ex:{blink:0,shout:0,pain:0,focus:0},
-    face(e){for(const h of heads){const I=h.morphTargetInfluences;I[0]=e.blink*(1-.75*e.pain);I[1]=e.shout;I[2]=e.pain*(1-e.shout);I[3]=e.focus*(1-e.pain)*(1-e.shout)}},
+    sweat(v,hot=v,t=0){sw.uSw.value=v;sw.uHot.value=hot;sw.uTm.value=t},mark(side,v){const k=side<0?'x':'y';sw.uMk.value[k]=Math.min(1,sw.uMk.value[k]+v)},clean(){sw.uMk.value.set(0,0)},
+    face(e){const op=e.shout>.03||e.pain>.12;for(const k of['teeth','tongue'])if(meshes[k])meshes[k].visible=op;for(const h of heads){const I=h.morphTargetInfluences;I[0]=e.blink*(1-.75*e.pain);I[1]=e.shout*.82;I[2]=e.pain*(1-e.shout);I[3]=e.focus*(1-e.pain)*(1-e.shout)}},
     legs(bl,br,cl,cr){if(hose){const I=hose.morphTargetInfluences;I[0]=bl;I[1]=br;I[2]=cl;I[3]=cr}},
     dispose(){for(const k in m){if(k==='skin'||k==='eye')m[k].map?.dispose();m[k].dispose()}skel.dispose()}};
   // Stoffsimulation: am Handy mit gröberem Netz, auf „Niedrig“ ohne

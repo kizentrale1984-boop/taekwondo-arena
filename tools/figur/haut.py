@@ -61,11 +61,11 @@ def skin_parts(b,BP,BF,bu,AO,BI,pack4,GX,size,tex,lod):
     for k in names:nd=np.zeros_like(P);nd[bu]=nn(ex[k])-N[bu];mo.append((ex[k][sr],nd[sr]))
     parts.append(dict(name='kopf',mat='skin',P=X,N=Nn,uv=uu,F=f,si=si,sw=sw,morph=mo,mnames=names))
     # Texturraum füllen: äußerste Fläche gewinnt
-    S=[1024,512][lod];C=q[f%len(P)] if False else (X-e);fn=np.cross(C[f[:,1]]-C[f[:,0]],C[f[:,2]]-C[f[:,0]]);cc=C[f].mean(1);rad=np.c_[cc[:,0]+.085,cc[:,1]*0,cc[:,2]];out=((fn*rad).sum(1)>0)&(~sp)&(np.ptp(UV[f][:,:,0],axis=1)<.5);r=np.hypot(cc[:,0]+.085,cc[:,2]);o=np.where(out)[0];o=o[np.argsort(r[o])]
+    S=[2048,1024][lod];C=q[f%len(P)] if False else (X-e);fn=np.cross(C[f[:,1]]-C[f[:,0]],C[f[:,2]]-C[f[:,0]]);cc=C[f].mean(1);rad=np.c_[cc[:,0]+.085,cc[:,1]*0,cc[:,2]];out=((fn*rad).sum(1)>0)&(~sp)&(np.ptp(UV[f][:,:,0],axis=1)<.5);r=np.hypot(cc[:,0]+.085,cc[:,2]);o=np.where(out)[0];o=o[np.argsort(r[o])]
     ids,ba=bake.raster(UV,f[o],S);y,x=np.where(ids>=0);t=o[ids[y,x]];B=np.clip(ba[y,x].astype(float),0,1);B/=B.sum(1)[:,None];at=lambda A:(A[f[t]]*(B[:,:,None] if A.ndim>1 else B)).sum(1)
     p=at(C);nr=at(Nn);nr/=np.linalg.norm(nr,axis=1)[:,None];a=at(ao[sr]);muv=(b['UV'][ft[t]]*B[:,:,None]).sum(1);lip=mask('mpfb_lips.jpg',muv);lid=mask('mpfb_eyelids.jpg',muv);ear=mask('mpfb_ears.jpg',muv)
     gz=np.zeros((48,48));cn=np.zeros((48,48));gi=(np.clip((y+.5)/S*48,0,47.99).astype(int),np.clip((x+.5)/S*48,0,47.99).astype(int));np.add.at(gz,gi,p[:,2]);np.add.at(cn,gi,1);gg=np.where(cn>0,gz/np.maximum(cn,1),0);gg=bake.dilate(gg[...,None].repeat(3,2),cn>0,48)[...,0]
-    col=np.ones((len(p),3));h=np.zeros(len(p));lm=GX['lm'];lm['zg']=[round(float(q_),4) for q_ in gg.ravel()];X_,Y_,Z_=p[:,0],p[:,1],p[:,2];az=abs(Z_);ro=np.full(len(p),.56)
+    col=np.ones((len(p),3));h=np.zeros(len(p));lm=GX['lm'];lm['zg']=[round(float(q_),4) for q_ in gg.ravel()];X_,Y_,Z_=p[:,0],p[:,1],p[:,2];az=abs(Z_);ro=np.full(len(p),.50)
     def tint(w,c):nonlocal col;col=col*(1+w[:,None]*(np.array(c)-1))
     bl=lambda x0,y0,z0,rr,sy=1.:np.exp(-(((X_-x0)*.5)**2+((Y_-y0)*sy)**2+(az-z0)**2)/rr**2)
     n1=noise3(p,55);n2=noise3(p,190,2);n3=noise3(p,700,4);n4=noise3(p,1500,7)
@@ -78,9 +78,21 @@ def skin_parts(b,BP,BF,bu,AO,BI,pack4,GX,size,tex,lod):
     tint(.55*G(Y_,my,.0011)*(az<lm['corner'][2])*(lip>.2),(.45,.35,.35))
     # Bart
     if m:
-        be=ss(ny+.012+.02*(n1-.5),ny-.030,Y_)*ss(-.128,-.100,Y_)*ss(-.085,-.040,X_+(Y_+.05)*-.15)*(1-ss(.1,.5,lip));be*=1-.75*bl(.03,-.045,.045,.017);tint(be*.42,(.84,.87,.90));st=ss(.60,.80,noise3(p,1900,9));tint(be*st*.5,(.50,.48,.50));h+=be*st*.00004
+        be=ss(ny+.012+.02*(n1-.5),ny-.030,Y_)*ss(-.128,-.100,Y_)*ss(-.085,-.040,X_+(Y_+.05)*-.15)*(1-ss(.1,.5,lip));be*=1-.75*bl(.03,-.045,.045,.017);tint(be*.42,(.84,.87,.90));st=ss(.56,.82,noise3(p,3300,9))*(.55+.45*noise3(p,300,12));tint(be*st*.42,(.46,.43,.44));h+=be*st*.00003
     # Poren, Rauheit, Falten
-    h-=.000045*ss(.55,.85,n4)*(1-lip);h+=.00005*(n3-.5);T=np.exp(-((az)/.022)**2)*ss(-.07,.0,Y_);ro-=.10*T;ro+=.05*(n2-.5)
+    # Farbzonen: Stirn gelblicher, Wangen und Nase durchblutet, Kinn kühler; dazu kleine Unregelmäßigkeiten
+    tint(.5*bl(.02,-.046,.036,.030)*(.6+.8*n2),(1.02,.88,.86));tint(.35*ss(.55,.75,noise3(p,120,21)),(.97,.90,.88));tint(.16*ss(.83,.90,noise3(p,520,23))*(X_>-.06),(.86,.76,.70))
+    # Poren: dicht an Nase, Wangen, Stirn; Zellmuster statt Rauschen, damit jede Pore eine kleine Grube ist
+    from scipy.spatial import cKDTree
+    pz=np.clip(.35+1.0*bl(lm['nose'][0],ny+.004,0,.020)+.75*bl(.02,-.036,.028,.026)+.45*bl(.02,.045,0,.045,.8)+.5*bl(.02,cy+.012,0,.018),0,1.2)*(1-lip)*(X_>-.075)
+    for sp_,am in((.00105,.000055),(.00070,.000030)):
+        r2=np.random.default_rng(int(sp_*1e6));lo_,hi_=p.min(0),p.max(0);nn_=((hi_-lo_)/sp_).astype(int)+1;vx=np.unique(np.round((p-lo_)/sp_).astype(np.int64)@np.array([1,4096,4096*4096]));cc_=np.c_[vx%4096,vx//4096%4096,vx//(4096*4096)]*sp_+lo_;cc_=cc_+r2.uniform(-.42,.42,cc_.shape)*sp_;dd,ii=cKDTree(cc_).query(p,1,workers=-1);sz_=r2.uniform(.16,.36,len(cc_))[ii]*sp_;pt=np.exp(-(dd/sz_)**2);h-=am*pz*pt;tint(pz*pt*.18,(.88,.78,.74))
+    h+=.00004*(n3-.5)
+    # feine Falten: Stirn, Krähenfüße, unter den Augen, Nasen-Lippen-Falte
+    fo=ss(.030,.040,Y_)*ss(.075,.055,Y_)*ss(.05,.02,az);h-=.00010*fo*ss(.75,1.,np.sin(Y_*760+n1*3.+az*12))*(1 if m else .45)
+    kf=bl(.0,.0,ez+.024,.011,1.);h-=.00009*kf*ss(.6,1.,np.sin(np.arctan2(Y_+.001,az-ez-.008)*22+n2*1.2))*(1 if m else .5)
+    ue=bl(.02,-.0165,ez,.012,1.7);h-=.00006*ue*ss(.5,1.,np.sin((Y_+.10*(az-ez)**2/.012)*2300+n2*2))
+    T=np.exp(-((az)/.022)**2)*ss(-.07,.0,Y_);ro-=.13*T;ro-=.05*bl(.02,-.03,.03,.02);ro+=.05*(n2-.5)
     col*=(.62+.38*np.clip(a,0,1)**np.array([.55,.95,1.0])[:,None].T) if False else np.stack([.72+.28*np.clip(a,0,1)**.8,.65+.35*np.clip(a,0,1)**.9,.63+.37*np.clip(a,0,1)**.9],1)
     # Lidrand
     ey=np.unique(b['F'][np.isin(b['G'],['helper-l-eye','helper-r-eye'])]);EP=P[ey]-e;c0=np.array(lm['eye']);dc=np.linalg.norm(np.c_[X_-c0[0],Y_-c0[1],az-c0[2]],axis=1)-lm['r'];rim=ss(.0022,.0008,dc)*(X_>0);tint(rim*.85,(.42,.30,.28) if m else (.22,.15,.14))
@@ -90,12 +102,12 @@ def skin_parts(b,BP,BF,bu,AO,BI,pack4,GX,size,tex,lod):
     U=lambda z,yy:(( .5-np.arctan2(z,.106)/W0)*S,(yy+LOW)/H0*S);sc=S/1024
     fx=lm['breite'];
     for sg in(-1,1):
-        for i in range(520 if m else 380):
-            t_=rg.random()**.9;z=.0115+t_*.0405;th=(.0046 if m else .0030)*(1-.75*max(0,t_-.45)/.55)*(.75+.25*min(1,t_*6));yy=.0195+(.0045 if m else .0065)*np.sin(min(1,t_*1.12)*2.15)-(.0012 if m else -.0015)+(rg.random()*2-1)*th
+        for i in range(1500 if m else 1150):
+            t_=rg.random()**.9;z=.0115+t_*.0405;th=(.0046 if m else .0030)*(1-.75*max(0,t_-.45)/.55)*(.75+.25*min(1,t_*6));yy=.0195+(.0045 if m else .0065)*np.sin(min(1,t_*1.12)*2.15)-(.0012 if m else -.0015)+(rg.random()**.8*rg.choice([-1,1]))*th*(1.12 if i%7==0 else .95)
             an=np.radians(72-t_*70)+rg.normal(0,.16);l=(.0052 if m else .0043)*(.7+.5*rg.random());z2=z+np.cos(an)*l;y2=yy+np.sin(an)*l*.55;p0=U(sg*z,yy);p1=U(sg*z2,y2);tmp=np.zeros((S,S),np.float32) if False else None
-            cv2.line(br,(int(p0[0]*16),int(p0[1]*16)),(int(p1[0]*16),int(p1[1]*16)),float(rg.uniform(.45,.9)),max(1,round(1.3*sc)),cv2.LINE_AA,4)
-    br=cv2.GaussianBlur(br,(0,0),.6*sc);br*=.85;soft=cv2.GaussianBlur(br,(0,0),5*sc)*.55;w=np.clip(np.maximum(br,soft),0,1)[...,None];img=img*(1-w)+img*w*np.array([.20,.17,.16]);hm+=br*.00018;om[...,1]+=.15*w[...,0]
-    hb=hm;gx=cv2.Sobel(hb,cv2.CV_32F,1,0,ksize=3)/8*S/(W0*.095);gy=cv2.Sobel(hb,cv2.CV_32F,0,1,ksize=3)/8*S/H0;nm=np.dstack([-gx,-gy,np.ones_like(gx)]);nm/=np.linalg.norm(nm,axis=2)[...,None];tex['skin']=[nm*.5+.5 if False else nm,img*.5,om,M]
+            cv2.line(br,(int(p0[0]*16),int(p0[1]*16)),(int(p1[0]*16),int(p1[1]*16)),float(rg.uniform(.35,.85)),1,cv2.LINE_AA,4)
+    br=cv2.GaussianBlur(br,(0,0),.42*sc);br*=.92;soft=cv2.GaussianBlur(br,(0,0),4*sc)*.62;w=np.clip(np.maximum(br,soft),0,1)[...,None];img=img*(1-w)+img*w*np.array([.24,.20,.185]);hm+=br*.00010;om[...,1]+=.15*w[...,0]
+    hb=hm;gx=cv2.Sobel(hb,cv2.CV_32F,1,0,ksize=3)/8*S/(W0*.095)*1.25;gy=cv2.Sobel(hb,cv2.CV_32F,0,1,ksize=3)/8*S/H0*1.25;nm=np.dstack([-gx,-gy,np.ones_like(gx)]);nm/=np.linalg.norm(nm,axis=2)[...,None];tex['skin']=[nm*.5+.5 if False else nm,img*.5,om,M]
     # ---------- Hände, Füße
     g={}
     for S_ in'LR':

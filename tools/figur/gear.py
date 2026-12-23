@@ -65,7 +65,7 @@ def parts(b,I):
         C=np.full((len(P),3),.028);tip=(P[:,1]<yb-.17)&(P[:,0]>kx-.01);C[tip]=[.55,.38,.10];return C,np.zeros(len(P)),np.full(len(P),.72)
     add('belt','gear',belt,[-.25,yb-.27,-.26],[.26,yb+.04,.26],.0036,('belt',),bcol)
     # ---- Kopfschutz (Koordinaten relativ zu den Augen)
-    e=(b['eye']['L']+b['eye']['R'])/2;hw=(W['head']+W['neck'])[F].min(1)>.5;ear=(abs(P0[F][:,:,2]).max(1)>.079)&(P0[F][:,:,1].min(1)>e[1]-.06)
+    e=(b['eye']['L']+b['eye']['R'])/2;hw=(W['head']+W['neck'])[F].min(1)>.5;ear=((abs(P0[F][:,:,2]).max(1)>.079)&(P0[F][:,:,1].min(1)>e[1]-.06))|((abs(P0[F][:,:,2]).max(1)>.0725)&(abs(P0[F][:,:,1].mean(1)-e[1]+.016)<.045)&(abs(P0[F][:,:,0].mean(1)-e[0]+.092)<.036))
     H=Shell(P0,F[hw&~ear],7);Hr=Shell(P0,F[hw],1)
     def hc(P):v=P-e;return v[:,0],v[:,1],abs(v[:,2]),np.c_[v[:,:2],abs(v[:,2])]
     # Gesichtsöffnung
