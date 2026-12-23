@@ -62,7 +62,7 @@ export class Rig{
     }
     // Trägheit: Sprung zwischen zwei Haltungen weich ausklingen lassen
     if(key!==this.key){for(let i=0;i<NC;i++){let d=this.cur[i]-this.tgt[i];if(YAW.has(i))d=wrap(d);this.off[i]=d}this.key=key;this.blend=0;this.bd=A==='stun'?.07:A==='attack'?.13:A==='down'?.1:.2;if(o.show)this.bd=.45}
-    this.blend+=dt;const bw=1-ss(0,this.bd,this.blend),c=this.cur;for(let i=0;i<NC;i++)c[i]=this.tgt[i]+this.off[i]*bw;
+    this.blend+=dt;const bw=1-ss(0,this.bd,this.blend),bl=1-ss(0,Math.max(this.bd,A==='stun'?.3:.24),this.blend),c=this.cur;for(let i=0;i<NC;i++)c[i]=this.tgt[i]+this.off[i]*(i>=C.Rk&&i<=C.Lft?bl:bw);
     // Federn für Aufprall und Bewegung
     const n=Math.max(1,Math.ceil(dt*120)),h=dt/n;for(let i=0;i<n;i++){this.impV.addScaledVector(this.imp,-170*h).multiplyScalar(Math.exp(-11*h));this.imp.addScaledVector(this.impV,h);this.twistV+=(-this.twist*200)*h;this.twistV*=Math.exp(-11*h);this.twist+=this.twistV*h}
     const cf=Math.cos(f.face),sf=Math.sin(f.face);const vf=f.vx*cf-f.vz*sf,vl=f.vx*sf+f.vz*cf;this.move.x+=(vf-this.move.x)*Math.min(1,dt*9);this.move.z+=(vl-this.move.z)*Math.min(1,dt*9);
@@ -79,12 +79,12 @@ export class Rig{
     const qPel=lean(pux,puz,c[C.pyaw]+this.twist*.2,Q()).premultiply(root),qCh=lean(cux,cuz,c[C.cyaw]+this.twist+Math.sin(this.phase*.5)*2.2*bw2,Q()).premultiply(root);
     // --- Füße planen
     const hipH=R('hips').y;let pel=org(V(px,0,pz));pel.y=hipH*(1)+py*this.s;
-    const ideal=this.att?REST_FEET:o.show?mFEET[(o.side??1)<0?'R':'L']:null;const front=A==='attack'&&move?(flip?(this.side0==='L'?'R':'L'):this.side0):f.front;const fs=ideal||mFEET[front];
+    const ideal=this.att?REST_FEET:o.show?mFEET[(o.side??1)<0?'R':'L']:null;const front=A==='attack'&&move?(flip&&this.p>1.6?(this.side0==='L'?'R':'L'):this.side0):f.front;const fs=ideal||mFEET[front];
     const wf={};for(const S of'LR'){const F=this.feet[S],i=fs[S],w=org(V(i[0]*this.s,0,i[1]*this.s)),yaw=i[2]-f.face/D;const kw=c[C[S+'k']];const kicking=kw>.02;
       if(!F.init){F.x=w.x;F.z=w.z;F.yaw=yaw;F.init=true;F.step=null;F.lift=0}
       let ay=null;if((A==='attack'||A==='feint')&&!(S===this.kick&&move!==MOVES.jirugi))ay=c[C[S+'fy']]-f.face/D;if(A==='attack'&&this.tech==='jirugi')ay=c[C[S+'fy']]-f.face/D;
       const dx=w.x-F.x,dz=w.z-F.z,dd=Math.hypot(dx,dz),oth=this.feet[S==='L'?'R':'L'],sup=(A==='attack'||A==='feint')&&S!==this.kick&&this.p>.15&&this.p<2.6&&move!==MOVES.jirugi;
-      if(kicking){F.x+=dx*Math.min(1,dt*14);F.z+=dz*Math.min(1,dt*14);F.yaw+=wrap(yaw-F.yaw)*Math.min(1,dt*16);F.lift=0;F.step=null}
+      if(kicking){const early=(A==='attack'||A==='feint')&&S===this.kick&&this.p<(A==='feint'?1.45:1.6);if(!early){const e=kw>.6?1:Math.min(1,dt*18);F.x+=dx*e;F.z+=dz*e;F.yaw+=wrap(yaw-F.yaw)*e}F.lift*=.8;F.step=null}
       else if(F.step){const s=F.step;s.t+=dt;const k=clamp(s.t/s.d,0,1),e=k*k*(3-2*k);const tx=w.x+f.vx*(s.d-s.t)*.6,tz=w.z+f.vz*(s.d-s.t)*.6;F.x=s.x+(tx-s.x)*e;F.z=s.z+(tz-s.z)*e;F.yaw=s.y+wrap((ay??yaw)-s.y)*e;F.lift=Math.sin(Math.PI*k)*s.h;if(k>=1){F.step=null;F.lift=0}}
       else if(sup){F.yaw+=wrap(ay-F.yaw)*Math.min(1,dt*30);
         // Standfuß rutscht mit, wenn der Körper ihn wegzieht
@@ -116,7 +116,7 @@ export class Rig{
       let th=V(),sh=V(),kn=V(),fq=footQ[S];
       const solve=(tar,pole)=>{const d=tar.clone().sub(H);let L=d.length();const mx=(l1+l2)*.9985;if(L>mx){L=mx}if(L<.2)L=.2;d.normalize();const a=Math.acos(clamp((l1*l1+L*L-l2*l2)/(2*l1*L),-1,1));const pp=pole.clone().addScaledVector(d,-pole.dot(d)).normalize();th.copy(d).multiplyScalar(Math.cos(a)).addScaledVector(pp,Math.sin(a));const k=t1.copy(H).addScaledVector(th,l1);sh.copy(d).multiplyScalar(L).add(H).sub(k).normalize();kn.copy(pp)};
       const fy=w.F.yaw*D,fwd=V(Math.cos(fy),.0,Math.sin(fy)).applyAxisAngle(UP,0);
-      const pf=V(1,0,0).applyQuaternion(qPel);const pole=fwd.clone().multiplyScalar(.75).addScaledVector(pf,.35).normalize();if(kw<.999)solve(ank[S],pole);
+      const pf=V(1,0,0).applyQuaternion(qPel);const pole=fwd.clone().multiplyScalar(.75).addScaledVector(pf,.35).normalize();if(kw<1)solve(ank[S],pole);
       const th0=th.clone(),sh0=sh.clone(),kn0=kn.clone();
       if(kw>0){const g=k=>V(c[C[S+k+'x']],c[C[S+k+'y']],c[C[S+k+'z']]).normalize().applyQuaternion(root);const a=g('t'),b=g('s'),k=g('n');
         if(kw<1){const sl=(u,v)=>{const an=Q().setFromUnitVectors(u,v);return u.clone().applyQuaternion(Q().slerp(an,kw))};a.copy(sl(th0,a));b.copy(sl(sh0,b));k.lerp(kn0,1-kw).normalize()}
@@ -130,8 +130,8 @@ export class Rig{
       const qT=basisZ(th,hinge).multiply(this.dirs['th'+S]),qS=basisZ(sh,hinge).multiply(this.dirs['sh'+S]);
       set('thigh'+S,H,qT);const K=H.clone().addScaledVector(th,l1);set('shin'+S,K,qS);const An=K.clone().addScaledVector(sh,l2);
       const ft=c[C[S+'ft']]*D,kq=qS.clone().multiply(Q().setFromAxisAngle(V(0,0,1),-ft));const qF=fq.clone().slerp(kq,kw);
-      set('foot'+S,An,qF);const tp=R('toe'+S).clone().sub(R('foot'+S)).applyQuaternion(qF).add(An);const flat=Q().setFromAxisAngle(UP,-w.F.yaw*D);
-      const tq=flat.slerp(qF.clone().multiply(Q().setFromAxisAngle(V(0,0,1),(this.tech==='ap'?.7:-.15))),kw);set('toe'+S,tp,tq);
+      let tp=R('toe'+S).clone().sub(R('foot'+S)).applyQuaternion(qF).add(An);if(kw>0&&tp.y<.024){qF.slerp(fq,clamp((.024-tp.y)/.05,0,1));tp=R('toe'+S).clone().sub(R('foot'+S)).applyQuaternion(qF).add(An)}set('foot'+S,An,qF);const flat=Q().setFromAxisAngle(UP,-w.F.yaw*D);
+      const tq=flat.slerp(qF.clone().multiply(Q().setFromAxisAngle(V(0,0,1),(this.tech==='ap'?.7:-.15))),kw*ss(.03,.13,tp.y));set('toe'+S,tp,tq);
       const qHh=qPel.clone().slerp(qT,.5);set('hHip'+S,H,qHh);const qK=qT.clone().slerp(qS,.5);
       set('hKnee'+S,K,qK);this.S[I['hKnee'+S]]=1+.12*(1-y01(th.dot(sh)));
       this.ends??={};this.ends[S]=An.clone().addScaledVector(sh,.06);}

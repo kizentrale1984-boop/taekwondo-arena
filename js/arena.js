@@ -51,8 +51,8 @@ export function buildArena(scene,renderer,q){
   // --- Licht
   g.add(new T.HemisphereLight(0xd6e0f6,0x1c2738,.62));
   const key=new T.DirectionalLight(0xfff2e2,3.3);key.castShadow=true;const sm=q>1?2048:q>0?1536:1024;key.shadow.mapSize.set(sm,sm);const sc=key.shadow.camera;sc.left=-3;sc.right=3;sc.top=3;sc.bottom=-3;sc.near=1;sc.far=14;key.shadow.bias=-.0004;key.shadow.normalBias=.018;key.shadow.radius=3;scene.add(key,key.target);
-  const rimB=new T.DirectionalLight(0x6fa4ff,1.7),rimR=new T.DirectionalLight(0xff9a7a,1.05);scene.add(rimB,rimB.target,rimR,rimR.target);
-  A.excite=0;A.light=(mid,right,back)=>{key.position.copy(mid).addScaledVector(back,-3.2).addScaledVector(right,-1.6).add(new T.Vector3(0,7,0));key.target.position.copy(mid);rimB.position.copy(mid).addScaledVector(back,5).addScaledVector(right,-3).add(new T.Vector3(0,3.4,0));rimB.target.position.copy(mid);rimR.position.copy(mid).addScaledVector(back,5).addScaledVector(right,4).add(new T.Vector3(0,3,0));rimR.target.position.copy(mid)};
+  const fill=new T.DirectionalLight(0xfff6ee,1.05);scene.add(fill,fill.target);const rimB=new T.DirectionalLight(0x6fa4ff,1.7),rimR=new T.DirectionalLight(0xff9a7a,1.05);scene.add(rimB,rimB.target,rimR,rimR.target);
+  A.excite=0;A.light=(mid,right,back)=>{fill.position.copy(mid).addScaledVector(back,6).addScaledVector(right,1.2).add(new T.Vector3(0,2.2,0));fill.target.position.copy(mid).setY(1);key.position.copy(mid).addScaledVector(back,-3.2).addScaledVector(right,-1.6).add(new T.Vector3(0,7,0));key.target.position.copy(mid);rimB.position.copy(mid).addScaledVector(back,5).addScaledVector(right,-3).add(new T.Vector3(0,3.4,0));rimB.target.position.copy(mid);rimR.position.copy(mid).addScaledVector(back,5).addScaledVector(right,4).add(new T.Vector3(0,3,0));rimR.target.position.copy(mid)};
   A.update=(dt,t)=>{A.led.offset.x=(t*.018)%1;A.cu.t.value=t;A.excite=Math.max(.08,A.excite-dt*.45);A.cu.e.value+=(Math.min(1,A.excite)-A.cu.e.value)*Math.min(1,dt*4)};
   return A;
 }

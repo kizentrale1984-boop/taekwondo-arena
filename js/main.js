@@ -77,7 +77,7 @@ G.frame=(dt)=>{ // dt in Sekunden
   else if(G.paused)gdt=0;
   const F=[0,1].map(i=>{const f=m?m.f[i]:G.pose[i];if(!m)return f;const p=G.prev?.[i]||f;let df=f.face-p.face;df-=Math.PI*2*Math.round(df/(Math.PI*2));return{...f,x:p.x+(f.x-p.x)*al,z:p.z+(f.z-p.z)*al,face:p.face+df*al,t:Math.max(0,f.t-1+al),hitHead:G.hitHead?.[i]}});
   if(gdt>0||!m)for(const i of[0,1]){const f=F[i],r=G.rigs[i],o={};
-      if(!m)o.show='att';else if(m.phase==='intro'){const t=m.pt/60-.5;o.show=t<0?'att':t<1.7?'bow':null;o.showT=t}else if(m.phase==='rest')o.show='att';else if(G.show[i]&&f.act!=='down'){G.showT[i]+=gdt;if(G.showT[i]>0){o.show=G.show[i];o.showT=G.showT[i];o.side=i?-1:1}}
+      if(!m)o.show='att';else if(m.phase==='intro'){const t=m.pt/60-.5;o.show=t<0?'att':t<1.7?'bow':null;o.showT=t}else if(m.phase==='rest'){if(!f.moving&&m.pt>60&&f.act==='idle')o.show='att'}else if(G.show[i]&&f.act!=='down'){G.showT[i]+=gdt;if(G.showT[i]>0){o.show=G.show[i];o.showT=G.showT[i];o.side=i?-1:1}}
       if(!o.show&&f.act==='attack'){const T0=TECH[f.tech],t=G.rigs[1-i],d=Math.hypot(F[1-i].x-f.x,F[1-i].z-f.z);if(d<T0.max+.22&&F[1-i].act!=='down'&&!(F[1-i].act==='lean'&&T0.level==='head'&&!f.landed)){(T0.level==='head'?t.headPoint(r.pos('chest'),tp[i]):t.trunkPoint(r.pos('chest'),tp[i]));if(f.tech==='jirugi')o.fist=tp[i];else o.target=tp[i]}
         const p=f.t/f.wind;if(f.tech!=='jirugi'&&r.ends){fx.trail(i,r.ends[r.kick],p>.62&&f.t<f.wind+f.actv+3,i?[1,.55,.5]:[.5,.72,1])}}else fx.trail(i,r.pos('hips'),false,i?[1,.55,.5]:[.5,.72,1]);
       const sf=r.stepN||0;r.update(f,Math.max(gdt,1e-4),o);
@@ -86,13 +86,13 @@ G.frame=(dt)=>{ // dt in Sekunden
   if(m&&!G.paused)UI.live()};
 const cp=V(),cl=V(),cv=V();let ang=0;
 function camera(dt,F,m){const[a,b]=F;const mid=V((a.x+b.x)/2,0,(a.z+b.z)/2);const asp=cam.aspect;let right,pos=V(),look=V(),fov=30,k=5;
-  if(!m){const t=G.time;const v=G.view;right=V(1,0,0);if(v==='p0'||v==='p1'){const f=F[v==='p1'?1:0],h=G.rigs[f.i].pos('head');pos.set(h.x-Math.sin(-f.face+Math.PI/2+Math.sin(t*.7)*.55)*-1.15,h.y+.05,h.z+Math.cos(-f.face+Math.PI/2+Math.sin(t*.7)*.55)*-1.15);const d=-f.face+Math.sin(t*.6)*.6;pos.set(h.x+Math.cos(d)*1.35,h.y+.06,h.z+Math.sin(d)*1.35);look.set(h.x,h.y+.03,h.z)}
+  if(!m){const t=G.time;const v=G.view;right=V(1,0,0);if(v==='p0'||v==='p1'){const f=F[v==='p1'?1:0],h=G.rigs[f.i].pos('head');pos.set(h.x-Math.sin(-f.face+Math.PI/2+Math.sin(t*.7)*.55)*-1.15,h.y+.05,h.z+Math.cos(-f.face+Math.PI/2+Math.sin(t*.7)*.55)*-1.15);const d=-f.face+Math.sin(t*.6)*.6;pos.set(h.x+Math.cos(d)*1.35,h.y+.06,h.z+Math.sin(d)*1.35);const sx=.3*asp/1.78;look.set(h.x-Math.sin(d)*-sx*-1,h.y-.07,h.z-Math.cos(d)*sx*-1);pos.x+=look.x-h.x;pos.z+=look.z-h.z;pos.y-=.1}
     else if(v==='both'){pos.set(0,1.3,asp>1.9?4.3:5.4);look.set(0,asp>1.9?1.12:.98,0)}
     else{const s=Math.sin(t*.13)*.45;pos.set(-.9+Math.sin(s)*4.3,1.2+Math.sin(t*.21)*.15,Math.cos(s)*4.3);look.set(asp>1.1?-.95:0,1.08,0)}k=3}
   else{const A=Math.atan2(-(b.z-a.z),b.x-a.x);if(G.camA===null){G.camA=A;ang=A;G.snap=true}let d=A-ang;d-=Math.PI*2*Math.round(d/(Math.PI*2));ang+=d*Math.min(1,dt*3.2);right=V(Math.cos(ang),0,-Math.sin(ang));const back=V(-right.z,0,right.x);const sep=Math.hypot(b.x-a.x,b.z-a.z);
     let D=(2.15+Math.max(1.5,sep)*.92)*Math.max(1,1.62/asp)*(TD?1.3:1.2),h=1.22;const hy=(G.rigs[0].pos('chest').y+G.rigs[1].pos('chest').y)/2;
     if(m.phase==='intro'){const t=clamp(m.pt/190,0,1),e=t*t*(3-2*t);const r2=right.clone().multiplyScalar(-1.7*(1-e));pos.copy(mid).addScaledVector(back,D*(1.5-.5*e)).add(r2);pos.y=h+1.1*(1-e)}
-    else if(G.show[0]&&G.showT[0]>.2){const w=m.roundWinner,f=F[w],s=clamp((G.showT[0]-.2)/1.2,0,1);const d2=-ang+Math.PI/2+(w?.5:-.5);pos.set(f.x+Math.cos(d2)*3.5,1.05,f.z+Math.sin(d2)*3.5);{const o=m.phase==='matchEnd'?1.05:0;look.set(f.x-Math.sin(d2)*-o,1.22,f.z-Math.cos(d2)*o)}k=2.4}
+    else if(G.show[0]&&G.showT[0]>.2){const w=m.roundWinner,f=F[w],s=clamp((G.showT[0]-.2)/1.2,0,1);const d2=-ang+Math.PI/2+(w?.5:-.5);pos.set(f.x+Math.cos(d2)*3.5,1.05,f.z+Math.sin(d2)*3.5);{const o=m.phase==='matchEnd'?1.05:0;look.set(f.x-Math.sin(d2)*o,1.22,f.z+Math.cos(d2)*o)}k=2.4}
     else{pos.copy(mid).addScaledVector(back,D);pos.y=h}
     if(!look.lengthSq()){look.copy(mid);look.y=(TD?.36:.56)+hy*.36}
     if(G.camHit>0){G.camHit-=dt;const s=Math.min(1,G.camHit*2);pos.lerp(mid.clone().addScaledVector(back,D*.68).addScaledVector(right,.5).setY(.85),s);k=9}

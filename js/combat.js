@@ -24,16 +24,20 @@ export class Match{
   dist(){const[a,b]=this.f;return Math.hypot(a.x-b.x,a.z-b.z)}
   set(p){this.phase=p;this.pt=0;this.emit('phase',{phase:p})}
   resetPositions(){this.f.forEach((f,i)=>{f.x=i?1.15:-1.15;f.z=0;f.face=i?Math.PI:0;f.vx=f.vz=0;f.act='idle';f.t=0;f.buf=null;f.counter=0;f.block=0});this.emit('reset')}
+  // Nach einer Unterbrechung gehen beide zu ihrer Startmarke zurück. true, sobald sie stehen
+  home(){let ok=true;for(const f of this.f){if(f.act==='down'||f.act==='getup'){ok=false;continue}if(f.act!=='idle'){this.advance(f,noInput(),this.f[1-f.i]);ok=false;continue}
+      const dx=(f.i?1.15:-1.15)-f.x,dz=-f.z,d=Math.hypot(dx,dz),v=Math.min(1.7,d*3.2);f.vx+=((d>.02?dx/d*v:0)-f.vx)*.15;f.vz+=((d>.02?dz/d*v:0)-f.vz)*.15;f.x+=f.vx/FPS;f.z+=f.vz/FPS;f.moving=d>.1?1:0;f.st=Math.min(100,f.st+.12);
+      const o=this.f[1-f.i],w=Math.atan2(-(o.z-f.z),o.x-f.x);let t=w-f.face;t-=Math.PI*2*Math.round(t/(Math.PI*2));f.face+=Math.max(-.12,Math.min(.12,t));if(d>.06)ok=false}return ok}
   step(inp){
     this.frame++;this.pt++;const [a,b]=this.f;
     switch(this.phase){
       case'intro':if(this.pt>=(this.o.introT??150)){this.set('ready')}break;
       case'ready':if(this.pt>=55){this.set('fight');this.idle=0}break;
       case'fight':this.fight(inp);break;
-      case'break':this.f.forEach(f=>this.advance(f,noInput(),this.f[1-f.i]));if(this.pt>=95){this.resetPositions();this.set('ready')}break;
-      case'count':this.f.forEach(f=>{if(f.act!=='down'&&f.act!=='getup')this.advance(f,noInput(),this.f[1-f.i]);else{f.t++;if(f.act==='down'&&f.t>150){f.act='getup';f.t=0;f.dur=70}}});if(this.pt>=235){this.f.forEach(f=>{f.st=Math.max(f.st,45)});this.resetPositions();this.set('ready')}break;
+      case'break':if(this.pt<40)this.f.forEach(f=>this.advance(f,noInput(),this.f[1-f.i]));else if((this.home()&&this.pt>95)||this.pt>330){this.resetPositions();this.set('ready')}break;
+      case'count':this.f.forEach(f=>{if(f.act==='getup'&&f.t>=f.dur){this.begin(f,'idle',0)}else if(f.act!=='down'&&f.act!=='getup'){if(this.pt<235)this.advance(f,noInput(),this.f[1-f.i])}else{f.t++;if(f.act==='down'&&f.t>150){f.act='getup';f.t=0;f.dur=70}}});if(this.pt>=235&&(this.home()||this.pt>520)){this.f.forEach(f=>{f.st=Math.max(f.st,45)});this.resetPositions();this.set('ready')}break;
       case'roundEnd':this.f.forEach(f=>{if(f.act!=='down')this.advance(f,noInput(),this.f[1-f.i])});if(this.pt>=150){if(this.f[this.roundWinner].rounds>=2){this.winner=this.roundWinner;this.set('matchEnd')}else this.set('rest')}break;
-      case'rest':if(this.pt>=this.o.rest*FPS){this.round++;this.time=this.o.roundTime*FPS;this.f.forEach(f=>{f.score=0;f.gj=0;f.st=Math.min(100,f.st+60);f.stats={...f.stats,turn:0,head:0,trunk:0,punch:0,hits:0};f.downs=0;f.lastAtk=this.frame});this.resetPositions();this.set('ready')}break;
+      case'rest':this.f.forEach(f=>{if(f.act==='down'){f.act='getup';f.t=0;f.dur=70}else if(f.act==='getup'&&++f.t>=f.dur)this.begin(f,'idle',0)});this.home();if(this.pt>=this.o.rest*FPS){this.round++;this.time=this.o.roundTime*FPS;this.f.forEach(f=>{f.score=0;f.gj=0;f.st=Math.min(100,f.st+60);f.stats={...f.stats,turn:0,head:0,trunk:0,punch:0,hits:0};f.downs=0;f.lastAtk=this.frame});this.resetPositions();this.set('ready')}break;
       case'matchEnd':break;
     }
   }

@@ -87,20 +87,21 @@ function makeBody(sex){
  });
  // Kragen (schwarz, Dan-Träger)
  part('collar',1,p=>{const n=neckHole(p),t=neckTop(p);const e=Math.min(Math.max(n,-.02),t+0);const edge=Math.abs(Math.min(n,t))-.013;const j=jacketSolid(p);const top=Math.max(p[1]-Y(1.505));return smax(smax(smax(Math.abs(j)-.0075,edge,.004),Y(1.325)-p[1],.004),top,.004)},[[-.16,Y(1.3),-.16],[.16,Y(1.54),.16]],.0062,(p,w)=>torso(p,w,1));
+ part('shirt',m?5:0,p=>smax(smax(smin(torD(p),neckTop(p),.05)+.011,Y(1.22)-p[1],.01),smax(p[1]-Y(1.44),.0-p[0],.01),.01),[[-.03,Y(1.2),-.12],[.2,Y(1.46),.12]],.0085,(p,w)=>torso(p,w,1));
  // Gürtel
  const beltR=p=>{const rx=.133*f,rz=.172*f;const q=Math.hypot((p[0]+.012)/rx,p[2]/rz);return Math.max(Math.abs((q-1)*rx)-.008,Math.abs(p[1]-Y(1.005)-.006*Math.sin(p[2]*9))-.02)};
  const box=(c,r,rot=0)=>{const cs=Math.cos(rot),sn=Math.sin(rot);return p=>{const x=p[0]-c[0],y0=p[1]-c[1],z0=p[2]-c[2],y=y0*cs-z0*sn,z=y0*sn+z0*cs;const a=Math.abs(x)-r[0],b=Math.abs(y)-r[1],e=Math.abs(z)-r[2];return Math.hypot(Math.max(a,0),Math.max(b,0),Math.max(e,0))+Math.min(Math.max(a,b,e),0)-.004}};
  const kx=.133*f;const knot=ell(V(kx-.002,Y(1.005),0),[.022,.026,.03]);const e1=box(V(kx+.012,Y(.88),-.045),[.003,.12,.017],-.2),e2=box(V(kx+.014,Y(.885),.045),[.003,.115,.017],.2);
  part('belt',2,p=>Math.min(smin(beltR(p),knot(p),.012),e1(p),e2(p)),[[-.2,Y(.72),-.22],[.2,Y(1.05),.22]],.0062,(p,w)=>{const y=p[1]/s;const S=p[2]<0?'L':'R';const inEnd=p[0]>kx-.006&&y<.985;if(inEnd){const a=ss(.985,.95,y),b=ss(.9,.85,y);put(w,'hips',1-a);put(w,'belt1'+S,a-b*a);put(w,'belt2'+S,a*b)}else put(w,'hips',1)});
  // Weste (Hogu)
- part('hogu',3,p=>{const y=p[1]/s;let t=torD(p);const inf=.034;let d=t-inf;
+ part('hogu',3,p=>{const y=p[1]/s;let t=torD(p);const inf=.034+.009*ss(1.35,1.44,y);let d=t-inf;
    // Steppnähte
    const g=(v,c,wd)=>Math.exp(-(((v-c)/wd)**2));let seam=0;const pz=Math.abs(p[2]);if(p[0]>-.05){seam=g(pz,.052,.0045)*ss(.99,1.05,y)+g(pz,.118,.0045)+g(y,1.13,.0045)*(pz>.052?1:0)+g(y,1.24,.0045)*(pz>.052?1:0)}d+=seam*.007;
    // Unten, Oben, Armausschnitt
    d=smax(d,Y(1.0)+.02*Math.abs(p[2])/.17-p[1],.018);
    const hole=Math.hypot((p[0]+.012)*1.05,(p[1]-Y(1.405)))-.094*s;d=smax(d,-Math.max(hole,(m?.13:.112)-pz),.016);
-   const nk=Math.hypot((p[0]+.03)*.9,p[2])-.088;d=smax(d,-Math.max(nk,Y(1.33)-p[1]),.014);
-   const ngap=Math.hypot(p[2],(p[1]-Y(1.47))*.9)-.1;if(p[0]>0)d=smax(d,-ngap,.014);
+   const nk=Math.hypot((p[0]+.03)*.9,p[2])-.076;d=smax(d,-Math.max(nk,Y(1.33)-p[1]),.014);
+   const ngap=Math.hypot(p[2],(p[1]-Y(1.475))*.85)-.088;if(p[0]>0)d=smax(d,-ngap,.02);
    // hinten offen (Schnürung)
    if(p[0]<-.05)d=smax(d,.022-pz,.01);return d},[[-.22,Y(.97),-.25],[.24,Y(1.5),.25]],.0085,(p,w)=>{const y=p[1]/s;const a=ss(1.0,1.12,y)*.8+.2,b=ss(1.1,1.24,y);put(w,'hips',1-a);put(w,'spine',a-a*b);put(w,'chest',a*b)});
  // Schnürung hinten
@@ -128,7 +129,7 @@ function makeBody(sex){
  const cran=ell(H(-.012,1.715,0),[.1,.092,.0775]),face=ell(H(.034,1.66,0),[.062,.083,.0645*jw+.002]),chin=ell(H(.078,1.584,0),[.02,.0165*(m?1.05:.95),.021*jw]);
  const jaw=mir(cone(H(-.002,1.622,.05*jw),H(.07,1.588,.014),.018,.017)),chk=mir(ell(H(.058,1.655,.042*jw+.002),[.026,.026,.022])),brow=mir(cone(H(.092,1.700,.008),H(.076,1.702,.046),m?.0105:.0085,.009));
  const sock=mir(ell(H(.108,1.684,.0325),[.017,.0125,.0205])),ball=mir(ell(H(.0745,1.6835,.0325),[.0168,.0128,.0158]));
- const nb=cone(H(.0925,1.694,0),H(.1135,1.651,0),.0062*(m?1.05:.9),.0088*(m?1.05:.92)),nt=ell(H(.115,1.648,0),[.0098,.0086,.0098*(m?1.05:.92)]),ala=mir(ell(H(.1035,1.6455,.0118),[.0095,.0068,.0068])),nost=mir(ell(H(.109,1.6395,.0062),[.0055,.0032,.0032]));
+ const nb=cone(H(.0925,1.694,0),H(.1098,1.651,0),.0062*(m?1.05:.9),.0088*(m?1.05:.92)),nt=ell(H(.1108,1.648,0),[.0098,.0086,.0098*(m?1.05:.92)]),ala=mir(ell(H(.1035,1.6455,.0118),[.0095,.0068,.0068])),nost=mir(ell(H(.1055,1.6395,.0062),[.0055,.0032,.0032]));
  const lipU=mir(cone(H(.1005,1.6215,.001),H(.0905,1.6178,.0225),.0056,.0022)),lipL=mir(cone(H(.0985,1.6105,.0),H(.0905,1.6155,.021),m?.0066:.0072,.002));
  const muz=ell(H(.08,1.617,0),[.0195,.026,.03]),neck=cone(V(-.032,Y(1.43),0),H(-.018,1.6,0),m?.061:.05,m?.057:.047),tr=mir(cone(V(-.035,Y(1.48),.025),V(-.03,Y(1.44),.10),.045,.035));
  const scm=mir(cone(V(.02,Y(1.44),.012),H(-.02,1.625,.052),.009,.012)),ear=mir(ell(H(-.012,1.668,.0755),[.018,.031,.009])),earIn=mir(ell(H(-.006,1.67,.086),[.0105,.02,.007]));

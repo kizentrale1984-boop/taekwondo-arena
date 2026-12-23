@@ -5,3 +5,4 @@ Start (Befehl `date`): 2026-12-23 12:37:23
 | Uhrzeit | Geändert | Ergebnis |
 |---|---|---|
 | 12:41 | Halle abgedunkelt, Kamera weiter weg, Punkte halbiert, Streiftreffer, Siegerkamera | Bewegung 7, Grafik 7, Gesichter 7, Spielgefühl 6, Balance 6, Bedienung 6, Stabilität 7 |
+| 12:47 | Bewegungsprüfung ohne Grafik gebaut; Fußsprünge (bis 50 m/s) beseitigt, Füße nicht mehr im Boden, Kämpfer gehen zur Startmarke statt zu springen, Foto-Vorschau, Fülllicht | Bewegung 8, Grafik 7, Gesichter 8, Spielgefühl 6, Balance 6, Bedienung 6, Stabilität 8 |
