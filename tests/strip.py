@@ -22,7 +22,7 @@ with sync_playwright() as p:
         tot=pg.evaluate("()=>m.f[0].act==='attack'?m.f[0].dur:m.f[0].act==='down'?60:m.f[0].act==='getup'?70:m.f[0].dur>1e6||!m.f[0].dur?40:m.f[0].dur")
         marks=[tot*(i+.5)/N for i in range(N)]
         if name in('ap','dollyo','dollyoH','yop','naeryo','dwit','huryeo','jirugi'):
-            w,a,r=pg.evaluate("()=>[m.f[0].wind,m.f[0].actv,m.f[0].rec]");marks=[w*.2,w*.42,w*.62,w*.82,w+1,w+a,w+a+r*.35,w+a+r*.7][:N]
+            w,a,r=pg.evaluate("()=>[m.f[0].wind,m.f[0].actv,m.f[0].rec]");marks=[w*(.15+.85*i/9) for i in range(10)]+[w+1,w+2,w+a,w+a+4]+[w+a+r*q for q in(.25,.4,.6,.8)] if N==18 else [w*.2,w*.42,w*.62,w*.82,w+1,w+a,w+a+r*.35,w+a+r*.7][:N]
         row=Image.new('RGB',(W*N,H));k=1
         for i,mk in enumerate(marks):
             while k<mk:pg.evaluate('i=>tick(i)',one if hold else inp);k+=1

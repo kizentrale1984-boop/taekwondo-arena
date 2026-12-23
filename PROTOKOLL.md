@@ -17,3 +17,4 @@ Start (Befehl `date`): 2026-12-23 12:37:23
 | 13:15 | Löcher in den Handy-Modellen behoben und automatische Modellprüfung ergänzt, Kämpfer schauen im Auswahlmenü zur Kamera, Touch-Anleitung | Alle Prüfungen bestanden |
 | 13:17 | Neu: perfekter Block im letzten Moment und Kombination nach sauberem Treffer; Stufen neu abgestimmt | Spielgefühl 9, Balance 9, übrige unverändert |
 | 13:19 | Vorstellung der Kämpfer in Nahaufnahme vor dem Kampf (überspringbar) | Gesichter 9, Grafik 9 |
+| 13:21 | Tiefenunschärfe wie im Fernsehen, Trainer-Tipps in der Pause mit Nahaufnahmen, Naeryo trifft von oben | Bewegung 9, Grafik 9, Gesichter 9, Spielgefühl 9, Balance 9, Bedienung 9, Stabilität 9 |
