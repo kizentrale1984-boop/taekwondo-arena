@@ -33,7 +33,7 @@ export const S={
   whiff(){if(!ac)return;play(any('zug',5),.3,{r:.8+R()*.15,wet:.1})},
   step(){if(!ac)return;play(any('schritt',6),.07+R()*.05,{r:.85+R()*.3,wet:.12})},
   // tiefer Druck unter harten Treffern, den man eher spürt als hört
-  wucht(p=.6){if(!ac)return;const t=now();tone(t,'sine',92,38,.17,.30*p,.004,.12)},
+  wucht(p=.6){if(!ac)return;const t=now();tone(t,'sine',92,38,.19,.55*p,.004,.12)},
   // Herzschlag, wenn die Kraft fast weg ist
   herz(){if(!ac)return;tone(now(),'sine',62,44,.10,.17,.008);tone(now()+.17,'sine',56,40,.12,.12,.008)},
   // Fans klatschen im Takt für ihre Seite

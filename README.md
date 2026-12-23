@@ -68,7 +68,7 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - `js/schweiss.js` Schweiß, gerötete Haut und Trefferspuren (Grafik „Mittel“ und „Hoch“)
 - `js/mocap.js` echte Bewegungsaufnahmen für Ap Chagi, Dollyo Chagi, Yop Chagi, den Fauststoß und das Stehen, gebaut mit `tools/bewegung/bauen.py`. Quelle: CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu, laut Beschreibung frei nutzbar für Forschung und kommerzielle Projekte. „The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.“
 - `js/figur.js` lädt die Kämpfer, `js/face.js` legt Hautton oder Foto auf den Kopf
-- `data/publikum.*` Zuschauer, gebaut mit `tools/figur/publikum.py`
+- `data/publikum.*` Zuschauer, gebaut mit `tools/figur/publikum.py` (acht Staturen)
 - `ton/` echte, frei nutzbare Aufnahmen (CC0), Herkunft in `ton/QUELLEN.md`, gemischt mit `tools/klang/mischen.py`
 - `lib/three.min.js` Three.js 0.188 (MIT-Lizenz, lokal)
 - `tests/` Prüfprogramme, z. B. `node tests/balance.mjs 200`

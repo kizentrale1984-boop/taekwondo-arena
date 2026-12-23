@@ -33,7 +33,7 @@ export class AI{
           if(r()<L.err)a=x<.5?'block':'lean';else if(T.breaks)a=x<.55?'hop':x<.85?'side':'lean';else if(T.level==='head')a=x<.4?'lean':x<.75?'block':'hop';else if(T.spin)a=x<.45?'side':x<.8?'hop':'block';else a=x<.45?'block':x<.7?'hop':'side';this.resp={a,t:0}}}
       else if(v.look==='start'&&d<1.9){const h=this.read();
         // Wer immer dasselbe tritt, wird durchschaut: die passende Abwehr kommt schon beim Ausholen
-        if(h&&h.p>.42&&r()<L.defend*(h.p-.25)*1.1){const T=TECH[h.k];this.resp={a:T.breaks?'hop':T.level==='head'?'lean':'block',t:0};this.answered=v.id;this.habits[h.k]*=.97}
+        if(h&&h.p>.42&&r()<L.defend*(h.p-.25)*1.7){const T=TECH[h.k];this.resp={a:T.breaks?'hop':T.level==='head'?'lean':'block',t:0};this.answered=v.id;this.habits[h.k]*=.97}
         else if(r()<L.defend*.3)this.resp={a:'block',t:0}}
       else if(v.look==='recover'&&d<1.95&&r()<L.counter*.5&&this.punished!==v.id){this.punished=v.id;this.plan={k:this.pick(me,d,true)}}
       this.lastLook=v.look}
