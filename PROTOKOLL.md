@@ -24,3 +24,4 @@ Start (Befehl `date`): 2026-12-23 12:37:23
 | 13:31 | Stoff-Rechnung für Handys vereinfacht (Grafikstufen) | Bild auf Stufe Mittel im Software-Test rund 15 Prozent schneller |
 | 13:42 | Anleitung (README) mit Tipps, Prüfprogrammen und bekannten Schwächen, Foto-Editor am Handy kompakter | Dokumentation aktuell |
 | 13:58 | Automatische Feinabstimmung (67 Varianten, je rund 1950 Kämpfe): Techniken liegen für gute Spieler jetzt nah beieinander | Balance 9 |
+| 14:00 | Sturz: Arme liegen auf der Matte; nach Unterbrechungen geht jeder den kürzesten Weg zur Startmarke | Bewegung 9 |

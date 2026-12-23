@@ -139,7 +139,7 @@ export class Rig{
       this.ends??={};this.ends[S]=An.clone().addScaledVector(sh,.06);}
     // --- Arme
     for(const S of'LR'){const q=S==='L'?-1:1,ua=this.len['ua'+S],fa=this.len['fa'+S],Ch=PP[I.chest];
-      const hand=V(c[C[S+'hx']],c[C[S+'hy']],c[C[S+'hz']]);hand.y+=bo*.012*bw2;hand.x+=Math.sin(this.phase+q)*.008*bw2;const base=V(-.01,R('uarm'+S).y-R('chest').y,0);const tar=hand.multiplyScalar(this.s).add(base).applyQuaternion(qCh).add(Ch);
+      const hand=V(c[C[S+'hx']],c[C[S+'hy']],c[C[S+'hz']]);hand.y+=bo*.012*bw2;hand.x+=Math.sin(this.phase+q)*.008*bw2;const base=V(-.01,R('uarm'+S).y-R('chest').y,0);const tar=hand.multiplyScalar(this.s).add(base).applyQuaternion(qCh).add(Ch);tar.y=Math.max(tar.y,.06);
       if(o.fist&&S===this.kick&&this.tech==='jirugi'&&A==='attack'){const ww=ss(.6,1,this.p)*(1-ss(1.6,2.1,this.p));const e=o.fist.clone().sub(tar);const m=e.length();if(m>.35)e.multiplyScalar(.35/m);tar.addScaledVector(e,ww)}
       const sh0=R('uarm'+S).clone().sub(R('chest')).applyQuaternion(qCh).add(Ch);
       // Schulter geht mit

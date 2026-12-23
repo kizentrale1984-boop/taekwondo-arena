@@ -22,11 +22,12 @@ export class Match{
   emit(type,d={}){this.ev.push({type,frame:this.frame,...d})}
   takeEvents(){const e=this.ev;this.ev=[];return e}
   dist(){const[a,b]=this.f;return Math.hypot(a.x-b.x,a.z-b.z)}
-  set(p){this.phase=p;this.pt=0;this.emit('phase',{phase:p})}
-  resetPositions(){this.f.forEach((f,i)=>{f.x=i?1.15:-1.15;f.z=0;f.face=i?Math.PI:0;f.vx=f.vz=0;f.act='idle';f.t=0;f.buf=null;f.counter=0;f.block=0});this.emit('reset')}
+  // Startmarken liegen auf der Linie, auf der beide gerade stehen. So muss niemand am Gegner vorbeilaufen
+  set(p){if(p==='break'||p==='count'||p==='roundEnd'){const[a,b]=this.f,d=Math.hypot(b.x-a.x,b.z-a.z);this.ax=d>.1?[(b.x-a.x)/d,(b.z-a.z)/d]:[1,0]}this.phase=p;this.pt=0;this.emit('phase',{phase:p})}
+  resetPositions(){this.f.forEach((f,i)=>{const q=i?1.15:-1.15,[ax,az]=this.ax||[1,0];f.x=ax*q;f.z=az*q;f.face=Math.atan2(az*(i?1:-1),ax*(i?-1:1));f.vx=f.vz=0;f.act='idle';f.t=0;f.buf=null;f.counter=0;f.block=0});this.emit('reset')}
   // Nach einer Unterbrechung gehen beide zu ihrer Startmarke zurück. true, sobald sie stehen
   home(){let ok=true;for(const f of this.f){if(f.act==='down'||f.act==='getup'){ok=false;continue}if(f.act!=='idle'){this.advance(f,noInput(),this.f[1-f.i]);ok=false;continue}
-      const dx=(f.i?1.15:-1.15)-f.x,dz=-f.z,d=Math.hypot(dx,dz),v=Math.min(1.7,d*3.2);f.vx+=((d>.02?dx/d*v:0)-f.vx)*.15;f.vz+=((d>.02?dz/d*v:0)-f.vz)*.15;f.x+=f.vx/FPS;f.z+=f.vz/FPS;f.moving=d>.1?1:0;f.st=Math.min(100,f.st+.12);
+      const q=f.i?1.15:-1.15,dx=this.ax[0]*q-f.x,dz=this.ax[1]*q-f.z,d=Math.hypot(dx,dz),v=Math.min(1.7,d*3.2);f.vx+=((d>.02?dx/d*v:0)-f.vx)*.15;f.vz+=((d>.02?dz/d*v:0)-f.vz)*.15;f.x+=f.vx/FPS;f.z+=f.vz/FPS;f.moving=d>.1?1:0;f.st=Math.min(100,f.st+.12);
       const o=this.f[1-f.i],w=Math.atan2(-(o.z-f.z),o.x-f.x);let t=w-f.face;t-=Math.PI*2*Math.round(t/(Math.PI*2));f.face+=Math.max(-.12,Math.min(.12,t));if(d>.06)ok=false}return ok}
   step(inp){
     this.frame++;this.pt++;const [a,b]=this.f;
@@ -141,7 +142,7 @@ export class Match{
     f.clean=true;f.score+=T.pts;f.stats.landed++;f.stats.hits++;const by=f.stats.by[key];by.hit++;by.pts+=T.pts;
     if(T.spin)f.stats.turn+=T.pts;if(T.level==='head')f.stats.head+=T.pts;else if(key==='jirugi')f.stats.punch+=T.pts;else f.stats.trunk+=T.pts;
     kb(T.push*(ch?1.25:1));o.st=Math.max(0,o.st-T.pow*.28);
-    const down=T.level==='head'&&!this.o.training&&(T.pow+(ch?14:0)+(f.isCounter?8:0))>o.st+36;
+    const down=T.level==='head'&&!this.o.training&&(T.pow+(ch?14:0)+(f.isCounter?8:0))>o.st+41;
     o.tech=null;o.buf=null;o.counter=0;
     const gap=Math.abs(this.f[0].score-this.f[1].score)>=this.o.gap;const final=!this.o.training&&gap&&f.score>o.score&&f.rounds===1;
     this.emit('hit',{who:f.i,on:o.i,tech:key,pts:T.pts,level:T.level,counter:f.isCounter,interrupt:ch,broken,down,final,power:T.pow,spin:!!T.spin});
