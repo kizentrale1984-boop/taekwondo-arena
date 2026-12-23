@@ -95,7 +95,7 @@ function makeBody(sex){
  const kx=.133*f;const knot=ell(V(kx-.002,Y(1.005),0),[.022,.026,.03]);const e1=box(V(kx+.012,Y(.88),-.045),[.003,.12,.017],-.2),e2=box(V(kx+.014,Y(.885),.045),[.003,.115,.017],.2);
  part('belt',2,p=>Math.min(smin(beltR(p),knot(p),.012),e1(p),e2(p)),[[-.2,Y(.72),-.22],[.2,Y(1.05),.22]],.0062,(p,w)=>{const y=p[1]/s;const S=p[2]<0?'L':'R';const inEnd=p[0]>kx-.006&&y<.985;if(inEnd){const a=ss(.985,.95,y),b=ss(.9,.85,y);put(w,'hips',1-a);put(w,'belt1'+S,a-b*a);put(w,'belt2'+S,a*b)}else put(w,'hips',1)});
  // Weste (Hogu)
- part('hogu',3,p=>{const y=p[1]/s;let t=torD(p);const inf=.034+.009*ss(1.35,1.44,y);let d=t-inf;
+ const hoguD=p=>{const y=p[1]/s;let t=torD(p);const inf=.034+.009*ss(1.35,1.44,y);let d=t-inf;
    // Steppnähte
    const g=(v,c,wd)=>Math.exp(-(((v-c)/wd)**2));let seam=0;const pz=Math.abs(p[2]);if(p[0]>-.05){seam=g(pz,.052,.0045)*ss(.99,1.05,y)+g(pz,.118,.0045)+g(y,1.13,.0045)*(pz>.052?1:0)+g(y,1.24,.0045)*(pz>.052?1:0)}d+=seam*.007;
    // Unten, Oben, Armausschnitt
@@ -104,7 +104,8 @@ function makeBody(sex){
    const nk=Math.hypot((p[0]+.03)*.9,p[2])-.076;d=smax(d,-Math.max(nk,Y(1.33)-p[1]),.014);
    const ngap=Math.hypot(p[2],(p[1]-Y(1.475))*.85)-.088;if(p[0]>0)d=smax(d,-ngap,.02);
    // hinten offen (Schnürung)
-   if(p[0]<-.05)d=smax(d,.022-pz,.01);return d},[[-.22,Y(.97),-.25],[.24,Y(1.5),.25]],.0085,(p,w)=>{const y=p[1]/s;const a=ss(1.0,1.12,y)*.8+.2,b=ss(1.1,1.24,y);put(w,'hips',1-a);put(w,'spine',a-a*b);put(w,'chest',a*b)});
+   if(p[0]<-.05)d=smax(d,.022-pz,.01);return d};
+ part('hogu',3,hoguD,[[-.22,Y(.97),-.25],[.24,Y(1.5),.25]],.0085,(p,w)=>{const y=p[1]/s;const a=ss(1.0,1.12,y)*.8+.2,b=ss(1.1,1.24,y);put(w,'hips',1-a);put(w,'spine',a-a*b);put(w,'chest',a*b)});
  // Schnürung hinten
  part('laces',4,p=>{let d=1;const t=torD(p);for(const y of [1.08,1.18,1.28,1.36]){d=Math.min(d,Math.hypot(t-.03,(p[1]-Y(y)-Math.abs(p[2])*.35))-.0052)}return Math.max(d,Math.abs(p[2])-.055,p[0]+.03)},[[-.22,Y(1.04),-.08],[-.02,Y(1.42),.08]],.0045,(p,w)=>{const y=p[1]/s,b=ss(1.1,1.24,y);put(w,'spine',1-b);put(w,'chest',b)});
  // ---- Füße + Unterschenkelansatz + Fußschutz
