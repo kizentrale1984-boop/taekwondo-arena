@@ -25,7 +25,7 @@ async function setup(){
   load(20,'Baue die Halle …');await tick();arena=G.arena=buildArena(scene,R,G.q);fx=G.fx=new Effects(scene);
   load(50,'Kämpfer ziehen den Dobok an …');await tick();for(const i of[0,1])try{G.faces[i]=await loadFace('p'+i)||null}catch{}
   await Promise.all([G.setFighter(0),G.setFighter(1)]);
-  if(G.q>0){const b=await loadBody('m',1),f=makeFigure(b,{team:'blue',skin:SKINS[1],hair:0x2a2320,referee:true});const r=faceTexture({sex:'m',skin:SKINS[1],lm:b.lm});f.mats[7].map=r.tex;scene.add(f.group);ref=G.ref={fig:f,rig:new Rig(f),x:0,z:-2.3,face:-Math.PI/2,front:'L',vx:0,vz:0,st:100,act:'idle',t:0,dur:0,lastAtk:0,show:null,showT:0}}
+  if(G.q>0){const b=await loadBody('m',2),f=makeFigure(b,{team:'blue',skin:SKINS[1],hair:0x2a2320,referee:true});const r=faceTexture({sex:'m',skin:SKINS[1],lm:b.lm});f.mats[7].map=r.tex;scene.add(f.group);ref=G.ref={fig:f,rig:new Rig(f),x:0,z:-2.3,face:-Math.PI/2,front:'L',vx:0,vz:0,st:100,act:'idle',t:0,dur:0,lastAtk:0,show:null,showT:0}}
   if(G.q>1)post=G.post=new Post(R);
   size();addEventListener('resize',size);
 }
@@ -33,9 +33,9 @@ const tick=()=>new Promise(r=>setTimeout(r));
 G.dpr=()=>Math.min(devicePixelRatio||1,G.q>1?2:G.q>0?1.6:1.2)*(G.res||1);
 function size(){R.setPixelRatio(G.dpr());R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();if(post)post.size(R.domElement.width,R.domElement.height);fx.pts.material.uniforms.h.value=innerHeight*R.getPixelRatio()/(2*Math.tan(cam.fov*Math.PI/360))}
 G.resize=size;G.draw=()=>post?post.render(scene,cam,clamp(G.shake,0,1)*(G.stop>0?1:.4),G.time):R.render(scene,cam);
-G.setFighter=async i=>{const c=G.cfg.p[i],b=await loadBody(c.sex,G.q>0?0:1);const old=G.figs[i];if(old){scene.remove(old.group);old.mats.forEach(m=>{m.map?.dispose();m.dispose()});old.skel.dispose()}
+G.setFighter=async i=>{const c=G.cfg.p[i],b=await loadBody(c.sex,2-G.q);const old=G.figs[i];if(old){scene.remove(old.group);old.mats.forEach(m=>{m.map?.dispose();m.dispose()});old.skel.dispose()}
   const f=G.figs[i]=makeFigure(b,{team:i?'red':'blue',skin:SKINS[c.skin]});scene.add(f.group);G.rigs[i]=new Rig(f);G.applyFace(i);G.rigs[i].update(G.match?.f[i]||G.pose[i],1/60,{show:G.mode==='menu'?'att':null});return f};
-G.applyFace=i=>{const f=G.figs[i],c=G.cfg.p[i],F=G.faces[i];const r=faceTexture({sex:c.sex,skin:SKINS[c.skin],lm:f.body.lm,...(F?{photo:F.canvas||(F.canvas=toCanvas(F)),pts:F.pts}:{})});const m=f.mats[7];m.map?.dispose();m.map=r.tex;m.needsUpdate=true;f.mats[5].color.set(r.tone);const h=f.meshes.find(x=>x.userData.mat===7);if(h.geometry!==f.body.geos[7])h.geometry.dispose();h.geometry=fitHead(f.body.geos[7],f.body.lm,r.fit)};
+G.applyFace=i=>{const f=G.figs[i],c=G.cfg.p[i],F=G.faces[i];const r=faceTexture({sex:c.sex,skin:SKINS[c.skin],lm:f.body.lm,...(F?{photo:F.canvas||(F.canvas=toCanvas(F)),pts:F.pts}:{})});const m=f.mats[7];m.map?.dispose();f.shut?.dispose();f.open?.dispose();f.open=m.map=r.tex;f.shut=r.shut;m.needsUpdate=true;f.mats[5].color.set(r.tone);const h=f.meshes.find(x=>x.userData.mat===7);if(h.geometry!==f.body.geos[7])h.geometry.dispose();h.geometry=fitHead(f.body.geos[7],f.body.lm,r.fit)};
 function toCanvas(F){const c=document.createElement('canvas');c.width=F.w;c.height=F.h;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(F.data),F.w,F.h),0,0);return c}
 G.pose=[0,1].map(i=>({i,x:i?.62:-.62,z:0,face:i?Math.PI+.75:-.75,front:'L',vx:0,vz:0,st:100,act:'idle',t:0,dur:0,lastAtk:0}));
 // --------------------------------------------------------- Spielablauf
@@ -83,7 +83,7 @@ G.frame=(dt)=>{ // dt in Sekunden
       if(!m)o.show='att';else if(m.phase==='intro'){const t=m.pt/60-.5;o.show=t<0?'att':t<1.7?'bow':null;o.showT=t}else if(m.phase==='rest'){if(!f.moving&&m.pt>60&&f.act==='idle')o.show='att'}else if(G.show[i]&&f.act!=='down'){G.showT[i]+=gdt;if(G.showT[i]>0){o.show=G.show[i];o.showT=G.showT[i];o.side=i?-1:1}}
       if(!o.show&&f.act==='attack'){const T0=TECH[f.tech],t=G.rigs[1-i],d=Math.hypot(F[1-i].x-f.x,F[1-i].z-f.z);if(d<T0.max+.22&&F[1-i].act!=='down'&&!(F[1-i].act==='lean'&&T0.level==='head'&&!f.landed)){(T0.level==='head'?t.headPoint(r.pos('chest'),tp[i]):t.trunkPoint(r.pos('chest'),tp[i]));if(f.tech==='jirugi')o.fist=tp[i];else o.target=tp[i]}
         const p=f.t/f.wind;if(f.tech!=='jirugi'&&r.ends){fx.trail(i,r.ends[r.kick],p>.62&&f.t<f.wind+f.actv+3,i?[1,.55,.5]:[.5,.72,1])}}else fx.trail(i,r.pos('hips'),false,i?[1,.55,.5]:[.5,.72,1]);
-      const sf=r.stepN||0;r.update(f,Math.max(gdt,1e-4),o);
+      {const g=G.figs[i];g.bl=(g.bl??2)-gdt;if(g.bl<0)g.bl=1.4+Math.random()*3.2;const mp=(g.bl<.11||f.act==='down'&&f.t<150||f.act==='stun'&&f.t<16&&f.hitHead)?g.shut:g.open;if(mp&&g.mats[7].map!==mp)g.mats[7].map=mp}r.update(f,Math.max(gdt,1e-4),o);
       for(const s of'LR'){const u=r.feet[s],l=u.lift>.012||(r.cur&&u.air);if(u.was&&!l&&m){S.step();if(Math.random()<.4)fx.dust(u.x,u.z)}u.was=l}}
   if(ref)referee(F,gdt,m);
   {const a=arena.aid,on=m&&m.phase==='fight'&&!G.paused&&(m.o.training||G.cfg.aid)&&G.mode!=='demo';let op=0;if(on){const f=F[0],d=Math.hypot(F[1].x-f.x,F[1].z-f.z),T0=TECH.dollyo,rr=T0.max+T0.lunge*.85-.09;const ok=d<rr&&d>T0.min+.1;a.position.x=f.x;a.position.z=f.z;a.rotation.set(-Math.PI/2,f.face,0);a.scale.setScalar(rr);a.material.color.set(ok?0x7dffb0:0x9fc4ff);op=f.act==='idle'||f.act==='block'?(ok?.75:.3):.12}a.material.opacity+=(op-a.material.opacity)*Math.min(1,dt*9);a.visible=a.material.opacity>.01}

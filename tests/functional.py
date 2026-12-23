@@ -1,0 +1,40 @@
+# Bedienung, Ton und Menüwege prüfen: python3 tests/functional.py
+import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from shot import *
+ok=bad=0
+def chk(n,c):
+    global ok,bad;ok+=bool(c);bad+=not c;print(('ok    ' if c else 'FEHLT ')+n)
+F="n=>{for(let i=0;i<n;i++)G.frame(1/60)}"
+with sync_playwright() as p:
+    b,pg=open_page(p,'index.html?test=1&q=0',900,500);pg.wait_for_function('window.G&&G.ready',timeout=90000)
+    # Ton mithören
+    pg.evaluate("""()=>{const A=AudioContext.prototype.createDynamicsCompressor;AudioContext.prototype.createDynamicsCompressor=function(){const c=A.call(this);window.an=this.createAnalyser();an.fftSize=2048;c.connect(an);window.ac=this;return c};window.peak=()=>{const d=new Float32Array(2048);an.getFloatTimeDomainData(d);return Math.max(...d.map(Math.abs))}}""")
+    pg.click('[data-a="f"]');pg.click('[data-a="l"][data-v="leicht"]');chk('Stufe gemerkt',pg.evaluate("G.cfg.level==='leicht'"));pg.click('[data-a="go"]');chk('Kampf startet',pg.evaluate("G.match&&G.mode==='fight'"))
+    pg.evaluate(F,260);chk('Runde läuft',pg.evaluate("G.match.phase==='fight'"))
+    keys={'KeyJ':'jirugi','KeyK':'ap','KeyL':'dollyo','Semicolon':'dollyoH','KeyU':'yop','KeyI':'naeryo','KeyO':'dwit','KeyP':'huryeo'}
+    for k,t in keys.items():
+        pg.evaluate("()=>{G.match.resetPositions();G.match.phase='fight';G.match.f[0].st=100;G.match.f[0].stale={}}");pg.keyboard.down(k);pg.evaluate(F,3);pg.keyboard.up(k);chk('Taste '+k+' = '+t,pg.evaluate("G.match.f[0].act==='attack'&&G.match.f[0].tech")==t)
+    R="()=>{G.match.resetPositions();G.match.phase='fight';G.ai[1]={step:()=>({mx:0,mz:0})}}"
+    pg.evaluate(R);x=pg.evaluate("G.match.f[0].x");pg.keyboard.down('KeyD');pg.evaluate(F,20);pg.keyboard.up('KeyD');chk('D geht vor',pg.evaluate("G.match.f[0].x")>x+.2)
+    pg.evaluate(R);pg.keyboard.down('ArrowLeft');pg.evaluate(F,20);pg.keyboard.up('ArrowLeft');chk('Pfeil links geht zurück',pg.evaluate("G.match.f[0].x")<x-.2)
+    pg.evaluate(R);pg.keyboard.down('KeyW');pg.evaluate(F,20);pg.keyboard.up('KeyW');chk('W geht nach hinten (weg von der Kamera)',pg.evaluate("G.match.f[0].z")<-.1)
+    pg.evaluate(R);pg.keyboard.down('Space');pg.evaluate(F,12);chk('Leertaste blockt',pg.evaluate("G.match.f[0].act==='block'"));pg.keyboard.up('Space');pg.evaluate(F,3);chk('Block endet',pg.evaluate("G.match.f[0].act==='idle'"))
+    for mod,act in[(None,'lean'),('KeyA','hop'),('KeyS','side')]:
+        pg.evaluate(R);
+        if mod:pg.keyboard.down(mod)
+        pg.keyboard.press('ShiftLeft');pg.evaluate(F,3)
+        if mod:pg.keyboard.up(mod)
+        chk(f'Shift {mod or ""} = {act}',pg.evaluate("G.match.f[0].act")==act);pg.evaluate(F,40)
+    pg.evaluate(R);pg.keyboard.press('KeyF');pg.evaluate(F,3);chk('F = Finte',pg.evaluate("G.match.f[0].act==='feint'"));pg.evaluate(F,8);pg.keyboard.press('KeyK');pg.evaluate(F,4);chk('Finte -> Tritt',pg.evaluate("G.match.f[0].act==='attack'"))
+    pg.wait_for_timeout(300);pk=0
+    for s in['S.body(.9)','S.head(.9)','S.block()','S.whoosh(.5)','S.kihap(false,.8)','S.kihap(true,.8)','S.fall()','S.gong()','S.buzzer()','S.step()','S.point(3)']:
+        m=pg.evaluate("async s=>{const {S}=await import('/js/audio.js');new Function('S',s)(S);let m=0;for(let i=0;i<9;i++){await new Promise(r=>setTimeout(r,22));m=Math.max(m,peak())}return m}",s);pk=max(pk,m);chk(f'Ton {s} Pegel {m:.2f}',m>.02 and m<1.35)
+    pg.keyboard.press('Escape');chk('Esc = Pause',pg.evaluate('G.paused'));t=pg.evaluate('G.match.time');pg.evaluate(F,60);chk('Pause hält die Uhr an',pg.evaluate('G.match.time')==t);pg.keyboard.press('Escape');chk('Esc = weiter',not pg.evaluate('G.paused'))
+    pg.keyboard.press('Escape');pg.click('[data-a="n"]');chk('Neu starten',pg.evaluate("G.match.phase==='intro'&&!G.paused"));pg.keyboard.press('Escape');pg.click('[data-a="h"]');pg.click('[data-a="b"]');chk('Hilfe aus der Pause führt zurück',pg.locator('text=Weiter').count()==1);pg.click('[data-a="q"]');chk('Zum Menü',pg.evaluate("G.mode==='menu'"))
+    pg.click('[data-a="s"]');pg.click('[data-a="ab"][data-v="0"]');chk('Abstandshilfe aus',pg.evaluate("G.cfg.aid===false"));e=[x for x in pg.errs if 'script-src' not in x];chk('Keine Konsolenfehler PC '+str(e[:2]),not e);b.close()
+    b,pg=open_page(p,'index.html?test=1&q=0',800,360,has_touch=True,is_mobile=True);pg.wait_for_function('window.G&&G.ready',timeout=90000);pg.wait_for_timeout(500);pg.tap('[data-a="f"]');pg.tap('[data-a="go"]');pg.evaluate(F,260);pg.evaluate(R)
+    pg.tap('#pads button:has-text("Naeryo")');pg.evaluate(F,3);chk('Touch Naeryo',pg.evaluate("G.match.f[0].tech")=='naeryo');pg.evaluate(R)
+    r=pg.evaluate("(()=>{const r=document.getElementById('stick').getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,r.width/2]})()");pg.mouse.move(r[0],r[1]);pg.mouse.down();pg.mouse.move(r[0]+r[2]*.9,r[1]);x=pg.evaluate("G.match.f[0].x");pg.evaluate(F,20);chk('Steuerkreis geht vor',pg.evaluate("G.match.f[0].x")>x+.2);pg.mouse.up();pg.evaluate(F,2);chk('Steuerkreis losgelassen',pg.evaluate("G.match.f[0].moving")==0)
+    z=pg.evaluate("[...document.querySelectorAll('#pads button')].map(b=>{const r=b.getBoundingClientRect();return Math.min(r.width,r.height)})");chk(f'Knöpfe groß genug ({min(z):.0f} px)',min(z)>=44);chk('Knöpfe im Bild',pg.evaluate("[...document.querySelectorAll('#pads button')].every(b=>{const r=b.getBoundingClientRect();return r.right<=innerWidth&&r.bottom<=innerHeight})"))
+    e=[x for x in pg.errs if 'script-src' not in x];chk('Keine Konsolenfehler Handy '+str(e[:2]),not e);b.close()
+print(ok,'ok,',bad,'fehlen')

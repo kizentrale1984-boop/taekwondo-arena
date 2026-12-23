@@ -90,7 +90,7 @@ export class Rig{
         // Standfuß rutscht mit, wenn der Körper ihn wegzieht
         const hx=pel.x-F.x,hz=pel.z-F.z,hd=Math.hypot(hx,hz),mx=.30*this.s;if(hd>mx){const k=(hd-mx)/hd*Math.min(1,dt*22);F.x+=hx*k;F.z+=hz*k;F.lift=.012}else F.lift*=.8}
       else{const yd=Math.abs(wrap(yaw-F.yaw));if(ay!==null)F.yaw+=wrap(ay-F.yaw)*Math.min(1,dt*20);const turnOk=ay!==null?false:yd>32;const hop=A==='hop'||A==='side';
-        if((dd>(o.show?.05:.12)||turnOk)&&(!oth.step||oth.step.t>oth.step.d*(hop?.25:.62)||dd>.42)){F.step={x:F.x,z:F.z,y:F.yaw,t:0,d:hop?.17:o.show?.3:clamp(.17-dd*.08,.11,.17),h:Math.min(.09,.025+dd*.14)}}
+        if((dd>(o.show?.05:.09)||turnOk)&&(!oth.step||oth.step.t>oth.step.d*(hop?.25:.62)||dd>.42)){F.step={x:F.x,z:F.z,y:F.yaw,t:0,d:hop?.17:o.show?.3:clamp(.17-dd*.08,.11,.17),h:Math.min(.09,.025+dd*.14)}}
         else F.yaw+=wrap(yaw-F.yaw)*Math.min(1,dt*(yd>32?0:3)),F.lift*=.8}
       const he=c[C[S+'he']]+(free?Math.max(0,bo)*.022*bw2:0)+(F.step?.03:0);
       wf[S]={kw,he:he*this.s,F};}
@@ -143,7 +143,7 @@ export class Rig{
       // Schulter geht mit
       const dv=t1.copy(tar).sub(sh0);const lcl=dv.clone().applyQuaternion(qCh.clone().invert());const qC=qCh.clone().multiply(Q().setFromEuler(new T.Euler(q*-clamp(lcl.y*.55+.1,-.1,.5)*1,-q*clamp(lcl.x*.5-.08,-.2,.3),0)));set('clav'+S,at('clav'+S,'chest'),qC);
       const Sh=at('uarm'+S,'clav'+S);let d=tar.clone().sub(Sh),L=clamp(d.length(),.12,(ua+fa)*.995);d.normalize();const a=Math.acos(clamp((ua*ua+L*L-fa*fa)/(2*ua*L),-1,1));
-      const up=lcl.y>.15?.2:0;const pole=V(-.35-up,-1+up*3,q*.55).normalize().applyQuaternion(qCh);const pp=pole.addScaledVector(d,-pole.dot(d)).normalize();
+      const up=lcl.y>.3?.2:0;const pole=V(-.35-up,-1+up*3,q*.55).normalize().applyQuaternion(qCh);const pp=pole.addScaledVector(d,-pole.dot(d)).normalize();
       const u=d.clone().multiplyScalar(Math.cos(a)).addScaledVector(pp,Math.sin(a)),El=Sh.clone().addScaledVector(u,ua),fv=Sh.clone().addScaledVector(d,L).sub(El).normalize();
       // Beugeachse
       const hg=V().crossVectors(u,fv);const hb=V().crossVectors(pp.clone().negate(),d);if(hg.length()<.05)hg.copy(hb).negate();hg.normalize();

@@ -73,7 +73,14 @@ export function faceTexture({photo,pts,sex,skin,lm}){
     for(let j=0;j<SZ;j++)for(let i=0;i<SZ;i++){const p=j*SZ+i,m=mask[p];if(m<=0)continue;const u=Math.min(n-1.01,Math.max(0,i/st-.5)),v=Math.min(n-1.01,Math.max(0,j/st-.5)),X=u|0,Y=v|0,a=u-X,b=v-Y;const edge=.55+.45*(1-m);for(let k=0;k<3;k++){const q=(Y*n+X)*3+k,l=(bl[q]*(1-a)+bl[q+3]*a)*(1-b)+(bl[q+n*3]*(1-a)+bl[q+n*3+3]*a)*b;const gain=Math.min(1.9,Math.max(.5,tone[k]/Math.max(12,l)));d[p*4+k]*=1+(gain-1)*edge}}}
   for(let p=0;p<SZ*SZ;p++){const m=mask[p];if(m<1)for(let k=0;k<3;k++)d[p*4+k]=d[p*4+k]*m+tone[k]*(1-m)}
   g.putImageData(im,0,0);
-  const t=new T.CanvasTexture(out);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return{tex:t,tone:hex(tone),fit,canvas:out};
+  // Zweites Bild mit geschlossenen Augen: Lid in der Hautfarbe direkt über dem Auge
+  const cl=mk(SZ,SZ),c=cl.getContext('2d');c.drawImage(out,0,0);const w=fit?fit.w:1;
+  const at=(z,y)=>{let th=0;for(let k=0;k<12;k++){const r=1/Math.sqrt((Math.cos(th)/.112)**2+(Math.sin(th)/.069)**2);th=Math.asin(Math.max(-1,Math.min(1,z/r)))}return[(.5-th/(Math.PI*1.1))*SZ,(1-(y-1.55)/.22)*SZ]};
+  for(const s of[-1,1]){const E=at(s*.0325*w,1.6838),L=at(s*(.0325*w+.0155),1.6828),R0=at(s*(.0325*w-.0145),1.6822),up=at(s*.0325*w,1.6925),dn=at(s*.0325*w,1.6768);
+    const p=((up[1]|0)*SZ+(up[0]|0))*4,col=[0,1,2].map(k=>d[p+k]*.6+tone[k]*.34);const p2=((dn[1]+3|0)*SZ+(dn[0]|0))*4,co2=[0,1,2].map(k=>d[p2+k]*.6+tone[k]*.4);const rgb=x=>`rgb(${x.map(v=>v|0).join()})`;
+    const G=c.createLinearGradient(0,up[1],0,dn[1]);G.addColorStop(0,rgb(col));G.addColorStop(.75,rgb(co2));G.addColorStop(1,rgb(co2));c.save();c.filter='blur(1.2px)';c.fillStyle=G;c.beginPath();c.moveTo(...L);c.quadraticCurveTo(E[0],up[1]-(dn[1]-up[1])*.35,...R0);c.quadraticCurveTo(E[0],dn[1]+(dn[1]-up[1])*.42,...L);c.fill();c.restore();
+    c.strokeStyle='rgba(30,16,12,.85)';c.lineWidth=2.6;c.lineCap='round';c.beginPath();c.moveTo(L[0],L[1]+2);c.quadraticCurveTo(E[0],dn[1]+(dn[1]-up[1])*.3,R0[0],R0[1]+2);c.stroke()}
+  const mkT=q=>{const t=new T.CanvasTexture(q);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};const t=mkT(out);return{tex:t,shut:mkT(cl),tone:hex(tone),fit,canvas:out};
 }
 // Kopfform an das Foto anpassen
 export function fitHead(geo,lm,fit){

@@ -14,7 +14,7 @@ const legHang={Rtx:.1,Rty:-1,Rtz:.05,Rsx:-.1,Rsy:-1,Rsz:0,Rnx:1,Rny:0,Rnz:.3,Ltx
 export const STANCE=P({...legHang,py:-.075,pux:.03,pyaw:50,cux:.08,cyaw:44,hux:.1,hyaw:4,
   Lhx:.31,Lhy:-.10,Lhz:-.21,Lhr:10,Rhx:.25,Rhy:-.07,Rhz:.045,Rhr:-10,Rfy:62,Rhe:.035,Lfy:14,Lhe:.015});
 export const BLOCK=P({...legHang,py:-.12,pux:-.02,pyaw:44,cux:.1,cyaw:26,hux:.16,hyaw:4,
-  Lhx:.27,Lhy:.17,Lhz:-.13,Lhr:30,Rhx:.27,Rhy:-.16,Rhz:-.05,Rhr:-30,Rfy:60,Rhe:.02,Lfy:14});
+  Lhx:.25,Lhy:.13,Lhz:-.17,Lhr:20,Rhx:.24,Rhy:-.19,Rhz:-.07,Rhr:-30,Rfy:60,Rhe:.02,Lfy:14});
 export const ATTENTION=P({...legHang,py:0,cux:0,Lhx:.03,Lhy:-.53,Lhz:-.27,Rhx:.03,Rhy:-.53,Rhz:.27});
 export const FEET={L:[.27,-.075,14],R:[-.29,.115,62]}; // Kampfstellung links vorn: x,z,Drehung
 export const REST_FEET={L:[0,-.1,-8],R:[0,.1,8]};

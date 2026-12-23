@@ -1,12 +1,12 @@
 // Alle Töne entstehen live im Browser (Web Audio), es gibt keine Tondateien.
 let ac,out,comp,crowd,crowdG,nb,mus,vol=.8,musOn=true,rev;
 const R=Math.random;
-export function initAudio(){if(ac){ac.resume();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();comp=ac.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=5;out=ac.createGain();out.gain.value=vol;out.connect(comp).connect(ac.destination);
+export function initAudio(){if(ac){ac.resume();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();comp=ac.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=5;out=ac.createGain();out.gain.value=vol*.82;out.connect(comp).connect(ac.destination);
   nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1;
   const ir=ac.createBuffer(2,ac.sampleRate*1.6,ac.sampleRate);for(let c=0;c<2;c++){const x=ir.getChannelData(c);for(let i=0;i<x.length;i++)x[i]=(R()*2-1)*Math.pow(1-i/x.length,3.2)}rev=ac.createConvolver();rev.buffer=ir;const rg=ac.createGain();rg.gain.value=.32;rev.connect(rg).connect(out);
   // Publikum: gefiltertes Rauschen mit langsamem Auf und Ab
   crowdG=ac.createGain();crowdG.gain.value=0;for(const[f,q,g]of[[420,.7,.5],[950,.8,.32],[1900,.9,.12]]){const s=ac.createBufferSource();s.buffer=nb;s.loop=true;s.playbackRate.value=.7+R()*.4;const b=ac.createBiquadFilter();b.type='bandpass';b.frequency.value=f;b.Q.value=q;const m=ac.createGain();m.gain.value=g;const l=ac.createOscillator();l.frequency.value=.13+R()*.3;const lg=ac.createGain();lg.gain.value=g*.35;l.connect(lg).connect(m.gain);l.start();s.connect(b).connect(m).connect(crowdG);s.start()}crowdG.connect(out)}
-export const setVolume=v=>{vol=v;if(out)out.gain.setTargetAtTime(v,ac.currentTime,.03)};
+export const setVolume=v=>{vol=v;if(out)out.gain.setTargetAtTime(v*.82,ac.currentTime,.03)};
 export function suspend(b){if(ac)b?ac.suspend():ac.resume()}
 export const crowdLevel=(v,t=.8)=>{if(ac)crowdG.gain.setTargetAtTime(v,ac.currentTime,t)};
 export function cheer(k=1){if(!ac)return;const t=ac.currentTime,g=crowdG.gain;g.cancelScheduledValues(t);g.setTargetAtTime(.11+.26*k,t,.06);g.setTargetAtTime(.075,t+.5+k*.9,.9)}
@@ -28,7 +28,7 @@ export const S={
   gong(){if(!ac)return;const t=now();[[98,1],[147,.6],[213,.45],[311,.3],[431,.18]].forEach(([f,a])=>tone(t,'sine',f,f*.985,2.4,.32*a,.004,.8));noise(t,'bandpass',900,300,.25,.25,.7,.002,.8)},
   point(n=1){if(!ac)return;const t=now();for(let i=0;i<Math.min(3,n);i++)tone(t+i*.07,'sine',880*(1+i*.25),882*(1+i*.25),.16,.085,.003,.4)},
   // Kampfschrei: Stimmbandton durch zwei Vokalfilter
-  kihap(female,strong=.6){if(!ac)return;const t=now(),b=(female?250:135)*(1+R()*.12),d=.2+strong*.16;const o=ac.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(b*.9,t);o.frequency.linearRampToValueAtTime(b*1.45,t+.05);o.frequency.exponentialRampToValueAtTime(b*.8,t+d);const m=ac.createGain();env(m,t,.02,d,.5*strong);const F=R()<.5?[[750,1150],[850,1250]]:[[430,1900],[800,1200]];for(let i=0;i<2;i++){const f=ac.createBiquadFilter();f.type='bandpass';f.Q.value=6;const k=female?1.17:1;f.frequency.setValueAtTime(F[0][i]*k,t);f.frequency.linearRampToValueAtTime(F[1][i]*k,t+d*.45);const g=ac.createGain();g.gain.value=i?.8:1.3;o.connect(f).connect(g).connect(m)}m.connect(out);const w=ac.createGain();w.gain.value=.5;m.connect(w).connect(rev);noise(t,'bandpass',1700,1100,d*.8,.09*strong,1.2,.015,.3);o.start(t);o.stop(t+d+.1)},
+  kihap(female,strong=.6){if(!ac)return;const t=now(),b=(female?250:135)*(1+R()*.12),d=.2+strong*.16;const o=ac.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(b*.9,t);o.frequency.linearRampToValueAtTime(b*1.45,t+.05);o.frequency.exponentialRampToValueAtTime(b*.8,t+d);const m=ac.createGain();env(m,t,.02,d,1.1*strong);const F=R()<.5?[[750,1150],[850,1250]]:[[430,1900],[800,1200]];for(let i=0;i<2;i++){const f=ac.createBiquadFilter();f.type='bandpass';f.Q.value=6;const k=female?1.17:1;f.frequency.setValueAtTime(F[0][i]*k,t);f.frequency.linearRampToValueAtTime(F[1][i]*k,t+d*.45);const g=ac.createGain();g.gain.value=i?.8:1.3;o.connect(f).connect(g).connect(m)}m.connect(out);const w=ac.createGain();w.gain.value=.5;m.connect(w).connect(rev);noise(t,'bandpass',1700,1100,d*.8,.09*strong,1.2,.015,.3);o.start(t);o.stop(t+d+.1)},
 };
 // Trommel-Musik im Menü
 export function music(on){if(!ac)return;if(!on){if(mus){clearInterval(mus.i);mus.g.gain.setTargetAtTime(0,ac.currentTime,.3);mus=null}return}if(mus||!musOn)return;const g=ac.createGain();g.gain.value=.55;g.connect(out);const w=ac.createGain();w.gain.value=.4;g.connect(w).connect(rev);let n=0,next=ac.currentTime+.1;const st=60/104/4;

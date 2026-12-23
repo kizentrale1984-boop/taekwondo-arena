@@ -180,8 +180,8 @@ function mesh(part,body,scale=1){
  return {P,Nn,AO,I};
 }
 const out={};
-for(const lod of [0,1])for(const sex of ['m','f']){const b=makeBody(sex);const bufs=[],meta=[];let off=0;const push=ta=>{const u=Buffer.from(ta.buffer,ta.byteOffset,ta.byteLength);const pad=(4-off%4)%4;if(pad){bufs.push(Buffer.alloc(pad));off+=pad}const o=off;bufs.push(u);off+=u.length;return o};let tv=0,tt=0;
- for(const pt of b.parts){const g=mesh(pt,b,lod?1.45:1);const n=g.P.length;const lo=pt.box[0],sc=Math.max(...pt.box[1].map((v,i)=>v-lo[i]+.05));
+for(const lod of [0,1,2])for(const sex of ['m','f']){const b=makeBody(sex);const bufs=[],meta=[];let off=0;const push=ta=>{const u=Buffer.from(ta.buffer,ta.byteOffset,ta.byteLength);const pad=(4-off%4)%4;if(pad){bufs.push(Buffer.alloc(pad));off+=pad}const o=off;bufs.push(u);off+=u.length;return o};let tv=0,tt=0;
+ for(const pt of b.parts){const g=mesh(pt,b,lod>1?(pt.name==='head'?1.45:pt.name.startsWith('hand')?1.7:2.1):lod?1.45:1);const n=g.P.length;const lo=pt.box[0],sc=Math.max(...pt.box[1].map((v,i)=>v-lo[i]+.05));
   const p=new Uint16Array(n*3),nr=new Int8Array(n*3),ao=new Uint8Array(n),si=new Uint8Array(n*4),sw=new Uint8Array(n*4);
   for(let i=0;i<n;i++){for(let k=0;k<3;k++){p[i*3+k]=Math.round(clamp((g.P[i][k]-lo[k]+.02)/sc)*65535);nr[i*3+k]=Math.round(g.Nn[i][k]*127)}ao[i]=g.AO[i]*255;const w=new Map();pt.wf(g.P[i],w);let a=[...w].sort((x,y)=>y[1]-x[1]).slice(0,4);const t=a.reduce((q,x)=>q+x[1],0);let rem=255;a.forEach((x,k)=>{si[i*4+k]=x[0];const v=k===a.length-1?rem:Math.min(rem,Math.round(x[1]/t*255));sw[i*4+k]=v;rem-=v})}
   const idx=n>65535?new Uint32Array(g.I):new Uint16Array(g.I);
