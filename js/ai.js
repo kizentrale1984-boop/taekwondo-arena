@@ -1,0 +1,54 @@
+// Computergegner. Er sieht nur, was ein Mensch sehen könnte (Position, Haltung), und zwar verzögert.
+// Tastendrücke oder geplante Aktionen des Spielers kennt er nicht.
+import {TECH,FPS,RING,noInput,rng} from './combat.js';
+export const LEVELS={
+  leicht:{name:'Leicht',react:32,jit:10,think:30,defend:.2,counter:.2,aggr:.24,err:.42,spin:.05,feint:.02,range:.24,combo:.05},
+  mittel:{name:'Mittel',react:20,jit:6,think:15,defend:.55,counter:.5,aggr:.42,err:.2,spin:.12,feint:.08,range:.13,combo:.2},
+  schwer:{name:'Schwer',react:14,jit:4,think:8,defend:.78,counter:.8,aggr:.56,err:.07,spin:.17,feint:.14,range:.06,combo:.38},
+};
+export class AI{
+  constructor(i,level='mittel',seed=1){this.i=i;this.L=typeof level==='string'?LEVELS[level]:level;this.r=rng(seed*7919+13);this.mem=[];this.think=0;this.plan=null;this.hold=0;this.mx=0;this.mz=0;this.seen=null;this.resp=null;this.habits={};this.style={dist:1.85+this.r()*.15};this.style2=this.r()}
+  // Was man von außen sieht: Bewegungsart ohne genaue Technik, erst ab der halben Ausholbewegung erkennbar
+  observe(m){const o=m.f[1-this.i];let look='idle';if(o.act==='attack'){const k=o.t/o.wind;look=o.t>o.wind+o.actv?'recover':k<.3?'start':o.tech}else if(o.act==='feint')look=o.t<16?'start':'recover';else look=o.act;
+    this.mem.push({x:o.x,z:o.z,look,id:o.lastAtk,vx:o.vx,vz:o.vz});if(this.mem.length>60)this.mem.shift()}
+  view(d){return this.mem[Math.max(0,this.mem.length-1-d)]||this.mem[0]}
+  step(m){
+    this.observe(m);const L=this.L,r=this.r,me=m.f[this.i],inp=noInput();
+    this.delay??=L.react;const v=this.view(Math.round(this.delay));if(!v)return inp;
+    const px=v.x+v.vx*this.delay/FPS*.6,pz=v.z+v.vz*this.delay/FPS*.6;const d=Math.hypot(px-me.x,pz-me.z)+this.errD||0;
+    // --- Abwehr: genau eine Entscheidung pro gesehenem Angriff
+    if(v.look!==this.lastLook){this.delay=Math.max(8,L.react+(r()-.5)*2*L.jit);
+      const T=TECH[v.look];
+      if(T&&this.answered!==v.id&&d<T.max+.55){this.answered=v.id;this.habits[v.look]=(this.habits[v.look]||0)+1;
+        const p=L.defend+Math.min(.12,.03*(this.habits[v.look]||0));if(r()<p){const x=r();let a;
+          if(r()<L.err)a=x<.5?'block':'lean';else if(T.breaks)a=x<.55?'hop':x<.85?'side':'lean';else if(T.level==='head')a=x<.4?'lean':x<.75?'block':'hop';else if(T.spin)a=x<.45?'side':x<.8?'hop':'block';else a=x<.55?'block':x<.8?'hop':'side';this.resp={a,t:0}}}
+      else if(v.look==='start'&&d<1.9&&r()<L.defend*.3)this.resp={a:'block',t:0};
+      else if(v.look==='recover'&&d<1.95&&r()<L.counter*.75&&this.punished!==v.id){this.punished=v.id;this.plan={k:this.pick(me,d,true)}}
+      this.lastLook=v.look}
+    if(this.resp){const q=this.resp;q.t++;if(q.a==='block'){inp.block=true;if(q.t>20)this.resp=null}else{inp.dodge=true;inp.mx=q.a==='hop'?-1:0;inp.mz=q.a==='side'?(r()<.5?1:-1):0;this.resp=null}
+      if(me.counter>0&&me.act!=='blockstun'&&r()<L.counter*.3){this.resp=null;inp.block=false;this.plan={k:this.pick(me,d,true)}}
+      if(this.resp||inp.dodge)return inp}
+    if(me.counter>4&&!this.plan&&this.cdone!==me.lastAtk+v.id*1e6){this.cdone=me.lastAtk+v.id*1e6;if(r()<L.counter)this.plan={k:this.pick(me,d,true)}}
+    // --- Eigene Absicht
+    if(--this.think<=0){this.think=L.think*(.7+r()*.8);this.errD=(r()-.5)*2*L.range;this.decide(m,me,v,d)}
+    inp.mx=this.mx;inp.mz=this.mz;
+    if(this.plan&&m.can(me)){const T=TECH[this.plan.k];const reach=T.max+T.lunge*.9-.05;
+      if(this.plan.feint){inp.feint=true;this.plan.feint=false;this.plan.wait=9}
+      else if(this.plan.wait>0){this.plan.wait--;if(this.plan.wait===0){inp.tech=this.plan.k;this.plan=null}}
+      else if(d<=reach){inp.tech=this.plan.k;this.plan=null}
+      else{inp.mx=1;inp.mz=0;this.plan.age=(this.plan.age||0)+1;if(this.plan.age>38)this.plan=null}}
+    else if(this.plan&&this.plan.wait>0&&me.act==='feint'){if(--this.plan.wait===0){inp.tech=this.plan.k;this.plan=null}}
+    return inp}
+  pick(me,d,counter){const L=this.L,r=this.r,w={};const add=(k,x)=>{const T=TECH[k];if(me.st<T.cost*1.3)x*=.05;const s=me.stale[k]||0;w[k]=x/(1+s*1.6)};
+    add('dollyo',3);add('ap',2);add('yop',counter?1.6:1.8);add('dollyoH',counter?1.8:1.3);add('naeryo',.9);add('dwit',L.spin*(counter?22:7));add('huryeo',L.spin*(counter?6:3));add('jirugi',d<1.25?3.2:.25);
+    if(r()<L.err*.6){const k=Object.keys(w);return k[r()*k.length|0]}
+    let s=0;for(const k in w)s+=w[k];let x=r()*s;for(const k in w)if((x-=w[k])<=0)return k;return'dollyo'}
+  decide(m,me,v,d){const L=this.L,r=this.r,o=m.f[1-this.i];
+    const edge=Math.max(Math.abs(me.x),Math.abs(me.z),(Math.abs(me.x)+Math.abs(me.z))/Math.SQRT2);const lead=me.score-o.score,late=m.time<15*FPS;
+    let want=this.style.dist+(me.st<30?.45:0)+(late&&lead>0?.2:0);let aggr=L.aggr*(me.st<28?.3:1)*(late&&lead<0?1.5:1)*(m.idle>5*FPS?2.2:1);
+    this.mz=0;if(d>want+.18)this.mx=1;else if(d<want-.3)this.mx=r()<.75?-1:0;else this.mx=r()<.25?1:r()<.3?-1:0;
+    if(r()<.16)this.mz=r()<.5?1:-1;
+    if(edge>RING-.75){const out=(me.x*(px=>px)(Math.cos(me.face))+me.z*-Math.sin(me.face));if(out<0){this.mx=Math.max(this.mx,r()<.85?1:0)}this.mz=0;const s=-Math.sin(me.face)*-1,c=Math.cos(me.face);const lx=s,lz=c;const dt=lx*me.x+lz*me.z;if(r()<.6)this.mz=dt>0?-1:1}
+    if(!this.plan&&d<2.35&&r()<aggr*L.think/22){const k=this.pick(me,d,false);this.plan={k,feint:r()<L.feint}}
+  }
+}

@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf8><body style="margin:0;background:#445"><script type=module>
+import * as T from '../lib/three.min.js';import {loadBody,makeFigure} from '../js/body.js';import {Rig} from '../js/rig.js';import {TECH,Match,noInput} from '../js/combat.js';
+const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(innerWidth,innerHeight);document.body.append(r.domElement);r.shadowMap.enabled=true;r.toneMapping=T.ACESFilmicToneMapping;
+const s=new T.Scene();s.background=new T.Color(0x5a626e);const c=new T.PerspectiveCamera(28,innerWidth/innerHeight,.05,50);
+s.add(new T.HemisphereLight(0xdde6ff,0x665544,1.2));const l=new T.DirectionalLight(0xffffff,3);l.position.set(1,4,3);l.castShadow=true;l.shadow.mapSize.set(1024,1024);l.shadow.camera.left=-3;l.shadow.camera.right=3;l.shadow.camera.top=2.5;l.shadow.camera.bottom=-2;l.shadow.bias=-.0005;l.shadow.normalBias=.01;s.add(l);
+const fl=new T.Mesh(new T.PlaneGeometry(20,20),new T.MeshStandardMaterial({color:0x406090}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;s.add(fl);s.add(new T.GridHelper(20,40,0x335577,0x4a6a99));
+const lod=+(new URLSearchParams(location.search).get('lod')||1);const A=[await loadBody('m',lod),await loadBody('f',lod)];const F=[makeFigure(A[0],{team:'blue'}),makeFigure(A[1],{team:'red'})];F.forEach(f=>s.add(f.group));const R=F.map(f=>new Rig(f));
+let m;window.R=R;
+// sc: {tech|act, d:Abstand, other, front, at:[p...], cam}
+window.start=(sc)=>{m=new Match({seed:1,introT:0,training:true});m.set('fight');window.m=m;const[a,b]=m.f;a.x=-sc.d/2;b.x=sc.d/2;if(sc.front)a.front=sc.front;R.forEach(x=>x.reset());window.sc=sc;for(let i=0;i<20;i++)tick(noInput());m.takeEvents()};
+window.tick=(inp,render)=>{const[a,b]=m.f;m.step([inp||noInput(),sc.other||noInput()]);for(const e of m.takeEvents())if(e.type==='hit'){b.hitHead=e.level==='head';R[1].hit(1,0,3)}
+ R[0].update(a,1/60,{target:a.act==='attack'?(TECH[a.tech].level==='head'?R[1].headPoint(R[0].pos('chest')):R[1].trunkPoint(R[0].pos('chest'))):null,fist:R[1].trunkPoint(R[0].pos('chest'))});R[1].update(b,1/60,{target:b.act==='attack'?(TECH[b.tech].level==='head'?R[0].headPoint(R[1].pos('chest')):R[0].trunkPoint(R[1].pos('chest'))):null})};
+window.draw=(cam,look)=>{c.position.set(...cam);c.lookAt(...look);r.render(s,c)};window.ready=1;
+</script>

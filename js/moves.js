@@ -1,0 +1,123 @@
+// Bewegungen als Schlüsselbilder. Raum: x = zum Gegner, y = oben, z = rechts. Trittbein ist immer rechts,
+// links wird gespiegelt. Zeit p: 0-1 Ausholen, 1-2 Treffer, 2-3 Zurücknehmen.
+export const CH=['px','py','pz','pux','puz','pyaw','cux','cuz','cyaw','hux','huz','hyaw',
+ 'Rk','Rtx','Rty','Rtz','Rsx','Rsy','Rsz','Rnx','Rny','Rnz','Rft','Lk','Ltx','Lty','Ltz','Lsx','Lsy','Lsz','Lnx','Lny','Lnz','Lft',
+ 'Rhx','Rhy','Rhz','Rhr','Lhx','Lhy','Lhz','Lhr','Rfy','Rhe','Lfy','Lhe'];
+export const C={};CH.forEach((n,i)=>C[n]=i);export const NC=CH.length;
+export const YAW=new Set([C.pyaw,C.cyaw,C.hyaw,C.Rfy,C.Lfy]);
+const NEG=['pz','puz','pyaw','cuz','cyaw','huz','hyaw','Rtz','Rsz','Rnz','Ltz','Lsz','Lnz','Rhz','Lhz','Rfy','Lfy'].map(n=>C[n]);
+const SWAP=CH.map((n,i)=>n[0]==='R'?C['L'+n.slice(1)]:n[0]==='L'?C['R'+n.slice(1)]:i);
+export function mirror(a,o=new Float64Array(NC)){for(let i=0;i<NC;i++)o[i]=a[SWAP[i]];for(const i of NEG)o[i]=-o[i];return o}
+const P=o=>{const a=new Float64Array(NC);for(const k in o)a[C[k]]=o[k];return a};
+const legHang={Rtx:.1,Rty:-1,Rtz:.05,Rsx:-.1,Rsy:-1,Rsz:0,Rnx:1,Rny:0,Rnz:.3,Ltx:.1,Lty:-1,Ltz:-.05,Lsx:-.1,Lsy:-1,Lsz:0,Lnx:1,Lny:0,Lnz:-.3};
+// Kampfstellung, links vorn
+export const STANCE=P({...legHang,py:-.075,pux:.03,pyaw:50,cux:.08,cyaw:44,hux:.1,hyaw:4,
+  Lhx:.31,Lhy:-.10,Lhz:-.21,Lhr:10,Rhx:.25,Rhy:-.07,Rhz:.045,Rhr:-10,Rfy:62,Rhe:.035,Lfy:14,Lhe:.015});
+export const BLOCK=P({...legHang,py:-.12,pux:-.02,pyaw:44,cux:.1,cyaw:26,hux:.16,hyaw:4,
+  Lhx:.27,Lhy:.17,Lhz:-.13,Lhr:30,Rhx:.27,Rhy:-.16,Rhz:-.05,Rhr:-30,Rfy:60,Rhe:.02,Lfy:14});
+export const ATTENTION=P({...legHang,py:0,cux:0,Lhx:.03,Lhy:-.53,Lhz:-.27,Rhx:.03,Rhy:-.53,Rhz:.27});
+export const FEET={L:[.27,-.075,14],R:[-.29,.115,62]}; // Kampfstellung links vorn: x,z,Drehung
+export const REST_FEET={L:[0,-.1,-8],R:[0,.1,8]};
+const v3=(o,k,n)=>{o[k+'x']=n[0];o[k+'y']=n[1];o[k+'z']=n[2]};
+// kompakte Schreibweise: K(p,{th:[..],sh:[..],kn:[..],pu:[x,z],...})
+const K=(p,o)=>{const r={};for(const k in o){const x=o[k];if(k==='th')v3(r,'Rt',x);else if(k==='sh')v3(r,'Rs',x);else if(k==='kn')v3(r,'Rn',x);else if(k==='lth')v3(r,'Lt',x);else if(k==='lsh')v3(r,'Ls',x);else if(k==='lkn')v3(r,'Ln',x);else if(k==='rh')v3(r,'Rh',x);else if(k==='lh')v3(r,'Lh',x);else if(k==='pel'){r.px=x[0];r.py=x[1];r.pz=x[2]||0}else if(k==='pu'){r.pux=x[0];r.puz=x[1]||0}else if(k==='cu'){r.cux=x[0];r.cuz=x[1]||0}else if(k==='hu'){r.hux=x[0];r.huz=x[1]||0}else if(k==='ft')r.Rft=x;else if(k==='kw')r.Rk=x;else if(k==='sfy')r.Lfy=x;else if(k==='she')r.Lhe=x;else r[k]=x}return{p,r}};
+const guardL=[.24,-.13,-.12],guardR=[.22,-.12,.07];
+export const MOVES={
+ ap:{keys:[
+  K(0,{kw:0}),K(.16,{kw:.15,pyaw:44,pel:[-.02,-.095]}),
+  K(.45,{kw:1,th:[.45,-.86,.12],sh:[-.72,-.68,.05],kn:[.85,.5,.05],pyaw:22,cyaw:34,pu:[.02],cu:[.04],lh:guardL}),
+  K(.78,{th:[.86,.47,.03],sh:[-.28,-.95,.02],kn:[-.45,.88,0],pyaw:2,cyaw:22,pu:[-.1],cu:[-.05],pel:[.05,-.02],sfy:-28,she:.03}),
+  K(1.05,{th:[.95,.26,0],sh:[.965,.24,0],kn:[-.25,.96,0],ft:-6,pyaw:-14,cyaw:14,pu:[-.3],cu:[-.27],pel:[.15,.0],hu:[-.02],rh:[.06,-.38,.27],lh:[.26,-.09,-.17],sfy:-42,she:.05}),
+  K(1.8,{th:[.95,.24,0],sh:[.965,.22,0],pyaw:-15,pu:[-.3],cu:[-.25]}),
+  K(2.3,{kw:1,th:[.83,.4,.03],sh:[-.3,-.95,0],kn:[-.4,.9,0],ft:0,pyaw:-18,cyaw:4,pu:[-.08],cu:[-.02],pel:[.05,-.03],sfy:-45}),
+  K(2.75,{kw:.1,th:[.35,-.92,0],sh:[-.1,-1,0]})],flip:true},
+ dollyo:{keys:[
+  K(0,{kw:0}),K(.15,{kw:.1,pyaw:46,cyaw:48,pel:[-.03,-.1]}),
+  K(.42,{kw:1,th:[.42,-.82,.34],sh:[-.66,-.62,.42],kn:[.8,.45,-.1],pyaw:14,cyaw:36,pu:[0],cu:[.03],sfy:-30,she:.04}),
+  K(.78,{th:[.9,.28,.2],sh:[-.62,-.18,.76],kn:[.3,.45,-.84],ft:35,pyaw:-48,cyaw:-4,pu:[-.2],cu:[-.13],pel:[.05,.0],sfy:-92,she:.05,rh:[.14,-.3,.2],lh:[.2,-.1,-.1]}),
+  K(1.05,{th:[.975,.2,.02],sh:[.965,.2,-.04],kn:[.02,.2,-.98],ft:62,pyaw:-96,cyaw:-52,pu:[-.42,.02],cu:[-.36,.04],hu:[-.12],pel:[.14,.02],sfy:-134,rh:[-.08,-.42,.3],lh:[.2,-.08,.0]}),
+  K(1.45,{th:[.965,.2,-.1],sh:[.955,.18,-.16],pyaw:-104,cyaw:-60}),
+  K(2.12,{th:[.93,.3,-.06],sh:[-.36,-.14,.85],kn:[.12,.4,-.9],ft:40,pyaw:-92,cyaw:-62,pu:[-.24],cu:[-.18],pel:[.08,-.01],sfy:-128}),
+  K(2.45,{kw:1,th:[.72,-.42,-.05],sh:[-.3,-.9,.2],kn:[.7,.5,-.4],ft:10,pyaw:-70,cyaw:-54}),
+  K(2.8,{kw:.05,th:[.3,-.94,0],sh:[-.1,-1,0]})],flip:true},
+ dollyoH:{keys:[
+  K(0,{kw:0}),K(.14,{kw:.1,pyaw:47,cyaw:50,pel:[-.03,-.11]}),
+  K(.4,{kw:1,th:[.44,-.78,.36],sh:[-.66,-.62,.42],kn:[.8,.45,-.1],pyaw:14,cyaw:38,pu:[0],cu:[.03],sfy:-30,she:.04}),
+  K(.76,{th:[.84,.52,.2],sh:[-.55,-.36,.76],kn:[.3,.5,-.8],ft:35,pyaw:-50,cyaw:-10,pu:[-.32],cu:[-.24],pel:[.03,.02],sfy:-96,she:.06,rh:[.1,-.3,.22],lh:[.2,-.1,-.1]}),
+  K(1.05,{th:[.77,.64,.02],sh:[.76,.65,-.04],kn:[.05,.2,-.98],ft:64,pyaw:-100,cyaw:-62,pu:[-.68,.02],cu:[-.6,.06],hu:[-.3],pel:[.1,.04],sfy:-146,rh:[-.12,-.42,.32],lh:[.2,-.06,.02]}),
+  K(1.45,{th:[.76,.63,-.12],sh:[.75,.62,-.2],pyaw:-108,cyaw:-70}),
+  K(2.12,{th:[.86,.48,-.08],sh:[-.3,-.1,.88],kn:[.12,.4,-.9],ft:40,pyaw:-94,cyaw:-66,pu:[-.36],cu:[-.3],pel:[.06,0],sfy:-132}),
+  K(2.48,{kw:1,th:[.72,-.36,-.05],sh:[-.3,-.9,.2],kn:[.7,.5,-.4],ft:10,pyaw:-70,cyaw:-55}),
+  K(2.82,{kw:.05,th:[.3,-.94,0],sh:[-.1,-1,0]})],flip:true},
+ yop:{front:true,keys:[
+  K(0,{kw:0}),K(.14,{kw:.25,pel:[-.03,-.09]}),
+  K(.55,{kw:1,th:[.52,.5,-.62],sh:[.12,-.66,.72],kn:[.45,.78,-.3],ft:-8,pyaw:-84,cyaw:-60,pu:[-.16],cu:[-.06],pel:[0,-.01],sfy:-118,she:.03,lh:[.2,-.12,-.02]}),
+  K(1.05,{th:[.975,.19,-.02],sh:[.975,.19,0],kn:[.0,.02,-1],ft:-4,pyaw:-108,cyaw:-88,pu:[-.52],cu:[-.52],hu:[-.2],pel:[.12,.02],sfy:-150,she:.03,rh:[-.02,-.42,.26],lh:[.2,-.1,.02]}),
+  K(1.9,{th:[.975,.18,-.02],sh:[.975,.18,0],pyaw:-108,cyaw:-88,pu:[-.5],cu:[-.5]}),
+  K(2.35,{kw:1,th:[.6,.42,-.5],sh:[.1,-.72,.66],kn:[.45,.78,-.3],pyaw:-84,cyaw:-66,pu:[-.18],cu:[-.1],pel:[.0,-.02],sfy:-115}),
+  K(2.8,{kw:.05,th:[.3,-.94,0],sh:[-.1,-1,0],kn:[1,0,0]})]},
+ naeryo:{keys:[
+  K(0,{kw:0}),K(.13,{kw:.1,pyaw:46,pel:[-.03,-.1]}),
+  K(.36,{kw:1,th:[.55,-.72,.38],sh:[-.35,-.9,.2],kn:[.8,.55,.1],pyaw:30,cyaw:40,pu:[.0],cu:[.04],sfy:-6}),
+  K(.66,{th:[.6,.72,.42],sh:[.55,.72,.45],kn:[-.7,.66,0],ft:10,pyaw:6,cyaw:30,pu:[-.16],cu:[-.06],pel:[.04,.03],sfy:-26,she:.07}),
+  K(.9,{th:[.42,.96,.14],sh:[.4,.97,.12],kn:[-.95,.42,0],ft:22,pyaw:-10,cyaw:24,pu:[-.2],cu:[-.1],hu:[.02],pel:[.07,.05],rh:[.04,-.36,.3],lh:[.24,-.04,-.24]}),
+  K(1.12,{th:[.77,.64,0],sh:[.78,.64,0],kn:[-.6,.78,0],ft:28,pyaw:-20,cyaw:16,pu:[-.24],cu:[-.16],pel:[.12,.04],sfy:-40}),
+  K(1.9,{th:[.97,.04,-.02],sh:[.97,-.04,0],kn:[0,1,0],ft:20,pyaw:-28,cyaw:2,pu:[-.05],cu:[.06],pel:[.14,-.01]}),
+  K(2.4,{kw:1,th:[.68,-.62,0],sh:[.38,-.92,0],kn:[.75,.6,0],pyaw:-40,cyaw:-20,pu:[.02],cu:[.1],sfy:-52}),
+  K(2.7,{kw:.05,th:[.3,-.94,0],sh:[-.1,-1,0]})],flip:true},
+ dwit:{keys:[
+  K(0,{kw:0}),K(.14,{kw:0,pyaw:62,cyaw:78,pel:[-.02,-.12],hyaw:30}),
+  K(.36,{kw:.6,th:[-.1,-.96,.15],sh:[-.25,-.95,.1],kn:[-.6,.1,.7],pyaw:122,cyaw:140,hyaw:190,pu:[.0],cu:[-.02],sfy:92,she:.06,lh:[.22,-.16,-.08],rh:[.2,-.18,.08]}),
+  K(.66,{kw:1,th:[-.42,-.72,.05],sh:[.62,-.7,.0],kn:[-.85,-.45,0],ft:-8,pyaw:178,cyaw:180,hyaw:268,pu:[-.26],cu:[-.3],pel:[.0,-.05],sfy:158,she:.04}),
+  K(1.05,{th:[.985,.1,.02],sh:[.985,.14,0],kn:[.12,-.98,-.1],ft:-10,pyaw:192,cyaw:184,hyaw:278,pu:[-.62],cu:[-.66],hu:[-.42],pel:[.14,-.01],sfy:180,rh:[.14,-.34,.2],lh:[.2,-.24,-.12]}),
+  K(1.85,{th:[.985,.1,.02],sh:[.985,.12,0],pyaw:194,cyaw:186,pu:[-.6],cu:[-.62],hyaw:280}),
+  K(2.25,{kw:1,th:[.3,-.72,.25],sh:[.62,-.72,.1],kn:[-.1,-.6,.7],ft:0,pyaw:238,cyaw:240,hyaw:318,pu:[-.24],cu:[-.22],pel:[.1,-.05],sfy:222}),
+  K(2.7,{kw:.05,th:[.25,-.94,.1],sh:[-.05,-1,0],kn:[.8,0,.5],pyaw:294,cyaw:304,hyaw:352,sfy:275}),K(3,{pyaw:310,cyaw:316,hyaw:356,sfy:298})],flip:true,turn:360},
+ huryeo:{keys:[
+  K(0,{kw:0}),K(.14,{kw:0,pyaw:64,cyaw:84,pel:[-.02,-.13],hyaw:30}),
+  K(.32,{kw:.4,th:[-.1,-.96,.1],sh:[-.3,-.93,0],kn:[-.7,.1,.5],pyaw:126,cyaw:156,hyaw:215,pu:[.0],cu:[0],sfy:100,she:.07,lh:[.2,-.14,-.14],rh:[.18,-.16,.12]}),
+  K(.56,{kw:1,th:[-.35,-.72,-.42],sh:[.2,-.85,-.4],kn:[-.8,-.1,.3],pyaw:182,cyaw:216,hyaw:318,pu:[-.2],cu:[-.22],pel:[.0,.0],sfy:172}),
+  K(.82,{th:[.32,.18,-.92],sh:[.48,.3,-.8],kn:[-.9,.1,-.35],ft:8,pyaw:228,cyaw:244,hyaw:350,pu:[-.5],cu:[-.5],sfy:216,she:.06,rh:[-.05,-.35,.34],lh:[.16,-.2,-.24]}),
+  K(1.06,{th:[.8,.58,-.02],sh:[.8,.59,.02],kn:[-.1,.12,-.98],ft:20,pyaw:264,cyaw:262,hyaw:356,pu:[-.68],cu:[-.68],hu:[-.36],pel:[.08,.04],sfy:246}),
+  K(1.6,{th:[.72,.5,.46],sh:[.42,.4,.8],kn:[.55,.1,-.8],pyaw:288,cyaw:280,pu:[-.6],cu:[-.56]}),
+  K(2.1,{kw:1,th:[.42,-.05,.86],sh:[-.6,-.3,.72],kn:[.8,.3,-.35],ft:20,pyaw:338,cyaw:326,hyaw:360,pu:[-.26],cu:[-.22],pel:[.02,-.02],sfy:318}),
+  K(2.55,{kw:.7,th:[-.15,-.92,.38],sh:[-.45,-.88,.1],kn:[.6,.1,.7],pyaw:388,cyaw:374,pu:[0],cu:[.04]}),
+  K(2.8,{kw:0,pyaw:404,cyaw:396}),K(3,{pyaw:410,cyaw:404,hyaw:364,sfy:374})],turn:360},
+ jirugi:{keys:[
+  K(0,{}),K(.32,{pyaw:56,cyaw:60,rh:[.1,-.26,.2],Rhr:0,pel:[-.03,-.11],lh:[.36,-.1,-.2]}),
+  K(1.05,{pyaw:-4,cyaw:-26,cu:[.16],pu:[.1],rh:[.66,-.24,.13],Rhr:-85,lh:[.1,-.24,-.2],pel:[.14,-.13],Rhe:.09,Rfy:20,hu:[.1]}),
+  K(1.8,{pyaw:-4,cyaw:-26,rh:[.66,-.24,.13],Rhr:-85}),
+  K(2.4,{rh:[.3,-.12,.08],Rhr:-30,pyaw:26,cyaw:20,Rhe:.05,Rfy:44})]},
+ feint:{keys:[
+  K(0,{kw:0}),K(.5,{kw:.4,pyaw:36,cyaw:46,pel:[-.01,-.1]}),
+  K(1.2,{kw:1,th:[.72,-.12,.3],sh:[-.6,-.6,.5],kn:[.6,.6,-.4],ft:20,pyaw:6,cyaw:30,pu:[-.06],cu:[.0],pel:[.06,-.03],sfy:-30,she:.05,lh:[.36,-.05,-.2]}),
+  K(1.7,{kw:1,th:[.5,-.5,.25],sh:[-.6,-.75,.3],pyaw:14,cyaw:32}),K(2.5,{kw:0,pyaw:44,cyaw:42})]},
+ lean:{keys:[K(0,{}),K(.8,{pel:[-.13,-.13],pu:[-.2],cu:[-.56],hu:[-.5],lh:[.3,-.06,-.14],rh:[.28,.0,.03],Lhe:.0}),K(1.9,{pel:[-.13,-.13],pu:[-.2],cu:[-.58],hu:[-.5]})]},
+ hitBody:{keys:[K(0,{}),K(.55,{pel:[-.13,-.13],pu:[.12],cu:[.42],hu:[.42],rh:[.24,-.3,.04],lh:[.27,-.28,-.1],cyaw:34}),K(1.3,{pel:[-.08,-.12],pu:[.08],cu:[.33],hu:[.3]})]},
+ hitHead:{keys:[K(0,{}),K(.45,{pel:[-.08,-.11],pu:[-.1,.05],cu:[-.3,.26],hu:[-.42,.62],hyaw:-55,cyaw:16,rh:[.26,-.3,.2],lh:[.3,-.28,-.26]}),K(1.4,{pel:[-.05,-.13],cu:[-.12,.2],hu:[-.1,.4],hyaw:-28,rh:[.24,-.28,.14],lh:[.3,-.25,-.24]})]},
+ // Niederschlag und Aufstehen: Zeit in Sekunden
+ down:{abs:true,keys:[
+  K(0,{kw:0,Lk:0}),K(.14,{kw:.2,Lk:.2,pel:[-.12,-.12],pu:[-.3,.1],cu:[-.4,.2],hu:[-.5,.3],lh:[.3,.1,-.4],rh:[.3,.1,.4]}),
+  K(.36,{kw:1,Lk:1,pel:[-.42,-.56],pu:[-.66,.06],cu:[-.6,.1],hu:[-.3,.1],th:[.86,.42,.1],sh:[.35,-.9,.05],kn:[-.3,.9,0],lth:[.8,.1,-.16],lsh:[.6,-.78,-.05],lkn:[-.2,.9,0],lh:[-.02,-.35,-.42],rh:[-.02,-.35,.42]}),
+  K(.56,{pel:[-.56,-.79],pu:[-.93,.02],cu:[-.94,.05],hu:[-.86,.1],th:[.8,.72,.1],sh:[.85,.2,.05],lth:[.9,.42,-.18],lsh:[.96,.0,-.1],pyaw:14,cyaw:10,hyaw:0}),
+  K(.8,{pel:[-.6,-.8],pu:[-.985,.0],cu:[-.985,.03],hu:[-.975,.12],th:[.82,.56,.14],sh:[.72,-.69,.05],lth:[.97,.12,-.2],lsh:[.98,-.13,-.1],lh:[.06,-.36,-.52],rh:[.02,-.3,.55]}),
+  K(3.6,{pel:[-.6,-.8],pu:[-.985,.0],cu:[-.98,.03],hu:[-.96,.2]})]},
+ getup:{abs:true,keys:[
+  K(0,{kw:1,Lk:1,pel:[-.6,-.8],pu:[-.985,0],cu:[-.98,.03],hu:[-.9,.1],th:[.82,.56,.14],sh:[.72,-.69,.05],kn:[-.3,.9,0],lth:[.97,.12,-.2],lsh:[.98,-.13,-.1],lkn:[-.2,.9,0],pyaw:14,cyaw:10,lh:[.06,-.36,-.52],rh:[.02,-.3,.55]}),
+  K(.35,{pel:[-.42,-.76],pu:[-.5,.1],cu:[-.1,.15],hu:[.2,0],th:[.66,.72,.16],sh:[.25,-.97,.05],lth:[.9,-.05,-.3],lsh:[-.1,-.7,-.7],lh:[-.1,-.42,-.42],rh:[.15,-.3,.4]}),
+  K(.7,{kw:.6,Lk:.7,pel:[-.12,-.42],pu:[.2,0],cu:[.4,0],hu:[.3,0],th:[.7,-.2,.1],sh:[-.3,-.95,0],lth:[.3,-.75,-.2],lsh:[-.8,-.6,-.1],lh:[.25,-.35,-.2],rh:[.3,-.32,.15],pyaw:30,cyaw:24}),
+  K(1.0,{kw:0,Lk:0,pel:[0,-.16],pu:[.1,0],cu:[.24,0]})]},
+ bow:{abs:true,att:true,keys:[K(0,{}),K(.3,{cu:[0],hu:[0]}),K(.75,{pu:[.16],cu:[.62],hu:[.72],pel:[-.07,0]}),K(1.15,{pu:[.16],cu:[.62],hu:[.72],pel:[-.07,0]}),K(1.65,{pu:[0],cu:[0],hu:[0],pel:[0,0]})]},
+ win:{abs:true,keys:[K(0,{}),K(.45,{pyaw:30,cyaw:20,cu:[-.06],hu:[-.1],rh:[.12,.5,.24],lh:[.12,.42,-.3],Rhr:-60,Lhr:60,pel:[0,-.12]}),K(.7,{rh:[.1,.62,.2],lh:[.1,.6,-.22],pel:[0,-.0],cu:[-.12],hu:[-.22]}),K(1.1,{rh:[.14,.5,.22],lh:[.14,.5,-.24],pel:[0,-.1]}),K(1.5,{rh:[.1,.62,.2],lh:[.1,.6,-.22],pel:[0,-.0]}),K(2.4,{rh:[.1,.6,.22],lh:[.18,-.42,-.3],Lhr:0,cu:[-.08],hu:[-.12],pel:[0,-.03]})],hold:true},
+ lose:{abs:true,keys:[K(0,{}),K(.8,{pyaw:24,cyaw:18,cu:[.3],hu:[.52],rh:[.12,-.46,.2],lh:[.12,-.46,-.22],pel:[0,-.09]}),K(2,{cu:[.34],hu:[.6]})],hold:true},
+};
+// Glatte Kurve ohne Überschwingen (PCHIP) je Kanal
+for(const n in MOVES){const m=MOVES[n],tr={};for(const k of m.keys)for(const c in k.r)(tr[C[c]]??=[]).push([k.p,k.r[c]]);m.tr=Object.entries(tr).map(([c,k])=>({c:+c,k}));m.end=m.abs?m.keys.at(-1).p:3}
+function evalK(k,t){const n=k.length;if(t<=k[0][0])return k[0][1];if(t>=k[n-1][0])return k[n-1][1];let i=0;while(t>k[i+1][0])i++;const h=k[i+1][0]-k[i][0],d=(k[i+1][1]-k[i][1])/h;
+  const sl=j=>{if(j<=0||j>=n-1)return 0;const h0=k[j][0]-k[j-1][0],h1=k[j+1][0]-k[j][0],a=(k[j][1]-k[j-1][1])/h0,b=(k[j+1][1]-k[j][1])/h1;if(a*b<=0)return 0;const w1=2*h1+h0,w2=h1+2*h0;return(w1+w2)/(w1/a+w2/b)};
+  const m0=sl(i),m1=sl(i+1),s=(t-k[i][0])/h,s2=s*s,s3=s2*s;return k[i][1]*(2*s3-3*s2+1)+m0*h*(s3-2*s2+s)+k[i+1][1]*(-2*s3+3*s2)+m1*h*(s3-s2)}
+const buf=[];
+export function evalMove(name,p,start,end,out){const m=MOVES[name];out.set(p<m.end*.5?start:end);
+  for(const{c,k}of m.tr){let q=k;if(k[0][0]>0||(!m.hold&&k.at(-1)[0]<m.end)){q=buf;q.length=0;if(k[0][0]>0)q.push([0,start[c]]);for(const x of k)q.push(x);if(!m.hold&&k.at(-1)[0]<m.end){let e=end[c];if(YAW.has(c))e+=360*Math.round((k.at(-1)[1]-e)/360);q.push([m.end,e])}}out[c]=evalK(q,p)}
+  // nicht belegte Kanäle sanft von Start- zu Endhaltung
+  const s=Math.min(1,Math.max(0,(p/m.end-.55)/.4)),e=s*s*(3-2*s);const used=m.used??=new Set(m.tr.map(x=>x.c));for(let i=0;i<NC;i++)if(!used.has(i))out[i]=start[i]+(end[i]-start[i])*e;return out}
