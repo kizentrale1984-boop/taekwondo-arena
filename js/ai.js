@@ -2,9 +2,9 @@
 // Tastendrücke oder geplante Aktionen des Spielers kennt er nicht.
 import {TECH,FPS,RING,noInput,rng} from './combat.js';
 export const LEVELS={
-  leicht:{name:'Leicht',react:33,jit:11,think:32,defend:.14,counter:0.05,aggr:.092,err:.46,spin:.04,feint:.02,range:.26,save:18,calm:115,combo:.05},
-  mittel:{name:'Mittel',react:25,jit:7,think:18,defend:0.5,counter:0.27,aggr:0.191,err:.21,spin:.10,feint:.08,range:.13,save:34,calm:101,combo:.22},
-  schwer:{name:'Schwer',react:18,jit:5,think:10,defend:0.76,counter:0.56,aggr:0.24,err:.06,spin:.13,feint:.15,range:.06,save:42,calm:70,combo:.42},
+  leicht:{name:'Leicht',react:33,jit:11,think:32,defend:.14,counter:0.05,aggr:0.104,err:.46,spin:.04,feint:.02,range:.26,save:18,calm:115,combo:.05},
+  mittel:{name:'Mittel',react:25,jit:7,think:18,defend:0.5,counter:0.27,aggr:0.191,err:.21,spin:.10,feint:.08,range:.13,save:34,calm:117,combo:.22},
+  schwer:{name:'Schwer',react:18,jit:5,think:10,defend:0.8,counter:0.56,aggr:0.24,err:.06,spin:.13,feint:.15,range:.06,save:42,calm:54,combo:.42},
 };
 // Kampfstil: wird je Kampf ausgelost, damit sich der Gegner nicht immer gleich anfühlt
 export const STYLES={

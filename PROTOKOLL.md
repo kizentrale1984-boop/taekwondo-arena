@@ -30,3 +30,4 @@ Start (Befehl `date`): 2026-12-23 12:37:23
 | 14:23 | Zweite Feinabstimmung (Techniken jetzt 64 bis 78 Prozent), vier Kampfstile des Gegners werden je Kampf ausgelost | Balance 10, Spielgefühl 9 |
 | 14:26 | Kleines Loch im Ärmel geschlossen, Revanche startet ohne lange Vorstellung | Grafik 9 |
 | 14:31 | Treffer drehen Kopf und Oberkörper in Trittrichtung | Bewegung 9 |
+| 15:06 | Dritte Feinabstimmung übernommen (28 Minuten Rechenzeit, nur noch kleiner Gewinn), Schlussprüfung: Bedienung 47 von 47, Dauertest 30 Kämpfe, Modelle, Offline-Start | Bewegung 9, Grafik 9, Gesichter 8, Spielgefühl 8, Balance 9, Bedienung 9, Stabilität 9. Phase hier angehalten, Rückfrage an Marco |

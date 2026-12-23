@@ -1,7 +1,7 @@
 // Automatische Feinabstimmung: ändert Technik- und Gegnerwerte in kleinen Schritten, bis Testspieler die Zielquoten erreichen.
 // node tests/tune.mjs [minuten]  -> schreibt Vorschlag nach /tmp/tune.json
 import fs from 'fs';import {run} from './balance.mjs';import {human,P} from './human.mjs';import {TECH} from '../js/combat.js';import {LEVELS} from '../js/ai.js';
-const N=130,end=Date.now()+(+process.argv[2]||20)*6e4;let seed=1;
+const N=+process.argv[3]||130,end=Date.now()+(+process.argv[2]||20)*6e4;let seed=1;
 const goalT={ap:70,dollyo:70,dollyoH:68,yop:68,naeryo:68,dwit:70,huryeo:62,jirugi:30};
 const goalL=[['Neuling','leicht',66],['Neuling','mittel',9],['Geübt','leicht',92],['Geübt','mittel',50],['Geübt','schwer',8],['Könner','mittel',80],['Könner','schwer',38]];
 function score(){let e=0;const o={};seed+=1000;for(const t in goalT){const w=run(null,'mittel',N,seed,human({...P['Könner'],keys:[t]})).w[0]/N*100;o[t]=Math.round(w);e+=((w-goalT[t])/10)**2}for(const[p,l,g]of goalL){const w=run(null,l,N,seed,human(P[p])).w[0]/N*100;o[p+'/'+l]=Math.round(w);e+=1.6*((w-g)/10)**2}return{e,o}}

@@ -66,3 +66,11 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - Gam-jeom gibt es nur für das Verlassen der Matte und für Passivität, nicht für alle Regelverstöße.
 
 Verlauf der Verbesserungen: siehe `PROTOKOLL.md`.
+
+## Test-Checkliste
+1. PC: Kampf auf „Leicht“ spielen. Läuft es flüssig, reagieren die Tritte sofort?
+2. PC: Ton an. Klingen Treffer, Schreie und Publikum gut oder störend?
+3. Kämpfer & Gesichter: Foto laden, Punkte setzen, speichern, Seite neu laden. Ist das Gesicht noch da?
+4. „Alle Fotos löschen“ drücken, neu laden. Ist es weg?
+5. Handy quer: Sind alle Knöpfe gut erreichbar, ruckelt etwas? Sonst Einstellungen, Grafik „Niedrig“.
+6. Handy: „Zum Startbildschirm hinzufügen“, Flugmodus an, Spiel starten.
