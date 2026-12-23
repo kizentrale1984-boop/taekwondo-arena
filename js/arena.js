@@ -91,3 +91,11 @@ export class Effects{
     for(const r of this.rings){const u=r.userData;if(u.t<1){u.t+=dt/.26;const e=1-(1-Math.min(1,u.t))**3;r.scale.setScalar(u.s*(.25+e));r.material.opacity=Math.max(0,1-u.t)*.95}else r.material.opacity=0}
     for(const t of this.trails){const h=t.h;for(const q of h)q.a*=Math.exp(-dt*9);while(h.length&&h.at(-1).a<.02)h.pop();for(let i=0;i<t.n;i++){const q=h[Math.min(i,h.length-1)]||{x:0,y:-9,z:0,a:0},w=.055*(1-i/t.n);t.p.set([q.x,q.y+w,q.z,q.x,q.y-w,q.z],i*6);const a=q.a*(1-i/t.n)*.4,c=t.col||[1,1,1];t.c.set([...c,a,...c,a*.2],i*8)}t.geo.attributes.position.needsUpdate=t.geo.attributes.color.needsUpdate=true}}
 }
+
+// Konfetti für den Kampfsieg
+export class Confetti{
+  constructor(scene,n=260){this.n=n;this.m=new T.InstancedMesh(new T.PlaneGeometry(.045,.028),new T.MeshBasicMaterial({side:2}),n);this.m.frustumCulled=false;this.m.visible=false;scene.add(this.m);this.p=[];this.o=new T.Object3D()}
+  start(x,z,team){const c=new T.Color(),pal=team?[0xe0303c,0xffffff,0xffcf5a]:[0x3b7bf0,0xffffff,0xffcf5a];this.p=Array.from({length:this.n},(_,i)=>{this.m.setColorAt(i,c.set(pal[i%3]));return{x:x+(Math.random()-.5)*5,y:2.6+Math.random()*4.2,z:z+(Math.random()-.5)*4,v:.7+Math.random()*.7,a:Math.random()*7,b:Math.random()*7,w:2+Math.random()*6}});this.m.instanceColor.needsUpdate=true;this.m.visible=true}
+  stop(){this.m.visible=false;this.p=[]}
+  update(dt,t){if(!this.m.visible)return;this.p.forEach((q,i)=>{if(q.y>.01){q.y-=q.v*dt;q.x+=Math.sin(t*2+q.a)*.35*dt;q.z+=Math.cos(t*1.7+q.b)*.35*dt;q.a+=q.w*dt;q.b+=q.w*.7*dt;this.o.rotation.set(q.a,q.b,0)}else{q.y=.008;this.o.rotation.set(-Math.PI/2,0,q.b)}this.o.position.set(q.x,q.y,q.z);this.o.updateMatrix();this.m.setMatrixAt(i,this.o.matrix)});this.m.instanceMatrix.needsUpdate=true}
+}

@@ -56,7 +56,7 @@ export class Match{
       for(const f of ord){const c=Math.max(Math.abs(f.x),Math.abs(f.z),(Math.abs(f.x)+Math.abs(f.z))/Math.SQRT2);if(c>RING&&f.act!=='down'){this.penal(f,'Matte verlassen',1);if(this.phase==='fight')this.set('break');return}}
       // Passivität
       this.idle++;if(this.idle===7*FPS)this.emit('warn');if(this.idle>=10*FPS){const p=a.lastAtk===b.lastAtk?(a.stats.thrown<=b.stats.thrown?a:b):a.lastAtk<b.lastAtk?a:b;this.idle=0;this.penal(p,'Passivität',this.time<=10*FPS?2:1);if(this.phase==='fight')this.set('break');return}
-      if(this.time<=0)return this.endRound('Zeit');
+      if(this.time<=0)return this.endRound('Nach Punkten');
       if(Math.abs(a.score-b.score)>=this.o.gap)return this.endRound('Punktabstand');
     }
   }

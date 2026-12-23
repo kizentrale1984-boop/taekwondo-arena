@@ -27,7 +27,7 @@ with sync_playwright() as p:
         chk(f'Shift {mod or ""} = {act}',pg.evaluate("G.match.f[0].act")==act);pg.evaluate(F,40)
     pg.evaluate(R);pg.keyboard.press('KeyF');pg.evaluate(F,3);chk('F = Finte',pg.evaluate("G.match.f[0].act==='feint'"));pg.evaluate(F,8);pg.keyboard.press('KeyK');pg.evaluate(F,4);chk('Finte -> Tritt',pg.evaluate("G.match.f[0].act==='attack'"))
     pg.wait_for_timeout(300);pk=0
-    for s in['S.body(.9)','S.head(.9)','S.block()','S.whoosh(.5)','S.kihap(false,.8)','S.kihap(true,.8)','S.fall()','S.gong()','S.buzzer()','S.step()','S.point(3)']:
+    for s in['S.body(.9)','S.head(.9)','S.block()','S.whoosh(.5)','S.kihap(false,.8)','S.kihap(true,.8)','S.fall()','S.gong()','S.buzzer()','S.step()','S.point(3)','S.ooh(1)']:
         m=pg.evaluate("async s=>{const {S}=await import('/js/audio.js');new Function('S',s)(S);let m=0;for(let i=0;i<9;i++){await new Promise(r=>setTimeout(r,22));m=Math.max(m,peak())}return m}",s);pk=max(pk,m);chk(f'Ton {s} Pegel {m:.2f}',m>.02 and m<1.35)
     pg.keyboard.press('Escape');chk('Esc = Pause',pg.evaluate('G.paused'));t=pg.evaluate('G.match.time');pg.evaluate(F,60);chk('Pause hält die Uhr an',pg.evaluate('G.match.time')==t);pg.keyboard.press('Escape');chk('Esc = weiter',not pg.evaluate('G.paused'))
     pg.keyboard.press('Escape');pg.click('[data-a="n"]');chk('Neu starten',pg.evaluate("G.match.phase==='intro'&&!G.paused"));pg.keyboard.press('Escape');pg.click('[data-a="h"]');pg.click('[data-a="b"]');chk('Hilfe aus der Pause führt zurück',pg.locator('text=Weiter').count()==1);pg.click('[data-a="q"]');chk('Zum Menü',pg.evaluate("G.mode==='menu'"))

@@ -22,11 +22,14 @@ export const S={
   whiff(){if(!ac)return;noise(now(),'bandpass',1300,320,.17,.18,1.2,.02)},
   step(){if(!ac)return;const t=now();noise(t,'lowpass',420,120,.055,.13,.8,.002);if(R()<.13)tone(t,'sine',1500+R()*500,1900+R()*400,.045,.014,.01)},
   fall(){if(!ac)return;const t=now();tone(t,'sine',95,34,.4,1,.002,.5);noise(t,'lowpass',900,110,.32,.8,.7,.002,.5);tone(t+.13,'sine',80,34,.25,.55)},
+  tick(){if(!ac)return;tone(now(),'square',1150,1140,.05,.05)},
   ui(){if(!ac)return;const t=now();tone(t,'triangle',620,820,.06,.12)},
   ok(){if(!ac)return;const t=now();tone(t,'triangle',520,540,.09,.16,.002,.3);tone(t+.07,'triangle',780,800,.14,.16,.002,.3)},
   buzzer(){if(!ac)return;const t=now();for(const f of[311,415,466]){const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.value=f*.5;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09,t+.015);g.gain.setValueAtTime(.09,t+.55);g.gain.linearRampToValueAtTime(0,t+.68);o.connect(g);g.connect(out);g.connect(rev);o.start(t);o.stop(t+.7)}},
   gong(){if(!ac)return;const t=now();[[98,1],[147,.6],[213,.45],[311,.3],[431,.18]].forEach(([f,a])=>tone(t,'sine',f,f*.985,2.4,.32*a,.004,.8));noise(t,'bandpass',900,300,.25,.25,.7,.002,.8)},
   point(n=1){if(!ac)return;const t=now();for(let i=0;i<Math.min(3,n);i++)tone(t+i*.07,'sine',880*(1+i*.25),882*(1+i*.25),.16,.085,.003,.4)},
+  // Raunen des Publikums nach einem starken Treffer
+  ooh(p=.5){if(!ac)return;const t=now()+.12;for(let i=0;i<7;i++){const o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain(),b=(i%2?125:210)*(1+R()*.35);o.type='sawtooth';o.frequency.setValueAtTime(b*1.12,t);o.frequency.linearRampToValueAtTime(b*.86,t+.9);f.type='bandpass';f.frequency.value=430+R()*140;f.Q.value=3;const s=R()*.12;g.gain.setValueAtTime(0,t+s);g.gain.linearRampToValueAtTime(.055*p,t+s+.14);g.gain.linearRampToValueAtTime(0,t+s+.75+R()*.35);o.connect(f).connect(g);g.connect(out);g.connect(rev);o.start(t+s);o.stop(t+1.4)}},
   // Kampfschrei: Stimmbandton durch zwei Vokalfilter
   kihap(female,strong=.6){if(!ac)return;const t=now(),b=(female?250:135)*(1+R()*.12),d=.2+strong*.16;const o=ac.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(b*.9,t);o.frequency.linearRampToValueAtTime(b*1.45,t+.05);o.frequency.exponentialRampToValueAtTime(b*.8,t+d);const m=ac.createGain();env(m,t,.02,d,1.1*strong);const F=R()<.5?[[750,1150],[850,1250]]:[[430,1900],[800,1200]];for(let i=0;i<2;i++){const f=ac.createBiquadFilter();f.type='bandpass';f.Q.value=6;const k=female?1.17:1;f.frequency.setValueAtTime(F[0][i]*k,t);f.frequency.linearRampToValueAtTime(F[1][i]*k,t+d*.45);const g=ac.createGain();g.gain.value=i?.8:1.3;o.connect(f).connect(g).connect(m)}m.connect(out);const w=ac.createGain();w.gain.value=.5;m.connect(w).connect(rev);noise(t,'bandpass',1700,1100,d*.8,.09*strong,1.2,.015,.3);o.start(t);o.stop(t+d+.1)},
 };

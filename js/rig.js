@@ -60,8 +60,10 @@ export class Rig{
       else{this.tgt.set(st);if(A==='hop'){const k=Math.sin(Math.PI*clamp(f.t/14,0,1));this.tgt[C.py]+=.05*k-.03;this.tgt[C.pux]-=.1*k;this.tgt[C.cux]+=.1*k}
         if(A==='side'){const k=Math.sin(Math.PI*clamp(f.t/15,0,1));this.tgt[C.puz]+=.2*k*f.side;this.tgt[C.cuz]+=.12*k*f.side;this.tgt[C.py]-=.04*k}}
     }
+    // Wird ein Tritt unterbrochen, behält das Bein seine Haltung und sinkt gleichmäßig zum Boden
+    if(!(A==='attack'||A==='feint'||A==='down'||A==='getup'))for(const b of[C.Rk,C.Lk])for(let i=b+1;i<=b+10;i++)this.tgt[i]=this.cur[i];
     // Trägheit: Sprung zwischen zwei Haltungen weich ausklingen lassen
-    if(key!==this.key){for(let i=0;i<NC;i++){let d=this.cur[i]-this.tgt[i];if(YAW.has(i))d=wrap(d);this.off[i]=d}this.key=key;this.blend=0;this.bd=A==='stun'?.07:A==='attack'?.13:A==='down'?.1:.2;if(o.show)this.bd=.45}
+    if(key!==this.key){for(let i=0;i<NC;i++){let d=this.cur[i]-this.tgt[i];if(YAW.has(i))d=wrap(d);this.off[i]=d}this.key=key;this.blend=0;this.lt=null;this.bd=A==='stun'?.1:A==='attack'?.13:A==='down'?.1:.2;if(o.show)this.bd=.45}
     this.blend+=dt;const bw=1-ss(0,this.bd,this.blend),bl=1-ss(0,Math.max(this.bd,A==='stun'?.3:.24),this.blend),c=this.cur;for(let i=0;i<NC;i++)c[i]=this.tgt[i]+this.off[i]*(i>=C.Rk&&i<=C.Lft?bl:bw);
     // Federn für Aufprall und Bewegung
     const n=Math.max(1,Math.ceil(dt*120)),h=dt/n;for(let i=0;i<n;i++){this.impV.addScaledVector(this.imp,-170*h).multiplyScalar(Math.exp(-11*h));this.imp.addScaledVector(this.impV,h);this.twistV+=(-this.twist*200)*h;this.twistV*=Math.exp(-11*h);this.twist+=this.twistV*h}
@@ -122,7 +124,7 @@ export class Rig{
         if(kw<1){const sl=(u,v)=>{const an=Q().setFromUnitVectors(u,v);return u.clone().applyQuaternion(Q().slerp(an,kw))};a.copy(sl(th0,a));b.copy(sl(sh0,b));k.lerp(kn0,1-kw).normalize()}
         th.copy(a);sh.copy(b);kn.copy(k);
         // Treffpunkt nachführen: Fuß landet wirklich auf Weste oder Helm
-        if(o.target&&S===this.kick&&A==='attack'&&this.tech!=='jirugi'){const ww=ss(.72,1.0,this.p)*(1-ss(1.7,2.15,this.p));if(ww>0){const ft=c[C[S+'ft']]*D;const an=t2.copy(H).addScaledVector(th,l1).addScaledVector(sh,l2).clone();const end=an.clone().addScaledVector(sh,.05+.06*Math.sin(Math.max(0,ft)));const dl=o.target.clone().sub(end);const m=dl.length();if(m>.42)dl.multiplyScalar(.42/m);solve(an.addScaledVector(dl,ww),k)}}
+        if(o.target)(this.lt??=V()).copy(o.target);if(this.lt&&S===this.kick&&A==='attack'&&this.tech!=='jirugi'){const ww=ss(.72,1.0,this.p)*(1-ss(1.7,2.15,this.p));if(ww>0){const ft=c[C[S+'ft']]*D;const an=t2.copy(H).addScaledVector(th,l1).addScaledVector(sh,l2).clone();const end=an.clone().addScaledVector(sh,.05+.06*Math.sin(Math.max(0,ft)));const dl=this.lt.clone().sub(end);const m=dl.length();if(m>.42)dl.multiplyScalar(.42/m);solve(an.addScaledVector(dl,ww),k)}}
         // nie durch den Boden
         const fa=t2.copy(H).addScaledVector(th,l1).addScaledVector(sh,l2).clone();if(fa.y<.07*this.s){fa.y=.07*this.s;solve(fa,k)}
         const ft=c[C[S+'ft']]*D;}
