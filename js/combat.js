@@ -7,7 +7,7 @@ export const TECH={
   dollyoH:{name:'Dollyo Chagi (Kopf)',de:'Halbkreistritt zum Kopf',w:26,a:4,r:28,lunge:.44,min:.6,max:1.32,lat:.5,level:'head',pts:3,cost:15,stun:30,push:.3,pow:34,leg:'rear'},
   yop:    {name:'Yop Chagi',   de:'Seitwärtstritt',     w:17,a:5,r:28,lunge:0.26,min:.7,max:1.5, lat:.26,level:'body',pts:2,cost:16,stun:18,push:.75,pow:22,leg:'front'},
   naeryo: {name:'Naeryo Chagi',de:'Abwärtstritt',       w:27,a:6,r:29,lunge:.42,min:.4,max:1.24,lat:.34,level:'head',pts:3,cost:16,stun:30,push:.12,pow:36,leg:'rear',breaks:true},
-  dwit:   {name:'Dwit Chagi',  de:'Rückwärtstritt',     w:29,a:4,r:36,lunge:.52,min:.55,max:1.5,lat:.30,level:'body',pts:4,cost:23,stun:28,push:.8,pow:40,leg:'rear',spin:true},
+  dwit:   {name:'Dwit Chagi',  de:'Rückwärtstritt',     w:31,a:4,r:36,lunge:.52,min:.55,max:1.5,lat:0.26,level:'body',pts:4,cost:25,stun:28,push:.8,pow:40,leg:'rear',spin:true},
   huryeo: {name:'Dwit Huryeo Chagi',de:'Gedrehter Hakentritt',w:33,a:5,r:38,lunge:.40,min:.6,max:1.42,lat:.75,level:'head',pts:6,cost:26,stun:40,push:.35,pow:62,leg:'rear',spin:true},
   jirugi: {name:'Momtong Jirugi',de:'Fauststoß zum Körper',w:13,a:3,r:18,lunge:.26,min:.3,max:.98,lat:.28,level:'body',pts:1,cost:7,stun:12,push:.22,pow:10,leg:'fist'},
 };

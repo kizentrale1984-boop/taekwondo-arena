@@ -13,3 +13,4 @@ Start (Befehl `date`): 2026-12-23 12:37:23
 | 13:06 | Tastenhilfe mit Reichweitenanzeige, ruhiger Rundenbeginn des Gegners, Publikum-Arme richtig beleuchtet, Haare des Schiedsrichters, Bildrate auf Marcos PC gemessen (RTX 3080 Ti: 3-6 ms je Bild) | Bewegung 8, Grafik 9, Gesichter 9, Spielgefühl 8, Balance 8, Bedienung 9, Stabilität 9 |
 | 13:08 | Konfetti und Raunen des Publikums, Verbeugung mit Namen, unterbrochene Tritte sinken weich ab, Trittziel springt nicht mehr | Bewegung 9, Grafik 9, Gesichter 9, Spielgefühl 8, Balance 8, Bedienung 9, Stabilität 9 |
 | 13:09 | Hosenbeine und Ärmel innen hohl modelliert, Tritt-Spur weicher | Bewegung 9, Grafik 9, Gesichter 9, Spielgefühl 8, Balance 8, Bedienung 9, Stabilität 9 |
+| 13:12 | Lange Statistik (rund 5000 Testkämpfe): Stufe Mittel zugänglicher, Dwit Chagi etwas langsamer, Gegner achtet auf die Mattengrenze | Balance 9, übrige unverändert |
