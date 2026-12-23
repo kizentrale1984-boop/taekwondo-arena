@@ -11,6 +11,7 @@ const h3=(x,y,z)=>{let n=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return n-Ma
 function noise(x,y,z){const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z);x-=X;y-=Y;z-=Z;const u=x*x*(3-2*x),v=y*y*(3-2*y),w=z*z*(3-2*z);let r=0;for(let i=0;i<8;i++){const a=i&1,b=i>>1&1,c=i>>2&1;r+=h3(X+a,Y+b,Z+c)*(a?u:1-u)*(b?v:1-v)*(c?w:1-w)}return r}
 const ridge=n=>1-Math.abs(2*n-1);
 
+let HOLLOW=true; // nur im feinen Modell, in groben würde der dünne Stoff Löcher bekommen
 function makeBody(sex){
  const m=sex==='m',s=m?1:.945,bw=m?1:.9; // Größe, Breite
  const Y=y=>y*s, J={};
@@ -60,7 +61,7 @@ function makeBody(sex){
   return p=>{let d=smin(c1(p),c2(p),.05);d-=fold(p,k,legD[S],.13,.017,3+q)+fold(p,add(a,V(0,.09,0)),legD[S],.1,.013,7+q,.9)+fold(p,add(h,V(0,-.09,0)),legD[S],.1,.012,1+q);
    // lange Fallfalten
    const v=sub(p,k);const ang=Math.atan2(v[2],v[0]);d-=.005*Math.sin(ang*5+p[1]*7+q)*ss(Y(.85),Y(.6),p[1]);
-   d=smax(d,hem[1]-p[1]+(p[0]-hem[0])*.12,.008);return smax(d,-ci(p),.006)}};
+   d=smax(d,hem[1]-p[1]+(p[0]-hem[0])*.12,.008);return HOLLOW?smax(d,-ci(p),.006):d}};
  const pL=pantLeg('L'),pR=pantLeg('R');const pel=ell(V(-.012,Y(.965),0),[.118*f,.13*s,(m?.165:.17)*(m?1:.96)]),glut=S=>ell(V(-.045,Y(.915),(S==='L'?-1:1)*.075),[.09*f,.1,.085]);const gL=glut('L'),gR=glut('R');
  part('pants',9,p=>{const l=pL(p),r=pR(p);let d=smin(l,r,.012);d=smin(d,pel(p),.05);d=smin(d,smin(gL(p),gR(p),.03),.04);return smax(d,p[1]-Y(1.0),.01)},[[-.22,Y(.05),-.32],[.2,Y(1.03),.32]],.0115,(p,w)=>{const k=ss(-.012,.012,pL(p)-pR(p));leg(p,'L',w,1-k,true);leg(p,'R',w,k,true)});
  // ---- Jacke
@@ -69,7 +70,7 @@ function makeBody(sex){
  const torD=p=>{let d=smin(tor[0](p),tor[1](p),.09);d=smin(d,tor[2](p),.07);d=smin(d,tor[3](p),.05);if(bust)d=smin(d,Math.min(bust[0](p),bust[1](p)),.05);return d};
  const slv=S=>{const a=J['uarm'+S],e=J['farm'+S],h=J['hand'+S],q=S==='L'?-1:1,end=add(e,mul(sub(h,e),.86));const c1=cone(a,e,.064*f,.062*f),c2=cone(e,end,.064*f,.07*f),ei=cone(add(end,mul(armD[S],-.07)),add(end,mul(armD[S],.05)),.046*f,.054*f),dl=cone(add(a,V(0,.0,0)),add(a,mul(armD[S],.05)),.067*f,.064*f);
   return p=>{let d=smin(smin(c1(p),dl(p),.04),c2(p),.04);d-=fold(p,e,armD[S],.1,.014,11+q)+fold(p,add(h,mul(armD[S],-.07)),armD[S],.08,.011,17+q)+fold(p,add(a,mul(armD[S],.06)),armD[S],.09,.011,23+q);
-   d=smax(d,dot(sub(p,end),armD[S]),.008);return smax(d,-ei(p),.005)}};
+   d=smax(d,dot(sub(p,end),armD[S]),.008);return HOLLOW?smax(d,-ei(p),.005):d}};
  const sL=slv('L'),sR=slv('R');
  const skirt=p=>{ // Schoß unter dem Gürtel
   const y=p[1]/s,t=clamp((1.02-y)/.24);const rx=(.122+t*.05)*f,rz=(.162+t*.05)*(m?1:.98);const ang=Math.atan2(p[2]/rz,(p[0]+.012)/rx);const fl=1+.05*t*Math.sin(ang*7+1)+.03*t*Math.sin(ang*13);
@@ -87,7 +88,7 @@ function makeBody(sex){
  });
  // Kragen (schwarz, Dan-Träger)
  part('collar',1,p=>{const n=neckHole(p),t=neckTop(p);const e=Math.min(Math.max(n,-.02),t+0);const edge=Math.abs(Math.min(n,t))-.013;const j=jacketSolid(p);const top=Math.max(p[1]-Y(1.505));return smax(smax(smax(Math.abs(j)-.0075,edge,.004),Y(1.325)-p[1],.004),top,.004)},[[-.16,Y(1.3),-.16],[.16,Y(1.54),.16]],.0062,(p,w)=>torso(p,w,1));
- part('shirt',m?5:0,p=>smax(smax(smin(torD(p),neckTop(p),.05)+.011,Y(1.22)-p[1],.01),smax(p[1]-Y(1.44),.0-p[0],.01),.01),[[-.03,Y(1.2),-.12],[.2,Y(1.46),.12]],.0085,(p,w)=>torso(p,w,1));
+ part('shirt',m?5:0,p=>smax(smax(smin(torD(p),neckTop(p),.05)+.011,Y(1.22)-p[1],.01),smax(p[1]-Y(1.44),.0-p[0],.01),.01),[[-.03,Y(1.19),-.22],[.2,Y(1.46),.22]],.0085,(p,w)=>torso(p,w,1));
  // Gürtel
  const beltR=p=>{const rx=.133*f,rz=.172*f;const q=Math.hypot((p[0]+.012)/rx,p[2]/rz);return Math.max(Math.abs((q-1)*rx)-.008,Math.abs(p[1]-Y(1.005)-.006*Math.sin(p[2]*9))-.02)};
  const box=(c,r,rot=0)=>{const cs=Math.cos(rot),sn=Math.sin(rot);return p=>{const x=p[0]-c[0],y0=p[1]-c[1],z0=p[2]-c[2],y=y0*cs-z0*sn,z=y0*sn+z0*cs;const a=Math.abs(x)-r[0],b=Math.abs(y)-r[1],e=Math.abs(z)-r[2];return Math.hypot(Math.max(a,0),Math.max(b,0),Math.max(e,0))+Math.min(Math.max(a,b,e),0)-.004}};
@@ -137,7 +138,7 @@ function makeBody(sex){
    d=smin(d,smin(nb(p),nt(p),.009),.012);d=smin(d,ala(p),.006);d=smax(d,-nost(p),.003);d=smin(d,smin(lipU(p),1,.001),.006);d=smin(d,lipL(p),.005);
    const mz=Math.abs(p[2]);const my=1.6162+hy+mz*mz*2.2;d+=.0016*Math.exp(-(((p[1]-my)/.0024)**2))*ss(.0265,.02,mz)*ss(.08,.09,p[0]);
    d=smin(d,smax(ear(p),-earIn(p),.004),.008);d=smin(d,neck(p),.03);d=smin(d,scm(p),.016);d=smin(d,tr(p),.04);return d};
- part('head',7,p=>smax(headD(p),Y(1.415)-p[1],.01),[[-.13,Y(1.40),-.13],[.145,Y(1.565)+.26,.13]],.0039,(p,w)=>{const y=(p[1]-hy);if(p[0]>.03&&y>1.56){put(w,'head',1);return}const d=ss(1.535,1.605,y+p[0]*.35),c=ss(1.44,1.5,p[1]/s);put(w,'chest',(1-c)*(1-d));put(w,'neck',c*(1-d));put(w,'head',d)},{uv:true});
+ part('head',7,p=>smax(headD(p),Y(1.415)-p[1],.01),[[-.15,Y(1.39),-.17],[.145,Y(1.565)+.26,.17]],.0039,(p,w)=>{const y=(p[1]-hy);if(p[0]>.03&&y>1.56){put(w,'head',1);return}const d=ss(1.535,1.605,y+p[0]*.35),c=ss(1.44,1.5,p[1]/s);put(w,'chest',(1-c)*(1-d));put(w,'neck',c*(1-d));put(w,'head',d)},{uv:true});
  // Haare (unter dem Helm)
  part('hair',8,p=>{let d=cran(p)-.0085;const y=p[1]-hy;const wv=ridge(noise(p[0]*16+y*20,y*9,p[2]*34));d-=.0065*wv+.004*ss(1.76,1.80,y);const line=1.744-ss(.0,-.07,p[0]-.035)*.062-ss(.045,.07,Math.abs(p[2]))*.026*ss(.06,.02,p[0])+.004*noise(p[2]*70,3,p[0]*40);d=smax(d,(line-y),.006);d=smin(d,smax(ell(H(-.055,1.655,0),[.052,.06,.058])(p),p[0]+.045,.008),.02);
    if(!m){const pc=[cone(H(-.105,1.722,0),H(-.155,1.66,0),.02,.027),cone(H(-.155,1.66,0),H(-.175,1.55,0),.027,.022),cone(H(-.175,1.55,0),H(-.172,1.44,0),.022,.005)];let q=1;for(const c of pc)q=smin(q,c(p),.02);q-=.004*Math.sin(Math.atan2(p[2],p[0]+.165)*7+p[1]*18);d=smin(d,q,.008)}return d},[[-.23,Y(1.565)-.2,-.12],[.12,Y(1.565)+.27,.12]],.0062,(p,w)=>{const y=p[1]-hy;if(p[0]<-.118&&!m){const a=ss(1.66,1.61,y),b=ss(1.57,1.5,y);put(w,'pony1',1-a);put(w,'pony2',a-a*b);put(w,'pony3',a*b)}else put(w,'head',1)});
@@ -180,7 +181,7 @@ function mesh(part,body,scale=1){
  return {P,Nn,AO,I};
 }
 const out={};
-for(const lod of [0,1,2])for(const sex of ['m','f']){const b=makeBody(sex);const bufs=[],meta=[];let off=0;const push=ta=>{const u=Buffer.from(ta.buffer,ta.byteOffset,ta.byteLength);const pad=(4-off%4)%4;if(pad){bufs.push(Buffer.alloc(pad));off+=pad}const o=off;bufs.push(u);off+=u.length;return o};let tv=0,tt=0;
+for(const lod of [0,1,2])for(const sex of ['m','f']){HOLLOW=lod===0;const b=makeBody(sex);const bufs=[],meta=[];let off=0;const push=ta=>{const u=Buffer.from(ta.buffer,ta.byteOffset,ta.byteLength);const pad=(4-off%4)%4;if(pad){bufs.push(Buffer.alloc(pad));off+=pad}const o=off;bufs.push(u);off+=u.length;return o};let tv=0,tt=0;
  for(const pt of b.parts){const g=mesh(pt,b,lod>1?(pt.name==='head'?1.45:pt.name.startsWith('hand')?1.7:2.1):lod?1.45:1);const n=g.P.length;const lo=pt.box[0],sc=Math.max(...pt.box[1].map((v,i)=>v-lo[i]+.05));
   const p=new Uint16Array(n*3),nr=new Int8Array(n*3),ao=new Uint8Array(n),si=new Uint8Array(n*4),sw=new Uint8Array(n*4);
   for(let i=0;i<n;i++){for(let k=0;k<3;k++){p[i*3+k]=Math.round(clamp((g.P[i][k]-lo[k]+.02)/sc)*65535);nr[i*3+k]=Math.round(g.Nn[i][k]*127)}ao[i]=g.AO[i]*255;const w=new Map();pt.wf(g.P[i],w);let a=[...w].sort((x,y)=>y[1]-x[1]).slice(0,4);const t=a.reduce((q,x)=>q+x[1],0);let rem=255;a.forEach((x,k)=>{si[i*4+k]=x[0];const v=k===a.length-1?rem:Math.min(rem,Math.round(x[1]/t*255));sw[i*4+k]=v;rem-=v})}
