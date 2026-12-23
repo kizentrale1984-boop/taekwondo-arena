@@ -9,3 +9,4 @@ Start (Befehl `date`): 2026-12-23 12:37:23
 | 12:52 | Schiedsrichter mit Handzeichen, neues Publikum, Leuchteffekt, Abstandshilfe, Handy-Anzeige verkleinert, Ausdauerkosten höher | Bewegung 8, Grafik 8, Gesichter 8, Spielgefühl 7, Balance 7, Bedienung 7, Stabilität 8 |
 | 12:56 | Blinzeln (auch mit Foto), Foto-Test mit schiefem, seitlich beleuchtetem und dunklem Bild, Block-Haltung, Low-Poly-Stufe für Handys (Dreiecke halbiert), Bedienungstest 46 Punkte | Bewegung 8, Grafik 8, Gesichter 9, Spielgefühl 7, Balance 7, Bedienung 8, Stabilität 9 |
 | 13:01 | Gegner löst sich nach Punkten und merkt sich wiederholte Tritte; menschenähnliche Testspieler: Stufen und Techniken danach abgestimmt; stärkere Trefferreaktion | Bewegung 8, Grafik 8, Gesichter 9, Spielgefühl 8, Balance 8, Bedienung 8, Stabilität 9 |
+| 13:03 | Kontaktschatten unter den Füßen, feinere Stofffalten, matter Stoff | Bewegung 8, Grafik 9, Gesichter 9, Spielgefühl 8, Balance 8, Bedienung 8, Stabilität 9 |
