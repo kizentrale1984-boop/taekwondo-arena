@@ -1,0 +1,20 @@
+# Woher die Geräusche stammen
+
+Alle Aufnahmen sind mit CC0 freigegeben (gemeinfrei, keine Namensnennung nötig). Ich nenne sie trotzdem.
+Gemischt mit `tools/klang/mischen.py`.
+
+| Klang | Aufnahme | Urheber |
+| --- | --- | --- |
+| Treffer, Blocks, Stürze | [12 wet towel hitting/falling/punching floor sounds](https://opengameart.org/content/12-wet-towel-hittingfallingpunching-floor-sounds) | siehe OpenGameArt |
+| Treffer | [37 hits/punches](https://opengameart.org/content/37-hitspunches) | Independent.nu / Ljudbank |
+| Treffer | [Punch](https://opengameart.org/content/punch) | qubodup |
+| Tiefbass, Schritte | [Impact Sounds](https://kenney.nl/assets/impact-sounds) | Kenney |
+| Luftzug | [Swishes Sound Pack](https://opengameart.org/content/swishes-sound-pack), [Swish - bamboo stick weapon swhoshes](https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes) | siehe OpenGameArt |
+| Männerstimmen | [Voice Clip Pack - Male Adventurer RPG](https://opengameart.org/content/voice-clip-pack-male-adventurer-rpg), [Male Grunt/Yelling sounds](https://opengameart.org/content/male-gruntyelling-sounds) | wolfwoot, HaelDB |
+| Frauenstimmen | [Female RPG Voice Starter Pack](https://opengameart.org/content/female-rpg-voice-starter-pack), [Female Warrior Cheer](https://opengameart.org/content/female-warrior-cheer) | cicifyre, siehe OpenGameArt |
+| Publikum (Grundrauschen) | [Crowd shouting/speaking ambience](https://opengameart.org/content/crowd-shoutingspeaking-ambience) | siehe OpenGameArt |
+| Applaus | [Applause in a large hall or church](https://opengameart.org/content/applause-in-a-large-hall-or-church), [Applause, enthusiastic, short](https://freesound.org/s/196091/) | siehe OpenGameArt, peridactyloptrix |
+| Jubel | [Crowd Cheer 1](https://freesound.org/s/267249/) | BerlinGameScene |
+| Raunen | [Crowd Oooh](https://freesound.org/s/324890/) | Adam_N |
+| Gong | [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx) | rubberduck |
+| Trommeln in der Musik | [VCSL](https://github.com/sgossner/VCSL) | Versilian Studios |

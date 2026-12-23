@@ -24,6 +24,15 @@ Ohne Werbung, ohne Tracking, ohne fremde Dienste.
 
 Am Handy: quer halten, links der Steuerkreis, rechts die Knöpfe.
 
+## Spielarten
+- **Turnier:** 6 Gürtel mit je drei Kämpfen (Viertelfinale, Halbfinale, Finale) gegen 18 Gegner mit eigenem Aussehen, eigener Stimme, eigenem Stil und steigender Stärke. Nach einer Niederlage wiederholst du nur diesen Kampf. Den verdienten Gürtel trägt deine Figur. Am Ende wartet der schwarze Gürtel.
+- **Freier Kampf:** Leicht, Mittel oder Schwer gegen den selbst eingestellten Gegner.
+- **Training:** in Ruhe üben.
+- **Aufgaben:** Jeder Kampf hat drei kleine Aufgaben. Gelöste Aufgaben bringen bei einem Sieg Sterne. 6, 14 und 24 Sterne öffnen neue Hallen (Freier Kampf, „Halle“).
+- **Zeitlupe:** Starke Kopftreffer, Niederschläge und der letzte Treffer werden wiederholt. Tippen oder eine Taste überspringt sie, abschaltbar in den Einstellungen.
+
+Der Spielstand liegt nur im Browser. Wer die Browserdaten löscht, löscht auch Gürtel und Sterne.
+
 ## Tipps
 - **Konter:** Nach einem Block oder einer Ausweichbewegung ist der nächste Tritt schneller.
 - **Perfekter Block:** Block erst im letzten Moment drücken. Das spart Kraft und öffnet ein längeres Konterfenster.
@@ -44,15 +53,19 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 
 ## Aufbau
 - `js/combat.js` Kampfregeln, `js/ai.js` Gegner (beides ohne Grafik, testbar mit Node)
-- `js/moves.js` Bewegungen, `js/rig.js` Skelett und Stoff, `js/body.js` Figuren
+- `js/turnier.js` Gegner, Gürtel, Aufgaben, Hallen
+- `js/moves.js` Bewegungen, `js/rig.js` Skelett und Aufzeichnung für die Zeitlupe, `js/post.js` Licht- und Bildeffekte (nur Grafik „Hoch“)
 - `js/face.js` Gesichter, `js/arena.js` Halle, `js/audio.js` Töne, `js/ui.js` Menüs
 - `tools/figur/` erzeugt die Kämpfer in `data/fig_*` (Python und Blender, nur zum Bauen nötig, nicht zum Spielen). Körperform, Gesicht und Mimik stammen aus MakeHuman (CC0, also frei nutzbar). Anzug, Ausrüstung, Haut und Texturen sind selbst berechnet, der Faltenwurf mit einer eigenen Stoffsimulation (`cloth.c`)
 - `js/figur.js` lädt die Kämpfer, `js/face.js` legt Hautton oder Foto auf den Kopf
+- `data/publikum.*` Zuschauer, gebaut mit `tools/figur/publikum.py`
+- `ton/` echte, frei nutzbare Aufnahmen (CC0), Herkunft in `ton/QUELLEN.md`, gemischt mit `tools/klang/mischen.py`
 - `lib/three.min.js` Three.js 0.188 (MIT-Lizenz, lokal)
 - `tests/` Prüfprogramme, z. B. `node tests/balance.mjs 200`
 
 ## Prüfen
 - `node tests/balance.mjs 200` Computer gegen Computer
+- `node tests/turnier.mjs` Schwierigkeitskurve des Turniers
 - `node tests/human.mjs` menschenähnliche Testspieler gegen die drei Stufen
 - `node tests/motion.mjs 10` Bewegungssprünge, rutschende Füße
 - `python3 tests/functional.py` Tasten, Touch, Ton, Menüs
@@ -61,16 +74,16 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 ## Bekannte Schwächen
 - Ein einziges Frontfoto zeigt keine Kopfseiten, Ohren oder Nasentiefe. Im vollen Profil ist die Ähnlichkeit nur ungefähr. Ein Lächeln auf dem Foto bleibt im Gesicht stehen, darum am besten mit geschlossenem Mund fotografieren.
 - Arme, Beine und Stoff können sich in engen Situationen kurz durchdringen.
-- Töne und Schreie sind künstlich erzeugt und klingen nicht wie echte Aufnahmen.
-- Die neuen Kämpfer sind auf echten Handys noch nicht getestet (Bildrate, Ladezeit). Es werden beim ersten Start etwa 5 MB geladen, am PC etwa 12 MB.
+- Die Geräusche wurden nur gemessen (Pegel, Aufbau), nicht mit Ohren geprüft.
+- Halle, Publikum und Spiegelungen sind auf echten Grafikkarten und Handys noch nicht getestet. Ruckelt es, senkt „Auto“ zuerst die Auflösung, dann die Effekte. Beim ersten Start werden am Handy etwa 7 MB geladen, am PC etwa 14 MB.
 - Gam-jeom gibt es nur für das Verlassen der Matte und für Passivität, nicht für alle Regelverstöße.
 
 Verlauf der Verbesserungen: siehe `PROTOKOLL.md`.
 
 ## Test-Checkliste
-1. PC: Kampf auf „Leicht“ spielen. Läuft es flüssig, reagieren die Tritte sofort?
+1. PC: Turnier starten und gegen Mila spielen. Läuft es flüssig, reagieren die Tritte sofort?
 2. PC: Ton an. Klingen Treffer, Schreie und Publikum gut oder störend?
 3. Kämpfer & Gesichter: Foto laden, Punkte setzen, speichern, Seite neu laden. Ist das Gesicht noch da?
 4. „Alle Fotos löschen“ drücken, neu laden. Ist es weg?
-5. Handy quer: Sind alle Knöpfe gut erreichbar, ruckelt etwas? Sonst Einstellungen, Grafik „Niedrig“.
+5. Handy quer: Turnier starten. Ist der Turnierplan lesbar, kommt nach einem starken Kopftreffer die Zeitlupe, lässt sie sich durch Tippen überspringen? Sind alle Knöpfe gut erreichbar, ruckelt etwas? Sonst Einstellungen, Grafik „Niedrig“.
 6. Handy: „Zum Startbildschirm hinzufügen“, Flugmodus an, Spiel starten.

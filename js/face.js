@@ -2,7 +2,7 @@
 import * as T from '../lib/three.min.js';
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
-export const SKINS=['#eec3a6','#d9a27e','#bb8660','#8f5f40','#5c3a27'];
+export const SKINS=['#eec3a6','#d9a27e','#bb8660','#8f5f40','#6e4833'];
 // Dünnplatten-Abbildung: legt gesetzte Punkte exakt aufeinander und biegt dazwischen weich
 function tps(src,dst){const n=src.length,N=n+3,A=[...Array(N)].map(()=>new Float64Array(N+2));const U=r2=>r2<1e-9?0:r2*Math.log(r2);
   for(let i=0;i<n;i++){for(let j=0;j<n;j++)A[i][j]=U((src[i][0]-src[j][0])**2+(src[i][1]-src[j][1])**2)+(i===j?.002:0);A[i][n]=A[n][i]=1;A[i][n+1]=A[n+1][i]=src[i][0];A[i][n+2]=A[n+2][i]=src[i][1];A[i][N]=dst[i][0];A[i][N+1]=dst[i][1]}

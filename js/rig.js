@@ -166,6 +166,9 @@ export class Rig{
   write(){if(this.lm)this.fig.legs?.(this.lm.L[0],this.lm.R[0],this.lm.L[1],this.lm.R[1]);const B=this.fig.bones;for(let i=0;i<this.n;i++){const s=this.S[i];B[i].matrixWorld.compose(this.P[i],this.Q[i],s===1?ONE:V(s,s,s))}
     // Stoffknochen mit Überbreite nur an Gelenken
   }
+  // Haltung sichern und wieder abspielen (Zeitlupen-Wiederholung)
+  snap(){const n=this.n,a=new Float32Array(n*8+4);for(let i=0;i<n;i++){const p=this.P[i],q=this.Q[i],o=i*8;a[o]=p.x;a[o+1]=p.y;a[o+2]=p.z;a[o+3]=q.x;a[o+4]=q.y;a[o+5]=q.z;a[o+6]=q.w;a[o+7]=this.S[i]}if(this.lm)a.set([...this.lm.L,...this.lm.R],n*8);return a}
+  play(a,b,k){const n=this.n,q=Q();for(let i=0;i<n;i++){const o=i*8;this.P[i].set(a[o]+(b[o]-a[o])*k,a[o+1]+(b[o+1]-a[o+1])*k,a[o+2]+(b[o+2]-a[o+2])*k);this.Q[i].set(a[o+3],a[o+4],a[o+5],a[o+6]).slerp(q.set(b[o+3],b[o+4],b[o+5],b[o+6]),k);this.S[i]=a[o+7]}const o=n*8;if(this.lm){this.lm.L=[a[o],a[o+1]];this.lm.R=[a[o+2],a[o+3]]}this.write()}
   pos(n){return this.P[this.id[n]]}
   // Oberflächenpunkt für Treffer: Mitte Weste bzw. Helmseite
   trunkPoint(from,out=V()){const c=this.P[this.id.chest].clone().lerp(this.P[this.id.spine],.45);const d=from.clone().sub(c);d.y=0;d.normalize();return out.copy(c).addScaledVector(d,.17)}

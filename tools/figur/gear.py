@@ -83,8 +83,8 @@ def parts(b,I):
         # Ohrmuschel: Ringe und Öffnungen
         r=np.hypot(x+.088,(y+.018));sd=z>.045
         d=smin(d,smax(r-.0335,z-.113,.006),.010);d+=.004*sd*G(r,.0345,.0022)
-        for q in range(6):a=q*np.pi/3;d=np.where(sd,smax(d,-np.maximum(np.hypot(x+.088-.0165*np.cos(a),y+.018-.0165*np.sin(a))-.0052,.104-z),.002),d)
-        d=np.where(sd,smax(d,-np.maximum(r-.0062,.104-z),.002),d)
+        for q in range(6):a=q*np.pi/3;d=np.where(sd,smax(d,-np.maximum(np.hypot(x+.088-.0142*np.cos(a),y+.018-.0142*np.sin(a))-.0044,.106-z),.002),d)
+        d=np.where(sd,smax(d,-np.maximum(r-.0050,.106-z),.002),d)
         for cx,cz in((-.070,.0),(-.115,.0),(-.02,.0),(-.075,.052),(-.115,.05)):d=np.where(y>.045,smax(d,-(np.hypot((x-cx)/2.2,z-cz)-.0048),.003),d)
         return smax(d,-(h-.004),.003)
     def hecol(P):

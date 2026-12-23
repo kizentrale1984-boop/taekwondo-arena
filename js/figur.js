@@ -11,13 +11,14 @@ export async function loadBody(sex,lod=0){
     for(const mat in by){
       const ps=by[mat],n=ps.reduce((s,p)=>s+p.n,0),ni=ps.reduce((s,p)=>s+p.ni,0),nm=Math.max(...ps.map(p=>p.morph?.length||0));
       const P=new Float32Array(n*3),N=new Int16Array(n*4),U=new Uint16Array(n*2),SI=new Uint8Array(n*4),SW=new Uint8Array(n*4),I=n>65535?new Uint32Array(ni):new Uint16Array(ni);
-      const MP=[...Array(nm)].map(()=>new Float32Array(n*3)),MN=[...Array(nm)].map(()=>new Float32Array(n*3));let v=0,q=0;
+      const KD=mat==='gear'?new Uint8Array(n):null,MP=[...Array(nm)].map(()=>new Float32Array(n*3)),MN=[...Array(nm)].map(()=>new Float32Array(n*3));let v=0,q=0;
       for(const p of ps){const a=new Uint16Array(buf,p.o[0],p.n*3);for(let i=0;i<p.n*3;i++)P[v*3+i]=p.lo[i%3]+a[i]/65535*p.sc;
         N.set(new Int16Array(buf,p.o[1],p.n*4),v*4);U.set(new Uint16Array(buf,p.o[2],p.n*2),v*2);SI.set(new Uint8Array(buf,p.o[3],p.n*4),v*4);SW.set(new Uint8Array(buf,p.o[4],p.n*4),v*4);
         const ix=p.i32?new Uint32Array(buf,p.o[5],p.ni):new Uint16Array(buf,p.o[5],p.ni);for(let i=0;i<p.ni;i++)I[q+i]=ix[i]+v;
         p.morph?.forEach(([s,o1,o2],j)=>{const d=new Int16Array(buf,o1,p.n*3),e=new Int8Array(buf,o2,p.n*3);for(let i=0;i<p.n*3;i++){MP[j][v*3+i]=d[i]/32767*s;MN[j][v*3+i]=e[i]/127*2}});
-        p.v0=v;v+=p.n;q+=p.ni}
+        if(mat==='gear'){const k=p.name==='belt'?1:p.name==='collar'?2:0;for(let i=0;i<p.n;i++)KD[v+i]=k}p.v0=v;v+=p.n;q+=p.ni}
       const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,4,true));g.setAttribute('uv',new T.BufferAttribute(U,2,true));g.setAttribute('skinIndex',new T.BufferAttribute(SI,4));g.setAttribute('skinWeight',new T.BufferAttribute(SW,4,true));g.setAttribute('rest',new T.BufferAttribute(P,3));
+      if(KD)g.setAttribute('kd',new T.BufferAttribute(KD,1));
       if(nm){g.morphTargetsRelative=true;g.morphAttributes.position=MP.map(a=>new T.BufferAttribute(a,3));g.morphAttributes.normal=MN.map(a=>new T.BufferAttribute(a,3))}
       g.setIndex(new T.BufferAttribute(I,1));g.boundingSphere=new T.Sphere(new T.Vector3(0,1,0),3);g.userData.names=ps[0].mnames;geos[mat]=g;
       if(mat==='gear'){let q0=0;for(const p of ps){if(p.name==='belt'){const h=g.clone();h.setIndex(new T.BufferAttribute(I.slice(q0,q0+p.ni),1));h.boundingSphere=g.boundingSphere;geos.beltR=h}q0+=p.ni}}}
@@ -34,7 +35,7 @@ float ns(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h
 // Feinstruktur (Gewebe, Leder) direkt im Shader; frag: Zusätze zur Farbe
 function patch(m,{h,freq=1000,amp=0,color='',pars='',light=''}){
   m.onBeforeCompile=s=>{
-    if(m.userData.team)s.uniforms.uTeam=m.userData.team;
+    if(m.userData.team){s.uniforms.uTeam=m.userData.team;s.uniforms.uBelt=m.userData.belt;s.uniforms.uKr=m.userData.kr;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float kd;varying float vKd;').replace('#include <begin_vertex>','#include <begin_vertex>\nvKd=kd;')}
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 rest;varying vec3 vRest;').replace('#include <begin_vertex>','#include <begin_vertex>\nvRest=rest;');
     let f=s.fragmentShader.replace('#include <common>','#include <common>\n'+NOISE+pars+(h?`float hgt(vec3 p){${h}}`:''));
     if(color)f=f.replace('#include <color_fragment>','#include <color_fragment>\n'+color);
@@ -56,8 +57,8 @@ export function makeFigure(body,o){
   const m={};
   const weave='vec3 q=p*1150.;return sin(q.x+q.z)*sin(q.y)*.55+ns(p*240.)*.5;';
   m.cloth=patch(S({color:ref?0xaec6e2:0xf4f3ef,...orm('cloth'),normalScale:nv(1.15),side:2,envMapIntensity:.75}),{h:q>1?weave:'',freq:1150,amp:.00018,color:AOC+`diffuseColor.rgb*=mix(vec3(.76,.77,.80),vec3(1.),smoothstep(.1,.85,aoC));`+(ref?'float hB=texture2D(aoMap,vAoMapUv).b;diffuseColor.rgb=mix(vec3(.018,.024,.045)*(.4+.6*aoC),diffuseColor.rgb,smoothstep(.4,.6,hB));':'')});
-  m.gear=patch(S({color:0xffffff,map:X.gear_a,...orm('gear'),envMapIntensity:.95}),{h:q>1?'return ns(p*620.)+.5*ns(p*1500.);':'',freq:620,amp:.00016,pars:'uniform vec3 uTeam;',color:`vec3 gO=texture2D(roughnessMap,vRoughnessMapUv).rgb;diffuseColor.rgb*=mix(vec3(1.),uTeam,smoothstep(.25,.75,gO.b));diffuseColor.rgb*=mix(vec3(.55),vec3(1.),smoothstep(.1,.9,gO.r));`});
-  m.gear.userData.team={value:new T.Color(TEAM[o.team]??TEAM.blue)};
+  m.gear=patch(S({color:0xffffff,map:X.gear_a,...orm('gear'),envMapIntensity:.95}),{h:q>1?'return ns(p*620.)+.5*ns(p*1500.);':'',freq:620,amp:.00016,pars:'uniform vec3 uTeam,uBelt,uKr;varying float vKd;',color:`vec3 gO=texture2D(roughnessMap,vRoughnessMapUv).rgb;diffuseColor.rgb*=mix(vec3(1.),uTeam,smoothstep(.25,.75,gO.b));if(vKd>.5){float lq=clamp(dot(diffuseColor.rgb,vec3(.33))/.03,.5,1.4);float tp=step(.12,diffuseColor.r-diffuseColor.b);if(vKd<1.5)diffuseColor.rgb=mix(uBelt*lq,diffuseColor.rgb,tp*step(dot(uBelt,vec3(1.)),.05));else diffuseColor.rgb=uKr*lq;}diffuseColor.rgb*=mix(vec3(.55),vec3(1.),smoothstep(.1,.9,gO.r));`});
+  m.gear.userData.team={value:new T.Color(TEAM[o.team]??TEAM.blue)};m.gear.userData.belt={value:new T.Color(o.belt??0x0b0c10)};m.gear.userData.kr={value:new T.Color((o.belt??0x0b0c10)===0x0b0c10?0x0b0c10:0xe9e7e0)};
   m.skin=patch(S({color:0xffffff,...orm('skin'),normalScale:nv(1),envMapIntensity:.7}),{h:q>1?'return ns(p*900.)+.6*ns(p*2100.);':'',freq:900,amp:.00010,light:q>0?skinLight:''});
   m.limb=patch(S({color:0xd9a583,map:X.limb_a,aoMap:X.limb_o,roughnessMap:X.limb_o,roughness:1,envMapIntensity:.7}),{light:q>0?skinLight:'',color:'diffuseColor.rgb=diffuse*pow(sampledDiffuseColor.rgb*2.,vec3(2.2));'});
   m.eye=S({color:0xffffff,roughness:.09,envMapIntensity:1.1});

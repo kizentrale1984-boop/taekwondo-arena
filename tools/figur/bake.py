@@ -3,10 +3,10 @@ import numpy as np,numba as nb,xatlas,fast_simplification as fs,cv2
 from scipy.spatial import cKDTree
 import sdf
 def tri(F):return F if F.shape[1]==3 else np.concatenate([F[:,[0,1,2]],F[:,[0,2,3]]])
-def simplify(P,F,n):
+def simplify(P,F,n,agg=3):
     F=tri(F)
     if n>=len(F):return P.copy(),F.copy()
-    p,f=fs.simplify(P.astype('f'),F.astype(np.int32),target_count=int(n),agg=3);p=p.astype(float);f=f.astype(int)
+    p,f=fs.simplify(P.astype('f'),F.astype(np.int32),target_count=int(n),agg=agg);p=p.astype(float);f=f.astype(int)
     a=np.linalg.norm(np.cross(p[f[:,1]]-p[f[:,0]],p[f[:,2]]-p[f[:,0]]),axis=1);p,f,_=sdf.compact(p,f[a>1e-10]);return p,f
 def bary(P,F,Q,k=12,Qn=None):
     """nächster Punkt auf einem Dreiecksnetz: Dreieck und Gewichte"""

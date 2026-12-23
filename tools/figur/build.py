@@ -109,7 +109,7 @@ def smooth(v,F,n=2):
     L=sdf.laplace(F,len(v))
     for _ in range(n):v=.5*v+.5*(L@v)
     return v
-for k,(p,f) in dict(hose=(HA,F),jacke=(JA,JF),body=(BP,BF),**{o['name']:g for o,g in zip(O,gearS)}).items():AO[k]=smooth(AO[k],f)
+for k,(p,f) in dict(hose=(HA,F),jacke=(JA,JF),body=(BP,BF),**{o['name']:g for o,g in zip(O,gearS)}).items():AO[k]=smooth(AO[k],f,6 if k in('hose','jacke') else 2)
 # ---------- Export je Detailstufe
 def export(lod):
     k=[1,.42][lod];size=[2048,1024][lod];parts=[];tex={}
@@ -134,7 +134,7 @@ def export(lod):
         ids=np.full((sz,sz),-1,np.int32);ba=np.zeros((sz,sz,3),np.float32);base=0;NM=np.zeros((sz,sz,3),np.float32);NM[...,2]=1;AL=np.ones((sz,sz,3),np.float32);OR=np.ones((sz,sz,3),np.float32)
         for (nm,(p,f,w,mo),(hp,hf)),(vm,uf,uv) in zip(ms,at):
             q=p[vm];N0=sdf.normals(p,f);n=N0[vm];ids[:]=-1;bake.raster(uv,uf,sz,ids,ba);y,x=np.where(ids>=0);t=ids[y,x];B=ba[y,x].astype(float);B=np.clip(B,0,1);B/=B.sum(1)[:,None];tx=(q[uf[t]]*B[:,:,None]).sum(1);tn=(n[uf[t]]*B[:,:,None]).sum(1);tn/=np.linalg.norm(tn,axis=1)[:,None]+1e-9
-            HNn=sdf.normals(hp,hf);d,i=bake.cKDTree(hp).query(tx,6,workers=2);ok=(HNn[i]*tn[:,None]).sum(2)>.15;ww=ok/(d+.0009)**2+1e-9;ww/=ww.sum(1)[:,None];hn=(HNn[i]*ww[:,:,None]).sum(1);hn/=np.linalg.norm(hn,axis=1)[:,None]+1e-9
+            HNn=sdf.normals(hp,hf);d,i=bake.cKDTree(hp).query(tx,6,workers=2);ok=(HNn[i]*tn[:,None]).sum(2)>(.42 if gname=='cloth' else .15);ww=ok/(d+.0009)**2+1e-9;ww/=ww.sum(1)[:,None];hn=(HNn[i]*ww[:,:,None]).sum(1);bad=~ok.any(1);hn[bad]=tn[bad];hn/=np.linalg.norm(hn,axis=1)[:,None]+1e-9
             T,Bt=bake.tangent(q,tn,uv,uf,t);NM[y,x]=bake.encode(T,Bt,tn,hn);a=(AO['hoseB' if 0 else nm][i]*ww).sum(1);OR[y,x,0]=a;OR[y,x,1]=.95;OR[y,x,2]=float(nm=='jacke')
             if gname=='gear':
                 o=next(o for o in O if o['name']==nm);C,tm,r=o['col'](tx);AL[y,x]=C;OR[y,x,1]=r;OR[y,x,2]=tm

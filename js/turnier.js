@@ -1,0 +1,25 @@
+// Turnier: 6 Gürtel, je drei Kämpfe. Dazu kleine Herausforderungen, die Sterne bringen und Arenen freischalten.
+import {LEVELS} from './ai.js';
+export const BELTS=[['Weiß',0xf1efe8],['Gelb',0xf0c419],['Grün',0x1f8a45],['Blau',0x1a56c4],['Rot',0xc41a22],['Rot mit schwarzer Spitze',0x7d0d12],['Schwarz, 1. Dan',0x0b0c10]].map(([name,c])=>({name,c}));
+export const STAGES=['Viertelfinale','Halbfinale','Finale'];
+// name, Geschlecht, Haut 0–4, Haare, Stil, Stimme, Gesichtsform [Breite, Nase, Mund], ein Satz
+const O=[
+ ['Mila','f',0,0x8a5a2a,'allround',0,[1.02,1,1],'Heute ihr erster Wettkampf, genau wie bei dir.'],['Jonas','m',0,0x3a2616,'druck',1,[.97,1.05,1],'Stürmt gern los und vergisst dabei die Deckung.'],['Aylin','f',1,0x120c0a,'technik',1,[.98,.96,1.03],'Übt seit Wochen den Tritt zum Kopf.'],
+ ['Tarek','m',2,0x120c0a,'allround',0,[1.04,1.08,.98],'Ruhig, freundlich, aber zäh.'],['Lena','f',0,0xc79a5a,'konter',2,[1,1,1],'Wartet, bis du einen Fehler machst.'],['Minho','m',1,0x0d0a09,'technik',2,[1.03,.94,1],'Seine Drehtritte kommen aus dem Nichts.'],
+ ['Zoe','f',3,0x0d0a09,'druck',1,[1.03,.97,1.05],'Lässt dir keine Sekunde zum Atmen.'],['Emil','m',0,0xb98a4e,'konter',1,[.95,1.06,1.02],'Blockt alles und schlägt sofort zurück.'],['Sora','f',1,0x0d0a09,'technik',0,[1.01,.93,.98],'Hessenmeisterin mit gefürchtetem Naeryo Chagi.'],
+ ['Kofi','m',4,0x0a0808,'druck',0,[1.05,1.02,1.04],'Riesige Reichweite, noch größerer Wille.'],['Ines','f',2,0x1c110b,'allround',2,[.97,1.04,1],'Kann alles, und zwar gleich gut.'],['Viktor','m',0,0x2b1c12,'konter',2,[.94,1.1,.97],'Eiskalt. Ein Fehler reicht ihm.'],
+ ['Amara','f',4,0x0a0808,'technik',1,[1.04,.98,1.05],'Trifft den Kopf aus jeder Lage.'],['Rafael','m',2,0x120c0a,'druck',1,[1.01,1.03,1],'Südeuropas Nummer eins im Angriff.'],['Hana','f',1,0x0d0a09,'konter',0,[.99,.94,1],'Liest deine Gewohnheiten nach zwei Tritten.'],
+ ['Darius','m',3,0x0a0808,'technik',2,[1.05,1,1.02],'Sein Dwit Huryeo entscheidet Finalkämpfe.'],['Yuna','f',1,0x0d0a09,'druck',2,[1.02,.95,.98],'Zweifache Siegerin dieses Turniers.'],['Meister Baek','m',1,0x8d9096,'allround',0,[1.02,1.04,1.02],'Dein eigener Trainer. Er kennt jeden deiner Tritte.']];
+const mix=(a,b,t)=>Object.fromEntries(Object.keys(a).map(k=>[k,typeof a[k]==='number'?a[k]+(b[k]-a[k])*t:a[k]]));
+export function opponent(belt,stage){const n=Math.min(17,belt*3+stage),[name,sex,skin,hair,style,voice,f,text]=O[n],t=n===17?.96:n/17*.88;let L=t<.5?mix(LEVELS.leicht,LEVELS.mittel,t*2):mix(LEVELS.mittel,LEVELS.schwer,(t-.5)*2);if(n===0)L={...L,defend:.08,aggr:.085};
+  return{name,sex,skin,hair,style,voice,face:f,text,level:L,belt:n===17?6:Math.min(6,belt+(stage===2?1:0)),n}}
+// Herausforderungen: g = Zähler aus dem Kampf, need = Ziel
+const Z=n=>['','einmal','zweimal','dreimal'][n]||n+'-mal';
+export const TASKS={
+  kopf:{t:n=>`Triff ${Z(n)} den Kopf`,n:[1,2,3]},perfekt:{t:n=>`Blocke ${Z(n)} perfekt`,n:[1,2,3]},konter:{t:n=>n>1?`Lande ${n} Konter`:'Lande einen Konter',n:[1,2,4]},kombi:{t:n=>n>1?`Lande ${n} Kombinationen`:'Lande eine Kombination',n:[1,2,3]},dreh:{t:n=>`Triff ${Z(n)} mit einem Drehtritt`,n:[1,2,3]},aus:{t:n=>`Weiche ${n} Tritten aus`,n:[2,3,5]},
+  sauber:{t:()=>'Gewinne ohne Gam-jeom',n:[1],end:true},glatt:{t:()=>'Gewinne ohne Rundenverlust',n:[1],end:true}};
+export function pickTasks(diff,seed){const k=Object.keys(TASKS);let s=seed*9301+49297;const r=()=>(s=(s*9301+49297)%233280)/233280,o=[];while(o.length<3){const x=k[r()*k.length|0];if(!o.some(q=>q.k===x))o.push({k:x,need:TASKS[x].n[Math.min(TASKS[x].n.length-1,diff)],g:0,done:false})}return o.map(q=>({...q,text:TASKS[q.k].t(q.need)}))}
+export const ARENAS={klassik:{name:'Klassik',stars:0,inn:'#12458f',out:'#861620',led:['#08245f','#0b46b0','#6d0e1c','#b3131b','#08245f'],beam:[0x8fb6ff,0xfff4e4],strip:0x3d8bff},
+  tiger:{name:'Tigerhalle',stars:6,inn:'#1d5a3c',out:'#8a4a10',led:['#0b3a22','#167a42','#8a4305','#e07a12','#0b3a22'],beam:[0xffc887,0xfff4e4],strip:0xff9a3d},
+  nacht:{name:'Nachtkampf',stars:14,inn:'#232842',out:'#4a1658',led:['#1b0b45','#4a1fd0','#0b7f9c','#c01f8c','#1b0b45'],beam:[0xb48cff,0x6fe6ff],strip:0xc05cff},
+  gold:{name:'Goldfinale',stars:24,inn:'#1a1c22',out:'#7a5a14',led:['#1a1408','#6d5214','#c4952a','#6d5214','#1a1408'],beam:[0xffd98a,0xfff4e4],strip:0xffc23d}};

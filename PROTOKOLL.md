@@ -32,3 +32,4 @@ Start (Befehl `date`): 2026-12-23 12:37:23
 | 14:31 | Treffer drehen Kopf und Oberkörper in Trittrichtung | Bewegung 9 |
 | 15:06 | Dritte Feinabstimmung übernommen (28 Minuten Rechenzeit, nur noch kleiner Gewinn), Schlussprüfung: Bedienung 47 von 47, Dauertest 30 Kämpfe, Modelle, Offline-Start | Bewegung 9, Grafik 9, Gesichter 8, Spielgefühl 8, Balance 9, Bedienung 9, Stabilität 9. Phase hier angehalten, Rückfrage an Marco |
 | 17:04 | Grafik-Etappe 1: völlig neue Kämpfer mit echter Anatomie, simuliertem Faltenwurf, neuer Ausrüstung, Mimik und Blickrichtung | Kämpfer 8, Halle und Publikum weiter 5 |
+| 18:23 | Halle mit Publikum und Spiegelung, echte Geräusche, Zeitlupe, Turnier mit 18 Gegnern, Gürtel, Aufgaben, Hallen | functional 54 ok, soak 12 Kämpfe ohne Fehler, Speicher stabil |
