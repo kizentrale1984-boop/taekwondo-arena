@@ -37,7 +37,7 @@ export class Rig{
     this.sp=[];for(const S of'LR'){const sd=r('foot'+S).clone().sub(r('shin'+S)).normalize();this.sp.push(['hem'+S,'shin'+S,new Spring(sd.clone().multiplyScalar(.25),{k:900,d:13,g:3,max:.42})]);const ad=r('hand'+S).clone().sub(r('farm'+S)).normalize();this.sp.push(['cuff'+S,'farm'+S,new Spring(ad.multiplyScalar(.2),{k:900,d:14,g:3,max:.4})]);
       this.sp.push(['belt1'+S,'hips',new Spring(V(.01,-.12,S==='L'?-.02:.02),{k:60,d:3.2,g:22,max:1.5})]);this.sp.push(['belt2'+S,'belt1'+S,new Spring(V(0,-.12,S==='L'?-.01:.01),{k:40,d:3,g:22,max:1.2})])}
     this.sp.push(['flapF','hips',new Spring(V(.02,-.2,0),{k:300,d:9,g:3,max:.45})],['flapB','hips',new Spring(V(-.02,-.2,0),{k:300,d:9,g:3,max:.5})]);
-    if(b.sex==='f')this.sp.push(['pony1','head',new Spring(V(-.06,-.08,0),{k:160,d:5,g:9,max:.8})],['pony2','pony1',new Spring(V(-.015,-.11,0),{k:60,d:3.6,g:14,max:.9})],['pony3','pony2',new Spring(V(0,-.12,0),{k:40,d:3.2,g:14,max:.9})]);
+    if(b.sex==='f')this.sp.push(['pony1','head',new Spring(r('pony2').clone().sub(r('pony1')),{k:160,d:5,g:9,max:.8})],['pony2','pony1',new Spring(r('pony3').clone().sub(r('pony2')),{k:60,d:3.6,g:14,max:.9})],['pony3','pony2',new Spring(V(-.005,-.13,0),{k:40,d:3.2,g:14,max:.9})]);
   }
   reset(){for(const S of'LR')this.feet[S].init=false;this.sp.forEach(s=>s[2].p=null);this.key='';this.imp.set(0,0,0);this.impV.set(0,0,0)}
   // Treffer-Impuls (Richtung im Kämpferraum)
@@ -115,6 +115,7 @@ export class Rig{
     // Kopf nicht weiter als 80 Grad gegen die Brust drehen
     const rel=qCh.clone().invert().multiply(qH);const an=2*Math.acos(clamp(Math.abs(rel.w),0,1));if(an>1.45)qH.copy(qCh).slerp(qCh.clone().multiply(rel),1.45/an);
     const qN=qCh.clone().slerp(qH,.5);set('neck',at('neck','chest'),qN);set('head',at('head','neck'),qH);
+    for(const S of'LR'){const p=at('eye'+S,'head'),q=qH.clone();if(o.look){const v=o.look.clone().sub(p).applyQuaternion(qH.clone().invert());const y=clamp(Math.atan2(-v.z,v.x),-.45,.45),z=clamp(Math.atan2(v.y,Math.hypot(v.x,v.z)),-.3,.3);(this.gz??=V()).lerp(V(0,y,z),Math.min(1,dt*(S==='L'?14:0)));q.multiply(Q().setFromEuler(new T.Euler(0,this.gz.y,this.gz.z,'YZX')))}set('eye'+S,p,q)}
     // --- Beine
     for(const S of'LR'){const q=S==='L'?-1:1,w=wf[S],kw=ss(0,1,w.kw),H=hj[S].add(pel),l1=this.len['th'+S],l2=this.len['sh'+S];
       let th=V(),sh=V(),kn=V(),fq=footQ[S];
@@ -137,11 +138,11 @@ export class Rig{
       let tp=R('toe'+S).clone().sub(R('foot'+S)).applyQuaternion(qF).add(An);if(kw>0&&tp.y<.024){qF.slerp(Q().setFromAxisAngle(UP,-w.F.yaw*D),clamp((.024-tp.y)/.05,0,1));tp=R('toe'+S).clone().sub(R('foot'+S)).applyQuaternion(qF).add(An)}set('foot'+S,An,qF);const flat=Q().setFromAxisAngle(UP,-w.F.yaw*D);
       const tq=flat.slerp(qF.clone().multiply(Q().setFromAxisAngle(V(0,0,1),(this.tech==='ap'?.7:-.15))),kw*ss(.03,.13,tp.y));set('toe'+S,tp,tq);
       const qHh=qPel.clone().slerp(qT,.5);set('hHip'+S,H,qHh);const qK=qT.clone().slerp(qS,.5);
-      set('hKnee'+S,K,qK);this.S[I['hKnee'+S]]=1+.12*(1-y01(th.dot(sh)));
+      set('hKnee'+S,K,qK);this.S[I['hKnee'+S]]=1+.05*(1-y01(th.dot(sh)));{const bend=Math.acos(clamp(th.dot(sh),-1,1)),up=Math.acos(clamp(-th.dot(t1.set(0,1,0).applyQuaternion(qPel)),-1,1)),st=1-ss(.12,.85,bend),e=ss(.55,1.35,up);(this.lm??={})[S]=[st*(1-e),st*e]}
       this.ends??={};this.ends[S]=An.clone().addScaledVector(sh,.06);}
     // --- Arme
     for(const S of'LR'){const q=S==='L'?-1:1,ua=this.len['ua'+S],fa=this.len['fa'+S],Ch=PP[I.chest];
-      const hand=V(c[C[S+'hx']],c[C[S+'hy']],c[C[S+'hz']]);hand.y+=bo*.012*bw2;hand.x+=Math.sin(this.phase+q)*.008*bw2;const base=V(-.01,R('uarm'+S).y-R('chest').y,0);const tar=hand.multiplyScalar(this.s).add(base).applyQuaternion(qCh).add(Ch);tar.y=Math.max(tar.y,.06);
+      const hand=V(c[C[S+'hx']],c[C[S+'hy']],c[C[S+'hz']]);hand.y+=bo*.012*bw2;hand.x+=Math.sin(this.phase+q)*.008*bw2+.055*clamp(1.6-Math.abs(hand.z)*2.2,0,1);const base=V(-.01,R('uarm'+S).y-R('chest').y,0);const tar=hand.multiplyScalar(this.s).add(base).applyQuaternion(qCh).add(Ch);tar.y=Math.max(tar.y,.06);
       if(o.fist&&S===this.kick&&this.tech==='jirugi'&&A==='attack'){const ww=ss(.6,1,this.p)*(1-ss(1.6,2.1,this.p));const e=o.fist.clone().sub(tar);const m=e.length();if(m>.35)e.multiplyScalar(.35/m);tar.addScaledVector(e,ww)}
       const sh0=R('uarm'+S).clone().sub(R('chest')).applyQuaternion(qCh).add(Ch);
       // Schulter geht mit
@@ -158,16 +159,16 @@ export class Rig{
       set('hShoulder'+S,Sh,qC.clone().slerp(qU,.5));set('hElbow'+S,El,qU.clone().slerp(qA,.5));this.S[I['hElbow'+S]]=1+.1*(1-y01(u.dot(fv)));this.hands??={};this.hands[S]=El.clone().addScaledVector(fv,fa+.07)}
     // --- Stoff
     const q0=Q();for(const[n,par,s]of this.sp){const p=at(n,par);let pq=QQ[I[par]];if(n==='flapF'||n[0]==='b'){ // Schoß und Gürtel weichen dem gehobenen Bein aus
-        const lift=S=>{const v=V(0,-1,0).applyQuaternion(QQ[I['thigh'+S]]).applyQuaternion(q0.copy(QQ[I.hips]).invert());return clamp(Math.atan2(v.x,-v.y),-.3,2)};if(par==='hips'){const l=Math.max(lift('L'),lift('R'),0);pq=pq.clone().multiply(Q().setFromAxisAngle(V(0,0,1),l*(n==='flapF'?.35:.55)))}}
+        const lift=S=>{const v=V(0,-1,0).applyQuaternion(QQ[I['thigh'+S]]).applyQuaternion(q0.copy(QQ[I.hips]).invert());return clamp(Math.atan2(v.x,-v.y),-.3,2)};if(par==='hips'){const l=Math.max(lift('L'),lift('R'),0),e=Math.max(0,l-.6);pq=pq.clone().multiply(Q().setFromAxisAngle(V(0,0,1),n==='flapF'?e*.45:n==='flapB'?e*.5:l*.95))}}
       const q=s.step(Math.min(dt,.05),p,pq,QQ[I[n]]);PP[I[n]].copy(p)}
     this.write();
   }
-  write(){const B=this.fig.bones;for(let i=0;i<this.n;i++){const s=this.S[i];B[i].matrixWorld.compose(this.P[i],this.Q[i],s===1?ONE:V(s,s,s))}
+  write(){if(this.lm)this.fig.legs?.(this.lm.L[0],this.lm.R[0],this.lm.L[1],this.lm.R[1]);const B=this.fig.bones;for(let i=0;i<this.n;i++){const s=this.S[i];B[i].matrixWorld.compose(this.P[i],this.Q[i],s===1?ONE:V(s,s,s))}
     // Stoffknochen mit Überbreite nur an Gelenken
   }
   pos(n){return this.P[this.id[n]]}
   // Oberflächenpunkt für Treffer: Mitte Weste bzw. Helmseite
-  trunkPoint(from,out=V()){const c=this.P[this.id.chest].clone().lerp(this.P[this.id.spine],.45);const d=from.clone().sub(c);d.y=0;d.normalize();return out.copy(c).addScaledVector(d,.15)}
-  headPoint(from,out=V()){const c=V(.01,.1,0).applyQuaternion(this.Q[this.id.head]).add(this.P[this.id.head]);const d=from.clone().sub(c);d.y*=.3;d.normalize();return out.copy(c).addScaledVector(d,.12)}
+  trunkPoint(from,out=V()){const c=this.P[this.id.chest].clone().lerp(this.P[this.id.spine],.45);const d=from.clone().sub(c);d.y=0;d.normalize();return out.copy(c).addScaledVector(d,.17)}
+  headPoint(from,out=V()){const c=V(-.005,.062,0).applyQuaternion(this.Q[this.id.head]).add(this.P[this.id.head]);const d=from.clone().sub(c);d.y*=.3;d.normalize();return out.copy(c).addScaledVector(d,.12)}
 }
 const y01=x=>clamp((x+1)/2,0,1);

@@ -1,7 +1,7 @@
 // Menüs, Anzeigen und Foto-Editor
 import {TECH,TECHS,FPS} from './combat.js';
 import {LEVELS} from './ai.js';
-import {SKINS,CANON,saveFace,deleteFaces,deleteFace} from './face.js';
+import {SKINS,saveFace,deleteFaces,deleteFace} from './face.js';
 import {S,music,setVolume} from './audio.js';
 import {LABEL,touchDev} from './input.js';
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));

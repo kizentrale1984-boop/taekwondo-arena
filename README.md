@@ -46,7 +46,8 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - `js/combat.js` Kampfregeln, `js/ai.js` Gegner (beides ohne Grafik, testbar mit Node)
 - `js/moves.js` Bewegungen, `js/rig.js` Skelett und Stoff, `js/body.js` Figuren
 - `js/face.js` Gesichter, `js/arena.js` Halle, `js/audio.js` Töne, `js/ui.js` Menüs
-- `tools/build-body.mjs` erzeugt die 3D-Körper in `data/`
+- `tools/figur/` erzeugt die Kämpfer in `data/fig_*` (Python und Blender, nur zum Bauen nötig, nicht zum Spielen). Körperform, Gesicht und Mimik stammen aus MakeHuman (CC0, also frei nutzbar). Anzug, Ausrüstung, Haut und Texturen sind selbst berechnet, der Faltenwurf mit einer eigenen Stoffsimulation (`cloth.c`)
+- `js/figur.js` lädt die Kämpfer, `js/face.js` legt Hautton oder Foto auf den Kopf
 - `lib/three.min.js` Three.js 0.188 (MIT-Lizenz, lokal)
 - `tests/` Prüfprogramme, z. B. `node tests/balance.mjs 200`
 
@@ -54,15 +55,14 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - `node tests/balance.mjs 200` Computer gegen Computer
 - `node tests/human.mjs` menschenähnliche Testspieler gegen die drei Stufen
 - `node tests/motion.mjs 10` Bewegungssprünge, rutschende Füße
-- `node tests/holes.mjs` Löcher in den 3D-Modellen
 - `python3 tests/functional.py` Tasten, Touch, Ton, Menüs
 - `python3 tests/soak.py 60` Dauertest
 
 ## Bekannte Schwächen
-- Ein einziges Frontfoto zeigt keine Kopfseiten, Ohren oder Nasentiefe. Im vollen Profil ist die Ähnlichkeit nur ungefähr. Die Mimik des Fotos bleibt stehen, nur das Blinzeln ist ergänzt.
+- Ein einziges Frontfoto zeigt keine Kopfseiten, Ohren oder Nasentiefe. Im vollen Profil ist die Ähnlichkeit nur ungefähr. Ein Lächeln auf dem Foto bleibt im Gesicht stehen, darum am besten mit geschlossenem Mund fotografieren.
 - Arme, Beine und Stoff können sich in engen Situationen kurz durchdringen.
 - Töne und Schreie sind künstlich erzeugt und klingen nicht wie echte Aufnahmen.
-- Auf echten Handys nicht getestet (Bildrate, Touch-Gefühl).
+- Die neuen Kämpfer sind auf echten Handys noch nicht getestet (Bildrate, Ladezeit). Es werden beim ersten Start etwa 7 MB geladen, am PC etwa 12 MB.
 - Gam-jeom gibt es nur für das Verlassen der Matte und für Passivität, nicht für alle Regelverstöße.
 
 Verlauf der Verbesserungen: siehe `PROTOKOLL.md`.

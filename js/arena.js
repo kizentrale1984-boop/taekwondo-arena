@@ -7,7 +7,7 @@ export function buildArena(scene,renderer,q){
   const A={};const g=new T.Group();scene.add(g);
   scene.background=new T.Color(0x05070c);scene.fog=new T.FogExp2(0x070a12,.026);
   // Spiegelungen: kleine Studio-Umgebung
-  {const s=new T.Scene();s.background=new T.Color(0x0c1018);const b=(x,y,z,w,h,c,i)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(i),side:2}));m.position.set(x,y,z);m.lookAt(0,0,0);s.add(m)};b(0,8,0,9,5,0xffffff,5);b(8,5,3,3,4,0xcfe0ff,3);b(-8,5,-3,3,4,0xffe2c8,3);b(0,4,9,8,1.4,0xffffff,1.6);b(0,4,-9,8,1.4,0xaac8ff,1.6);const f=new T.Mesh(new T.PlaneGeometry(40,40),new T.MeshBasicMaterial({color:0x14305e}));f.rotation.x=-Math.PI/2;f.position.y=-1.4;s.add(f);const p=new T.PMREMGenerator(renderer);scene.environment=p.fromScene(s,.04).texture;scene.environmentIntensity=.42}
+  {const s=new T.Scene();s.background=new T.Color(0x0c1018);const b=(x,y,z,w,h,c,i)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(i),side:2}));m.position.set(x,y,z);m.lookAt(0,0,0);s.add(m)};b(0,8,0,9,5,0xffffff,5);b(8,5,3,3,4,0xcfe0ff,3);b(-8,5,-3,3,4,0xffe2c8,3);b(0,4,9,8,1.4,0xffffff,1.6);b(0,4,-9,8,1.4,0xaac8ff,1.6);const f=new T.Mesh(new T.PlaneGeometry(40,40),new T.MeshBasicMaterial({color:new T.Color(0x56698f).multiplyScalar(.95)}));f.rotation.x=-Math.PI/2;f.position.y=-1.4;s.add(f);const p=new T.PMREMGenerator(renderer);scene.environment=p.fromScene(s,.04).texture;scene.environmentIntensity=.42}
   // --- Matte
   const M=1024*(q>0?2:1),W=13;const px=v=>(v/W+.5)*M;
   const mat=cv(M,M,(c)=>{const poly=(r,f)=>{c.beginPath();oct(r).forEach(([x,z],i)=>c[i?'lineTo':'moveTo'](px(x),px(z)));c.closePath();c.fillStyle=f;c.fill()};

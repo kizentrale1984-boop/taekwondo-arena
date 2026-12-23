@@ -1,6 +1,6 @@
 // Bewegungsprüfung ohne Grafik: Sprünge, rutschende Füße, Füße im Boden. node tests/motion.mjs [kämpfe]
 import fs from 'fs';import {Rig} from '../js/rig.js';import {Match,TECH} from '../js/combat.js';import {AI} from '../js/ai.js';import * as T from '../lib/three.min.js';
-const body=s=>{const m=JSON.parse(fs.readFileSync(new URL(`../data/body_${s}1.json`,import.meta.url)));const id={};m.bones.forEach((b,i)=>id[b.n]=i);return{bones:m.bones,id,s:m.s,sex:s}};
+const body=s=>{const m=JSON.parse(fs.readFileSync(new URL(`../data/fig_${s}1.json`,import.meta.url)));const id={};m.bones.forEach((b,i)=>id[b.n]=i);return{bones:m.bones,id,s:m.s,sex:s}};
 const fig=s=>{const b=body(s);return{body:b,bones:b.bones.map(()=>({matrixWorld:new T.Matrix4()}))}};
 const N=+process.argv[2]||3,W=['head','chest','hips','handL','handR','footL','footR','shinL','shinR','farmL','farmR'];const worst={},slide={n:0,s:0,big:0},under={n:0,min:1},hitErr={};
 for(let g=0;g<N;g++){const R=[new Rig(fig('m')),new Rig(fig('f'))],m=new Match({seed:g+3,introT:1,rest:1}),ai=[new AI(0,'schwer',g*3+1),new AI(1,'mittel',g*3+2)];const last=[{},{}],hh=[0,0];let k=0;
