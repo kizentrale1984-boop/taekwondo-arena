@@ -31,8 +31,17 @@ export async function loadBody(sex,lod=0){
             if(!ft&&t>.07){const g=1-.35*sm(.07,.15,t);for(let c=0;c<3;c++){const b=a[c]+(e[c]-a[c])/l*t;P[j+c]=b+(P[j+c]-b)*g}}
             if(ft&&t>.14)for(let c=0;c<3;c++){const ax=(e[c]-a[c])/l,q=P[j+c]-a[c]-ax*t;P[j+c]=a[c]+ax*.14+q*.7}}}
 p.v0=v;
-        // Hosensaum auf Knöchelhöhe: So sticht die Ferse nicht mehr durch den Stoff
-        if(p.name==='hose'){const cut=bp('footL')[1]*1.5;let k=q;for(let i=q;i<q+p.ni;i+=3){const a=I[i],b=I[i+1],c=I[i+2];if(P[a*3+1]<cut&&P[b*3+1]<cut&&P[c*3+1]<cut)continue;I[k++]=a;I[k++]=b;I[k++]=c}I.fill(I[q],k,q+p.ni);for(let i=v;i<v+p.n;i++)if(P[i*3+1]<cut)P[i*3+1]=cut-.004*Math.min(1,(cut-P[i*3+1])/.05)}
+        // Hosensaum auf Knöchelhöhe: So sticht die Ferse nicht mehr durch den Stoff. Sauberer Schnitt durch die Dreiecke, sonst franst der Saum beim Tritt aus
+        if(p.name==='hose'){const cut=bp('footL')[1]*1.5,hoch=i=>P[i*3+1]>=cut,alt=I.slice(q,q+p.ni),leer=[],E=new Map();for(let i=v;i<v+p.n;i++)if(!hoch(i))leer.push(i);
+          // neue Punkte auf den Kanten; sie nehmen die Plätze der weggeschnittenen ein, gerechnet wird aus Kopien
+          const K=A=>A.slice(v*(A.length/n),(v+p.n)*(A.length/n)),kP=K(P),kN=K(N),kU=K(U),kI=K(SI),kW=K(SW),kM=MP.map(K),kD=MN.map(K);let k=q;
+          const punkt=(o,u)=>{const e=o*65536*4+u,x=E.get(e);if(x!==undefined)return x;const s=leer.pop();if(s===undefined)return u;E.set(e,s);const a=o-v,b=u-v,t=(kP[a*3+1]-cut)/(kP[a*3+1]-kP[b*3+1]),m=(A,B,z)=>{for(let j=0;j<z;j++)A[s*z+j]=B[a*z+j]+(B[b*z+j]-B[a*z+j])*t};m(P,kP,3);m(N,kN,4);m(U,kU,2);MP.forEach((A,i)=>m(A,kM[i],3));MN.forEach((A,i)=>m(A,kD[i],3));
+            const w=new Map();for(let j=0;j<4;j++){w.set(kI[a*4+j],(w.get(kI[a*4+j])||0)+kW[a*4+j]*(1-t));w.set(kI[b*4+j],(w.get(kI[b*4+j])||0)+kW[b*4+j]*t)}const l=[...w].sort((x,y)=>y[1]-x[1]).slice(0,4),S=l.reduce((x,y)=>x+y[1],0);let rest=255;for(let j=0;j<4;j++){SI[s*4+j]=l[j]?.[0]||0;SW[s*4+j]=l[j]?Math.round(l[j][1]/S*255):0;rest-=SW[s*4+j]}SW[s*4]+=rest;return s},oben=new Uint8Array(p.n);for(let i=0;i<p.n;i++)oben[i]=hoch(v+i)?1:0;
+          for(let i=0;i<alt.length;i+=3){let a=alt[i],b=alt[i+1],c=alt[i+2];const z=oben[a-v]+oben[b-v]+oben[c-v];if(!z)continue;if(z===3){I[k++]=a;I[k++]=b;I[k++]=c;continue}
+            // so drehen, dass der einzelne Punkt vorn steht
+            while(oben[a-v]!==(z===1?1:0)||oben[b-v]!==oben[c-v])[a,b,c]=[b,c,a];
+            if(z===1){I[k++]=a;I[k++]=punkt(a,b);I[k++]=punkt(a,c)}else{const x=punkt(b,a),y=punkt(c,a);I[k++]=x;I[k++]=b;I[k++]=c;if(k+3<=q+p.ni){I[k++]=x;I[k++]=c;I[k++]=y}}}
+          I.fill(I[q],k,q+p.ni);for(const i of leer)P[i*3+1]=cut}
         v+=p.n;q+=p.ni}
       const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,4,true));g.setAttribute('uv',new T.BufferAttribute(U,2,true));g.setAttribute('skinIndex',new T.BufferAttribute(SI,4));g.setAttribute('skinWeight',new T.BufferAttribute(SW,4,true));g.setAttribute('rest',new T.BufferAttribute(P,3));
       if(KD)g.setAttribute('kd',new T.BufferAttribute(KD,1));
