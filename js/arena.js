@@ -27,7 +27,7 @@ float sd=cos(vS.y);vec3 lf=mix(vec3(.95,.90,.82),sd<0.?vec3(.30,.52,1.1):vec3(1.
 outgoingLight*=mix(.34,1.12,smoothstep(.30,1.02,vS.z));
 outgoingLight+=lf*uSk*(up2*ri*1.25+up2*up2*.13)*(.30+c0*2.2);
 outgoingLight+=c0*vec3(1.,.95,.86)*vS.x*uSk*(.35+.95*up2)*1.7;}`;
-export async function loadCrowd(){if(CROWD)return CROWD;const[m,b]=await Promise.all([fetch(new URL('publikum.json',base)).then(r=>r.json()),fetch(new URL('publikum.bin',base)).then(r=>r.arrayBuffer()),ladeLogo()]);
+export async function loadCrowd(){if(CROWD)return CROWD;const[m,b]=await Promise.all([HOLE('publikum.json').then(b=>JSON.parse(new TextDecoder().decode(b))),HOLE('publikum.bin'),ladeLogo()]);
   return CROWD=m.map(p=>{const V=i=>{const a=new Int16Array(b,p.o[i][0],p.n*3),f=new Float32Array(p.n*3);for(let k=0;k<f.length;k++)f[k]=a[k]/8000;return f},N=i=>{const n=new Int8Array(b,p.o[i][1],p.n*3).slice();for(let k=0;k<n.length;k+=3)if(Math.abs(n[k])+Math.abs(n[k+1])+Math.abs(n[k+2])<30)n[k+1]=127;return n};return{lod:p.lod,sex:p.sex,P:[0,1,2,3].map(V),N0:N(0),N3:N(3),c:new Uint8Array(b,p.c,p.n*2).slice(),I:new Uint16Array(b,p.i,p.ni).slice()}})}
 // Höhenbild -> Normalenbild
 function normalMap(c,k){const w=c.width,h=c.height,s=c.getContext('2d').getImageData(0,0,w,h).data,o=cv(w,h,()=>{}),g=o.getContext('2d'),d=g.createImageData(w,h),H=(x,y)=>s[(((y+h)%h)*w+(x+w)%w)*4];for(let y=0;y<h;y++)for(let x=0;x<w;x++){const nx=(H(x-1,y)-H(x+1,y))*k,ny=(H(x,y+1)-H(x,y-1))*k,l=1/Math.hypot(nx,ny,1),i=(y*w+x)*4;d.data[i]=(nx*l*.5+.5)*255;d.data[i+1]=(ny*l*.5+.5)*255;d.data[i+2]=(l*.5+.5)*255;d.data[i+3]=255}g.putImageData(d,0,0);return o}

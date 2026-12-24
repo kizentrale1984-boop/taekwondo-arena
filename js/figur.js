@@ -12,7 +12,7 @@ const HEAD=['skin','lash','teeth','tongue'];
 export async function loadBody(sex,lod=0){
   const k=sex+lod;if(cache[k])return cache[k];
   return cache[k]=(async()=>{
-    const [meta,buf]=await Promise.all([fetch(new URL(`fig_${k}.json`,base)).then(r=>r.json()),fetch(new URL(`fig_${k}.bin`,base)).then(r=>r.arrayBuffer())]);
+    const [meta,buf]=await Promise.all([HOLE(`fig_${k}.json`).then(b=>JSON.parse(new TextDecoder().decode(b))),HOLE(`fig_${k}.bin`)]);
     const by={};for(const p of meta.parts)(by[p.mat+(p.ref?'R':'')]??=[]).push(p);
     const geos={},bp3=x=>meta.bones.find(b=>b.n===x).pos;
     for(const mat in by){

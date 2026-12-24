@@ -87,6 +87,7 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - `js/vorspann.js` Vorspann beim Start mit Vereinslogo. Er läuft, während das Spiel lädt, lässt sich durch Tippen überspringen und kommt nach einem Neuladen nicht noch einmal
 - Den Namen ändern: `js/vorspann.js`, `js/ui.js` (Menü), `index.html` (Titel), `manifest.webmanifest`
 - `icon-verein-*.png` App-Symbole mit dem Logo der TG Nettetal, mit Zustimmung des Vereins
+- `js/vorab.js` lädt Figuren und Publikum als Erstes und gepackt (`data/*.bin.gz`). Nach jedem Bau der Figuren: `bash tools/figur/packen.sh`. Der Ton kommt nach den Figuren, der Schiedsrichter nach dem Menü
 - `js/combat.js` Kampfregeln, `js/ai.js` Gegner (beides ohne Grafik, testbar mit Node)
 - `js/bruch.js` Ablauf, Wertung und Stufen des Bruchtests (ohne Grafik), `js/bretter.js` Ständer, brechende Bretter, Splitter
 - `js/teilen.js` malt das Ergebnisbild, `G.foto` in `js/main.js` zeichnet die Figur dafür
@@ -129,6 +130,7 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - `node tests/gesicht.mjs` Lage und Form beim Gesichtsscan, `python3 tests/scan.py` Scan mit nachgestellter Kamera (Bilder der eigenen Modellköpfe)
 - `node tests/bruch.mjs` Bruchtest: Wertung und Schwierigkeit, `python3 tests/bruch.py` im Browser
 - `python3 tests/teilen.py` Ergebnis teilen
+- `python3 tests/laden.py` erster Start, gepackte Dateien, Ausweichwege
 - `python3 tests/functional.py` Tasten, Touch, Ton, Menüs
 - `python3 tests/soak.py 60` Dauertest
 
@@ -156,7 +158,7 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - Arme, Beine und Stoff können sich in engen Situationen kurz durchdringen. Beine nur noch selten (rund 0,1 % der Kampfbilder), meist wenn beide gleichzeitig treten.
 - Die Geräusche wurden beim Bauen nur gemessen (Pegel, Aufbau). Nach der Hörprobe vom 24.12.2026 sind Frauenschrei, Publikum, Kampfmusik, Gong und Signalton nur „geht so“, die neuen Männerschreie hat noch niemand angehört.
 - Der Ton zum Vorspann spielt nur, wenn der Browser Ton vor dem ersten Tippen erlaubt. Beim ersten Besuch bleibt er meist stumm.
-- Halle, Publikum und Spiegelungen sind auf echten Grafikkarten und Handys noch nicht getestet. Ruckelt es, senkt „Auto“ zuerst die Auflösung, dann die Effekte. Beim ersten Start werden am Handy etwa 7 MB geladen, am PC und auf Grafik „Hoch“ etwa 15 MB, auf „Ultra“ etwa 25 MB.
+- Halle, Publikum und Spiegelungen sind auf echten Grafikkarten und Handys noch nicht getestet. Ruckelt es, senkt „Auto“ zuerst die Auflösung, dann die Effekte. Bis zum Menü lädt das Handy beim ersten Start etwa 4,7 MB (vorher 8,4), auf Grafik „Hoch“ etwa 9,7 MB (vorher 16,9), danach folgen rund 2 bis 3 MB im Hintergrund.
 - Gam-jeom gibt es nur für das Verlassen der Matte und für Passivität, nicht für alle Regelverstöße.
 
 Verlauf der Verbesserungen: siehe `PROTOKOLL.md`.

@@ -1,8 +1,9 @@
 // Ton: echte Aufnahmen (CC0, siehe ton/QUELLEN.md), gemischt mit Hall, Raumklang und weicher Begrenzung.
 let vorlauf=0,ac,out,sfx,rev,crowdG,crowdT=.03,vol=.8,pos={},len={},B={},ready=false,mus=null,want=null,last={};
 const R=Math.random,base=new URL('../ton/',import.meta.url),FILES=['klang','menge','jubel','beifall','raunen','menue','kampf'];
-// Dateien schon beim Laden der Seite holen, entpackt wird beim ersten Tippen
-const raw=Promise.all([fetch(new URL('klang.json',base)).then(r=>r.json()).then(j=>pos=j),fetch(new URL('laenge.json',base)).then(r=>r.json()).then(j=>len=j),...FILES.map(n=>fetch(new URL(n+'.mp3',base)).then(r=>r.arrayBuffer()).then(b=>[n,b]))]).then(a=>a.slice(2)).catch(()=>[]);
+// Der Ton kommt nach den Figuren (js/main.js ruft tonLaden), sonst nimmt er ihnen beim ersten Start die Leitung weg. Entpackt wird beim ersten Tippen
+let freigabe;const darf=new Promise(r=>freigabe=r);export const tonLaden=()=>freigabe();
+const raw=darf.then(()=>Promise.all([fetch(new URL('klang.json',base)).then(r=>r.json()).then(j=>pos=j),fetch(new URL('laenge.json',base)).then(r=>r.json()).then(j=>len=j),...FILES.map(n=>fetch(new URL(n+'.mp3',base)).then(r=>r.arrayBuffer()).then(b=>[n,b]))])).then(a=>a.slice(2)).catch(()=>[]);
 export function initAudio(){if(ac){if(ac.state==='suspended')ac.resume();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();
   out=ac.createGain();out.gain.value=vol;const comp=ac.createDynamicsCompressor();comp.threshold.value=-10;comp.ratio.value=3.5;comp.attack.value=.004;comp.release.value=.16;
   const sc=ac.createWaveShaper(),cu=new Float32Array(2049);for(let i=0;i<2049;i++){const x=(i-1024)/1024*3;cu[i]=Math.tanh(x*.9)*.96}sc.curve=cu;const pg=ac.createGain();pg.gain.value=1/3;out.connect(comp).connect(pg).connect(sc).connect(ac.destination);
@@ -20,7 +21,7 @@ export const crowdLevel=(v,t=.8)=>{crowdT=v;if(ac)crowdG.gain.setTargetAtTime(v*
 let px=0,rate=1;export const at=(x,r=1)=>{px=Math.max(-1,Math.min(1,x));rate=r};
 // Klangsätze: „alt“ steckt in klang.mp3, „knackig“ und „wuchtig“ sind neue Mischungen, „kurz“ und „lang“ neue Kampfschreie der Männer. Je Gruppe wählbar, Voreinstellung in js/hoerprobe.js, geladen wird nur, was gebraucht wird
 const GRUPPE={weste:'treffer',leicht:'treffer',kopf:'treffer',block:'treffer',zug:'luft',schwer:'luft',schritt:'matte',sturz:'matte',km0_:'schrei',km1_:'schrei',km2_:'schrei',holz:'holz',klopf:'holz'},wahl={holz:'alt',treffer:'alt',luft:'alt',matte:'alt',schrei:'alt'},SATZ={};
-const hole=n=>SATZ[n]??=Promise.all([fetch(new URL(`klang_${n}.json`,base)).then(r=>r.json()),fetch(new URL(`klang_${n}.mp3`,base)).then(r=>r.arrayBuffer())]).then(([p,b])=>({p,b})).catch(e=>{delete SATZ[n];throw e});
+const hole=n=>SATZ[n]??=darf.then(()=>Promise.all([fetch(new URL(`klang_${n}.json`,base)).then(r=>r.json()),fetch(new URL(`klang_${n}.mp3`,base)).then(r=>r.arrayBuffer())])).then(([p,b])=>({p,b})).catch(e=>{delete SATZ[n];throw e});
 const offen=async n=>{const q=await hole(n);if(!ac||q.d)return q;q.d=await ac.decodeAudioData(q.b.slice(0));const x=q.d.getChannelData(0);let i=0;while(i<9e3&&Math.abs(x[i])<.12)i++;q.v=Math.max(0,i/q.d.sampleRate-Object.values(q.p)[0][0]-.0015);SATZ[n].da=q;return q};
 export function setKlang(g,n){if(!(g in wahl))return Promise.resolve();wahl[g]=n;return n==='alt'?Promise.resolve():offen(n).catch(()=>{})}
 const neu=g=>wahl[g]!=='alt'&&SATZ[wahl[g]]?.da?wahl[g]:null;

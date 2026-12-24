@@ -6,7 +6,7 @@ import {AI,LEVELS} from './ai.js';
 import {BELTS,opponent,pickTasks,ARENAS,ANZUEGE,offen,rekorde,stufe,nachRunde,tagesaufgabe,TAGSTERNE} from './turnier.js';
 import {logoBild,buildArena,loadCrowd,Effects,Confetti} from './arena.js';
 import {faceTexture,fitHead,eyeTexture,augeFein,SKINS,loadFace} from './face.js';
-import {initAudio,setKlang,S,at,cheer,crowdLevel,music,setVolume,suspend} from './audio.js';
+import {initAudio,tonLaden,setKlang,S,at,cheer,crowdLevel,music,setVolume,suspend} from './audio.js';
 import {moveFocus} from './gamepad.js';
 import {LESSONS} from './lektionen.js';
 import {schritt,neu as neueSchaerfe} from './schaerfe.js';
@@ -39,6 +39,8 @@ let R,scene,cam,arena,fx,post,ref;
 // „Weiche Bewegungen“ gilt auf allen Stufen und ist sofort umschaltbar
 const neuRig=f=>{const r=new Rig(f);r.weich=G.cfg.weich!==false;return r};
 G.setWeich=v=>{G.cfg.weich=v;G.save();for(const r of[...G.rigs,ref?.rig,...(G.coach||[]).map(c=>c.rig)])r?.setWeich(v)};
+// Schiedsrichter, auf stärkeren Geräten auch die Betreuer
+async function dazu(){if(G.q<1||ref)return;const fein=G.q>2||(G.q>1&&!touchDev()),b=fein?await body('m'):await loadBody('m',1),f=makeFigure(b,{skin:SKINS[1],hair:0x2a2320,referee:true,q:fein?G.q:Math.min(1,G.q)});if(fein)G.coach=await coaches(b);const r=faceTexture({skin:SKINS[1],body:b});f.mats.skin.map=r.tex;f.mats.limb.color.set(r.tone);f.mats.eye.map=eyeTexture();scene.add(f.group);ref=G.ref={fig:f,rig:neuRig(f),x:0,z:-2.3,face:-Math.PI/2,front:'L',vx:0,vz:0,st:100,act:'idle',t:0,dur:0,lastAtk:0,show:null,showT:0}}
 async function setup(){
   // Ab „Hoch“ glättet die Nachbearbeitung die Kanten selbst. Eine zweite Glättung der Leinwand wäre unsichtbar und kostet nur Zeit
   const direkt=G.q<2||(G.cfg.quality==='auto'&&!q.has('q'));
@@ -48,8 +50,9 @@ async function setup(){
   scene=G.scene=new T.Scene();cam=G.cam=new T.PerspectiveCamera(30,1,.1,60);
   load(20,'Baue die Halle …');await tick();await loadCrowd();arena=G.arena=buildArena(scene,R,G.q,G.cfg.arena,G.fein);fx=G.fx=new Effects(scene,G.fein);G.conf=new Confetti(scene,G.fein?900:G.q>0?260:120,G.fein);
   load(50,'Kämpfer ziehen den Dobok an …');await tick();for(const i of[0,1])try{G.faces[i]=await loadFace('p'+i)||null}catch{}
-  await Promise.all([G.setFighter(0),G.setFighter(1)]);
-  if(G.q>0){const fein=G.q>2||(G.q>1&&!touchDev()),b=fein?await body('m'):await loadBody('m',1),f=makeFigure(b,{skin:SKINS[1],hair:0x2a2320,referee:true,q:fein?G.q:Math.min(1,G.q)});if(fein)G.coach=await coaches(b);const r=faceTexture({skin:SKINS[1],body:b});f.mats.skin.map=r.tex;f.mats.limb.color.set(r.tone);f.mats.eye.map=eyeTexture();scene.add(f.group);ref=G.ref={fig:f,rig:neuRig(f),x:0,z:-2.3,face:-Math.PI/2,front:'L',vx:0,vz:0,st:100,act:'idle',t:0,dur:0,lastAtk:0,show:null,showT:0}}
+  await Promise.all([G.setFighter(0),G.setFighter(1)]);window.VORBILD=null;tonLaden();
+  // Schiedsrichter und Betreuer sieht man erst im Kampf: Sie kommen nach dem Menü dazu. Nur die Prüfprogramme warten darauf
+  if(q.has('test'))await dazu();
   if(G.q>1)post=G.post=new Post(R,G.q>2,G.q===2&&matchMedia('(pointer:coarse)').matches,G.fein);if(post)post.scharf=G.cfg.unscharf===false;
   size();addEventListener('resize',size);
 }
@@ -270,4 +273,5 @@ const skip=()=>{const m=G.match;if(G.replay){G.endReplay();return}if(G.cere){if(
 const wake=()=>{if(!G.au){G.au=true;initAudio();setVolume(G.cfg.vol);if(G.mode==='menu'&&G.cfg.music)music(true)}};
 addEventListener('pointerdown',e=>{if(e.target.id==='gl'||e.target.closest?.('#touch'))skip();const f=!G.au;initAudio();setVolume(G.cfg.vol);if(f){G.au=true;crowdLevel(.03);if(G.mode==='menu'&&G.cfg.music)music(true)}},{capture:true});
 addEventListener('keydown',e=>{if(!e.repeat&&e.code!=='Escape'&&G.input?.on)skip();if(!G.au){G.au=true;initAudio();setVolume(G.cfg.vol);if(G.mode==='menu'&&G.cfg.music)music(true)}},{capture:true});
-(async()=>{try{G.input=new Input();await setup();load(85,'Licht an …');await tick();UI.init(G);tastenInit(G);R.compile(scene,cam);G.frame(.016);G.draw();if(G.q>2)scene.traverse(o=>{for(const m of[o.material].flat())if(m&&!m.userData.v2){m.userData.v2=1;const k=m.customProgramCacheKey.bind(m);m.customProgramCacheKey=()=>k()+'|2';m.needsUpdate=true}});load(100,'Bereit');await window.VORSPANN?.ende;window.VORSPANN?window.VORSPANN.weg():$('load').remove();if(!q.has('test'))requestAnimationFrame(loop);UI.main();G.ready=true;if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){console.error(e);load(100,'Das Spiel konnte nicht starten: '+e.message+' – Unterstützt dein Browser WebGL 2?')}})();
+const zweit=()=>{if(G.q>2)scene.traverse(o=>{for(const m of[o.material].flat())if(m&&!m.userData.v2){m.userData.v2=1;const k=m.customProgramCacheKey.bind(m);m.customProgramCacheKey=()=>k()+'|2';m.needsUpdate=true}})};
+(async()=>{try{G.input=new Input();await setup();load(85,'Licht an …');await tick();UI.init(G);tastenInit(G);R.compile(scene,cam);G.frame(.016);G.draw();zweit();load(100,'Bereit');await window.VORSPANN?.ende;window.VORSPANN?window.VORSPANN.weg():$('load').remove();if(!q.has('test'))requestAnimationFrame(loop);UI.main();G.ready=true;setTimeout(async()=>{try{await dazu();R.compile(scene,cam);zweit()}catch(e){console.warn('Schiedsrichter fehlt',e)}G.voll=true},400);if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){console.error(e);load(100,'Das Spiel konnte nicht starten: '+e.message+' – Unterstützt dein Browser WebGL 2?')}})();
