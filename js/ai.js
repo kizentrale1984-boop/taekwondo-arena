@@ -3,8 +3,8 @@
 import {TECH,FPS,RING,noInput,rng} from './combat.js';
 export const LEVELS={
   leicht:{name:'Leicht',react:33,jit:11,think:32,defend:.14,counter:0.05,aggr:0.104,err:.46,spin:.04,feint:.02,range:.26,save:18,calm:115,combo:.05},
-  mittel:{name:'Mittel',react:25,jit:7,think:18,defend:0.47,counter:0.27,aggr:0.191,err:.21,spin:.10,feint:.08,range:.13,save:34,calm:117,combo:.22},
-  schwer:{name:'Schwer',react:18,jit:5,think:10,defend:0.8,counter:0.56,aggr:0.24,err:.06,spin:.13,feint:.15,range:.06,save:42,calm:54,combo:.42},
+  mittel:{name:'Mittel',react:28,jit:9,think:22,defend:0.39,counter:0.19,aggr:0.150,err:.29,spin:.07,feint:.06,range:.18,save:34,calm:117,combo:.15},
+  schwer:{name:'Schwer',react:19,jit:6,think:11,defend:0.74,counter:0.50,aggr:0.23,err:.08,spin:.13,feint:.14,range:.07,save:42,calm:60,combo:.38},
 };
 // Kampfstil: wird je Kampf ausgelost, damit sich der Gegner nicht immer gleich anfühlt
 export const STYLES={
