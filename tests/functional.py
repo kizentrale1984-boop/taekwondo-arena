@@ -102,4 +102,11 @@ with sync_playwright() as p:
         if soll:
             r=pg.evaluate("()=>{document.getElementById('ui').innerHTML='';G.start('demo',{seed:4,level:'schwer',quick:true});let bad=0,n=0;while(n++<2400&&G.match.phase!=='matchEnd'){G.frame(1/60);for(const g of G.rigs)for(const p of g.P)if(!(Math.abs(p.x)<9&&p.y>-.3&&p.y<4))bad++;for(const f of G.figs)for(let i=0;i<f.cloth.data.length;i+=61)if(!isFinite(f.cloth.data[i])||Math.abs(f.cloth.data[i])>2.01)bad++}G.draw();return[bad,n]}");chk(f'Ultra: Kampf läuft sauber {r}',r[0]==0)
         e=[x for x in pg.errs if 'script-src' not in x];chk(f'Keine Fehler {e[:2]}',not e);b.close()
+# Stoff: keine Wadenzacken in der Hose, gerader Hosensaum, glatte Säume nur auf „Ultra“ am PC
+with sync_playwright() as p:
+    for q in(3,1):
+        b,pg=open_page(p,f'index.html?test=1&q={q}',320,200);pg.wait_for_function('window.G&&G.ready',timeout=240000)
+        r=pg.evaluate("()=>G.figs.map(f=>{const B=f.body,bp=n=>B.bones[B.id[n]].pos,g=B.geos.limb,P=g.attributes.position.array,I=g.index.array,a=bp('footL'),e=bp('shinL'),l=Math.hypot(...e.map((x,i)=>x-a[i]));let hoch=0;for(const i of I){const y=P[i*3+1];if(y<.8*B.s&&y<bp('handL')[1]-.2)hoch=Math.max(hoch,(y-a[1]))}const c=B.geos.cloth,C=c.attributes.position.array,J=c.index.array,p=B.meta.parts.find(p=>p.name==='hose'),cut=a[1]*1.5;let min=9;for(const i of J)if(i>=p.v0&&i<p.v0+p.n)min=Math.min(min,C[i*3+1]);return[hoch,Math.abs(min-cut),!!f.cloth?.kern?.sa?.length,f.cloth?f.cloth.data.length/f.cloth.N.K:0,f.cloth?f.cloth.kern.data.length===f.cloth.data.length:true]})")
+        chk(f'Stufe {q}: Wade endet in der Hose ({max(x[0] for x in r)*100:.0f} cm)',all(x[0]<.15 for x in r));chk(f'Stufe {q}: Hosensaum gerade',all(x[1]<.001 for x in r));chk(f'Stufe {q}: glatte Säume und Stoffnormalen nur auf Ultra',all(x[2]==(q==3) and x[3]==(12 if q==3 else 8) and x[4] for x in r))
+        e=[x for x in pg.errs if 'script-src' not in x];chk(f'Keine Fehler {e[:2]}',not e);b.close()
 print(ok,'ok,',bad,'fehlen')
