@@ -29,5 +29,11 @@ with sync_playwright() as p:
         chk('Menü erscheint',warte(lambda:pg.evaluate(D) and 'KICK' in pg.inner_text('h1.kt'),120));chk('Vorspann danach weg',warte(lambda:pg.evaluate(P)=='weg',20));chk(f'keine Fehler {err}',not err)
         if not tipp:pg.reload();chk('Nach Neuladen steht das Bild sofort',warte(lambda:'fertig' in pg.evaluate(P),2) and warte(lambda:pg.evaluate(D),120))
         c.close()
+    b2=p.chromium.launch(args=["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist","--autoplay-policy=no-user-gesture-required"])
+    for wahl,soll in(('{}',True),('{"klang":{"vorspann":"aus"}}',False)):
+        c=b2.new_context(viewport={'width':480,'height':270});c.add_init_script("window.TON=[];const A0=Audio;window.Audio=function(u){const a=new A0(u);TON.push(a);return a};if(!localStorage.getItem('tkd-cfg'))localStorage.setItem('tkd-cfg','%s')"%wahl);pg=c.new_page();pg.goto(U);an=warte(lambda:pg.evaluate("TON.some(a=>!a.paused&&a.currentTime>.2)"),6);chk(f'Vorspann-Ton {"läuft von selbst mit" if soll else "bleibt aus, wenn abgewählt"}',an==soll)
+        if soll:pg.mouse.click(200,120);chk('Ton blendet nach dem Überspringen aus',warte(lambda:pg.evaluate("TON.every(a=>a.paused)"),25))
+        c.close()
+    b2.close()
     c=b.new_context(viewport={'width':480,'height':270},reduced_motion='reduce');pg=c.new_page();pg.goto(U);chk('Weniger Bewegung gewünscht: steht still',warte(lambda:'fertig' in pg.evaluate(P),3));b.close()
 print(ok,'ok,',fehl,'fehlen');sys.exit(fehl>0)

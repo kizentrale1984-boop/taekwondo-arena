@@ -10,8 +10,8 @@ const G=$('.vg');['#f4f2ea','#ffd23c','#2f9e57','#2467e0','#d8232f','#15161c'].f
 const q=new URLSearchParams(location.search),ruhig=matchMedia('(prefers-reduced-motion: reduce)').matches;let schon=false;try{schon=!!sessionStorage.getItem('vorspann');sessionStorage.setItem('vorspann','1')}catch{}
 let fertig,da=false;const ende=new Promise(r=>fertig=r),zeig=()=>{if(da)return;da=true;L.classList.add('los','fertig');fertig()},DAUER=4700;
 // Nach einem Neuladen (z. B. andere Grafikstufe) nicht noch einmal abspielen
-if(q.has('test')||schon||ruhig)zeig();else{// Ton nur, wenn er in der Hörprobe gewählt wurde und der Browser ihn vor dem ersten Tippen erlaubt
-  let ton=null;try{const c=JSON.parse(localStorage.getItem('tkd-cfg')||'{}');if(c.klang?.vorspann==='neu'&&(c.vol??.8)>0){ton=new Audio('ton/vorspann.mp3');ton.volume=Math.min(1,c.vol??.8);ton.preload='auto';ende.then(()=>{const t=setInterval(()=>{ton.volume=Math.max(0,ton.volume-.12);if(!ton.volume){ton.pause();clearInterval(t)}},60)})}}catch{}
+if(q.has('test')||schon||ruhig)zeig();else{// Ton nur, wenn er in der Hörprobe nicht abgeschaltet wurde und der Browser ihn vor dem ersten Tippen erlaubt
+  let ton=null;try{const c=JSON.parse(localStorage.getItem('tkd-cfg')||'{}');if((c.klang?.vorspann??'neu')==='neu'&&(c.vol??.8)>0){ton=new Audio('ton/vorspann.mp3');ton.volume=Math.min(1,c.vol??.8);ton.preload='auto';ende.then(()=>{const a=ton;if(!a)return;const t=setInterval(()=>{a.volume=Math.max(0,a.volume-.12);if(!a.volume){a.pause();clearInterval(t)}},60)})}}catch{}
   const los=()=>{if(L.classList.contains('los'))return;L.classList.add('los');ton?.play().catch(()=>{ton=null});setTimeout(zeig,DAUER)},b=$('.vs');b.complete&&b.naturalWidth?los():(b.onload=los,setTimeout(los,1200));
   const weiter=e=>{if(e.type==='keydown'&&(e.repeat||/^F\d|Control|Alt|Meta|Shift/.test(e.key)))return;zeig()};L.addEventListener('pointerdown',weiter);addEventListener('keydown',weiter);ende.then(()=>removeEventListener('keydown',weiter))}
 window.VORSPANN={ende,weg(){L.style.opacity=0;L.style.pointerEvents='none';setTimeout(()=>L.remove(),650)}}})();

@@ -50,7 +50,7 @@ Linker Stick bewegen, LT blocken, RB ausweichen, LB Finte. A Dollyo, B Dollyo zu
 - **Knöpfe zeigen, was geht:** Grün = der Tritt reicht, Gold = jetzt kontern, blass = zu müde. Am PC in der Tastenleiste, am Handy auf den Knöpfen.
 - **Serie und Endspurt:** Ab drei Treffern ohne Gegentreffer erscheint die Serie. In den letzten 10 Sekunden glüht der Rand. Beides ist nur Anzeige und ändert keine Regel.
 - **Dein Trainer:** Nach dem Kampf steht dort, was nicht geklappt hat, mit einem Knopf zur passenden Lektion.
-- **Hörprobe:** Einstellungen, „Klänge vergleichen“. Alte und neue Klänge anhören und auswählen. Voreingestellt sind die alten. Die Wahl gilt nur auf diesem Gerät.
+- **Hörprobe:** Einstellungen, „Klänge vergleichen“. Alte und neue Klänge anhören und auswählen. Voreingestellt: Treffer „Wuchtig“, Luftzug „Neu“, Schritte „Alt“, Kampfschrei Mann „Kurz“, Vorspann mit Ton (`STD` in `js/hoerprobe.js`, für den Vorspann auch in `js/vorspann.js`). Die Wahl gilt nur auf diesem Gerät.
 - **Vollbild:** Knopf im Menü und in der Pause, oder F11.
 
 Der Spielstand liegt nur im Browser. Wer die Browserdaten löscht, löscht auch Gürtel und Sterne.
@@ -108,7 +108,7 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - `js/mocap.js` echte Bewegungsaufnahmen für Ap Chagi, Dollyo Chagi, Yop Chagi, den Fauststoß und das Stehen, gebaut mit `tools/bewegung/bauen.py`. Quelle: CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu, laut Beschreibung frei nutzbar für Forschung und kommerzielle Projekte. „The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.“
 - `js/figur.js` lädt die Kämpfer, `js/face.js` legt Hautton oder Foto auf den Kopf
 - `data/publikum.*` Zuschauer, gebaut mit `tools/figur/publikum.py` (acht Staturen)
-- `ton/` echte, frei nutzbare Aufnahmen (CC0), Herkunft in `ton/QUELLEN.md`, gemischt mit `tools/klang/mischen.py` und `tools/klang/neu.py`
+- `ton/` echte, frei nutzbare Aufnahmen (CC0), Herkunft in `ton/QUELLEN.md`, gemischt mit `tools/klang/mischen.py`, `tools/klang/neu.py` und `tools/klang/schrei.py` (Kampfschreie der Männer)
 - `lib/three.min.js` Three.js 0.188 (MIT-Lizenz, lokal)
 - `tests/` Prüfprogramme, z. B. `node tests/balance.mjs 200`
 
@@ -148,7 +148,8 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - Ein einziges Frontfoto zeigt keine Kopfseiten, Ohren oder Nasentiefe. Im vollen Profil ist die Ähnlichkeit nur ungefähr, besser mit dem Gesichtsscan. Ohren, Hinterkopf und Haare bleiben auch dort vom Modell. Der Scan wurde nur mit den eigenen Modellköpfen geprüft, nicht mit echten Gesichtern. Ein Lächeln auf dem Foto bleibt im Gesicht stehen, darum am besten mit geschlossenem Mund fotografieren.
 - Bei Dwit Chagi, Dwit Huryeo Chagi und Naeryo Chagi ist die Bewegung der Beine gezeichnet. Rumpf, Höhe und Arme kommen zu einem kleineren Teil aus echten Aufnahmen ähnlicher Tritte, denn passende freie Aufnahmen dieser Tritte gab es nicht.
 - Arme, Beine und Stoff können sich in engen Situationen kurz durchdringen. Beine nur noch selten (rund 0,1 % der Kampfbilder), meist wenn beide gleichzeitig treten.
-- Die Geräusche wurden nur gemessen (Pegel, Aufbau), nicht mit Ohren geprüft.
+- Die Geräusche wurden beim Bauen nur gemessen (Pegel, Aufbau). Nach der Hörprobe vom 24.12.2026 sind Frauenschrei, Publikum, Kampfmusik, Gong und Signalton nur „geht so“, die neuen Männerschreie hat noch niemand angehört.
+- Der Ton zum Vorspann spielt nur, wenn der Browser Ton vor dem ersten Tippen erlaubt. Beim ersten Besuch bleibt er meist stumm.
 - Halle, Publikum und Spiegelungen sind auf echten Grafikkarten und Handys noch nicht getestet. Ruckelt es, senkt „Auto“ zuerst die Auflösung, dann die Effekte. Beim ersten Start werden am Handy etwa 7 MB geladen, am PC und auf Grafik „Hoch“ etwa 15 MB, auf „Ultra“ etwa 25 MB.
 - Gam-jeom gibt es nur für das Verlassen der Matte und für Passivität, nicht für alle Regelverstöße.
 

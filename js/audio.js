@@ -18,14 +18,14 @@ export function suspend(b){if(ac)b?ac.suspend():ac.resume()}
 export const crowdLevel=(v,t=.8)=>{crowdT=v;if(ac)crowdG.gain.setTargetAtTime(v*5,ac.currentTime,t)};
 // Ort und Tempo des nächsten Klangs: x von links (-1) nach rechts (1), rate <1 in der Zeitlupe
 let px=0,rate=1;export const at=(x,r=1)=>{px=Math.max(-1,Math.min(1,x));rate=r};
-// Klangsätze: „alt“ steckt in klang.mp3, „knackig“ und „wuchtig“ sind neue Mischungen. Je Gruppe wählbar (js/hoerprobe.js), geladen wird nur, was gebraucht wird
-const GRUPPE={weste:'treffer',leicht:'treffer',kopf:'treffer',block:'treffer',zug:'luft',schwer:'luft',schritt:'matte',sturz:'matte'},wahl={treffer:'alt',luft:'alt',matte:'alt'},SATZ={};
+// Klangsätze: „alt“ steckt in klang.mp3, „knackig“ und „wuchtig“ sind neue Mischungen, „kurz“ und „lang“ neue Kampfschreie der Männer. Je Gruppe wählbar, Voreinstellung in js/hoerprobe.js, geladen wird nur, was gebraucht wird
+const GRUPPE={weste:'treffer',leicht:'treffer',kopf:'treffer',block:'treffer',zug:'luft',schwer:'luft',schritt:'matte',sturz:'matte',km0_:'schrei',km1_:'schrei',km2_:'schrei'},wahl={treffer:'alt',luft:'alt',matte:'alt',schrei:'alt'},SATZ={};
 const hole=n=>SATZ[n]??=Promise.all([fetch(new URL(`klang_${n}.json`,base)).then(r=>r.json()),fetch(new URL(`klang_${n}.mp3`,base)).then(r=>r.arrayBuffer())]).then(([p,b])=>({p,b})).catch(e=>{delete SATZ[n];throw e});
 const offen=async n=>{const q=await hole(n);if(!ac||q.d)return q;q.d=await ac.decodeAudioData(q.b.slice(0));const x=q.d.getChannelData(0);let i=0;while(i<9e3&&Math.abs(x[i])<.12)i++;q.v=Math.max(0,i/q.d.sampleRate-Object.values(q.p)[0][0]-.0015);SATZ[n].da=q;return q};
 export function setKlang(g,n){if(!(g in wahl))return Promise.resolve();wahl[g]=n;return n==='alt'?Promise.resolve():offen(n).catch(()=>{})}
 const neu=g=>wahl[g]!=='alt'&&SATZ[wahl[g]]?.da?wahl[g]:null;
 function play(n,g=1,{r=1,wet=.25,when=0,pan=px,dur,alt}={}){if(!ready)return;const gr=GRUPPE[n.replace(/\d+$/,'')],sa=!alt&&gr&&neu(gr),q=sa&&SATZ[sa].da,p=q?q.p[n]:pos[n],bu=q?q.d:B.klang,dly=q?q.v:vorlauf;if(!p||!bu)return;const s=ac.createBufferSource(),e=ac.createGain(),t=ac.currentTime+when,k=r*rate;s.buffer=bu;s.playbackRate.value=k;e.gain.value=g;let o=e;s.connect(e);if(ac.createStereoPanner){const q=ac.createStereoPanner();q.pan.value=pan*.55;e.connect(q);o=q}o.connect(sfx);if(wet){const w=ac.createGain();w.gain.value=wet;o.connect(w).connect(rev)}s.start(t,p[0]+dly-.001,dur||p[1]+.03);return s}
-const any=(n,c)=>{let i=R()*c|0;if(i===last[n])i=(i+1)%c;last[n]=i;return n+i},cnt=n=>{let i=0;while(pos[n+i])i++;return i};
+const any=(n,c)=>{let i=R()*c|0;if(i===last[n])i=(i+1)%c;last[n]=i;return n+i},cnt=(n,p=pos)=>{let i=0;while(p[n+i])i++;return i};
 function full(n,g,wet=0,when=0){if(!ready||!B[n])return;const s=ac.createBufferSource(),e=ac.createGain();s.buffer=B[n];s.playbackRate.value=.96+R()*.08;e.gain.value=g;s.connect(e).connect(out);if(wet){const w=ac.createGain();w.gain.value=wet;e.connect(w).connect(rev)}s.start(ac.currentTime+when)}
 export function cheer(k=1){if(!ac)return;const t=ac.currentTime,g=crowdG.gain;g.cancelScheduledValues(t);g.setTargetAtTime((crowdT+.13*k)*5,t,.08);g.setTargetAtTime(crowdT*5,t+.6+k,1);if(k>.85)full('jubel',.62*Math.min(1,k));else if(k>.42)full('beifall',.55*k)}
 // Kurze reine Töne für Menü und Punkte
@@ -70,7 +70,7 @@ export const S={
   ooh(p=.5){if(ac)full('raunen',.5*p,.2,.1)},
   drum(p=1){if(ac)play('sturz0',.6*p,{r:.7,wet:.6,pan:0,alt:1})},
   // Stimmen: voice 0–2 wählt den Sprecher
-  kihap(female,strong=.6,voice=0){if(!ac)return;const n=`k${female?'f':'m'}${voice%3}_`,c=cnt(n);if(c)play(any(n,c),.42+.5*strong,{r:.98+R()*.05,wet:.38})},
+  kihap(female,strong=.6,voice=0){if(!ac)return;const n=`k${female?'f':'m'}${voice%3}_`,w=!female&&neu('schrei'),c=cnt(n,w?SATZ[w].da.p:pos);if(c)play(any(n,c),(.42+.5*strong)*(w?.86:1),{r:.98+R()*.05,wet:.38})},
   hurt(female,p=.6,voice=0){if(!ac)return;const n=`s${female?'f':'m'}${voice%3}_`,c=cnt(n);if(c)play(any(n,c),.34+.4*p,{r:.97+R()*.06,wet:.3,when:.05})},
   victory(female){if(!ac)return;play(any(female?'jf0_':'jm0_',3),.7,{wet:.5,when:.35,pan:0})},
 };
