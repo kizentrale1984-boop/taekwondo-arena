@@ -2,6 +2,7 @@
 import * as T from '../lib/three.min.js';
 import {TECH,FPS} from './combat.js';
 import {C,CH,NC,YAW,STANCE,BLOCK,ATTENTION,FEET,REST_FEET,MOVES,mirror,evalMove,IDLE} from './moves.js';
+import {treffer,reagiere,leer} from './treffer.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),Q=()=>new T.Quaternion(),D=Math.PI/180,UP=V(0,1,0);
 const clamp=(x,a,b)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const wrap=d=>((d+540)%360+360)%360-180;
@@ -32,19 +33,21 @@ export class Rig{
       const a=r('farm'+S).clone().sub(r('uarm'+S)).normalize();this.dirs['a'+S]=basis(a,V(1,0,0)).invert();}
     this.cur=new Float64Array(NC).fill(0);this.cur.set(STANCE);this.off=new Float64Array(NC);this.offV=new Float64Array(NC);this.tgt=new Float64Array(NC);this.prevT=new Float64Array(NC);this.tmp=new Float64Array(NC);this.tmp2=new Float64Array(NC);
     this.feet={};for(const S of'LR')this.feet[S]={x:0,z:0,yaw:0,lift:0,step:null,init:false,he:0};
-    this.key='';this.time=0;this.blockW=0;this.cl=0;this.move=V();this.imp=V();this.impV=V();this.twist=0;this.twistV=0;this.shake=0;this.phase=0;this.dip=this.dipV=0;this.sw=V();this.swV=V();this.va=[0,0,0,0,0,0];
+    this.key='';this.time=0;this.blockW=0;this.cl=0;this.move=V();this.imp=V();this.impV=V();this.twist=0;this.twistV=0;this.shake=0;this.phase=0;this.dip=this.dipV=0;this.sw=V();this.swV=V();this.va=[0,0,0,0,0,0];this.re=null;this.rl=leer();this.rf={L:[0,0],R:[0,0]};
     const sp=(n,tip,o)=>[n,new Spring(tip,o)];
     this.sp=[];for(const S of'LR'){const sd=r('foot'+S).clone().sub(r('shin'+S)).normalize();this.sp.push(['hem'+S,'shin'+S,new Spring(sd.clone().multiplyScalar(.25),{k:900,d:13,g:3,max:.42})]);const ad=r('hand'+S).clone().sub(r('farm'+S)).normalize();this.sp.push(['cuff'+S,'farm'+S,new Spring(ad.multiplyScalar(.2),{k:900,d:14,g:3,max:.4})]);
       this.sp.push(['belt1'+S,'hips',new Spring(V(.01,-.12,S==='L'?-.02:.02),{k:60,d:3.2,g:22,max:1.5})]);this.sp.push(['belt2'+S,'belt1'+S,new Spring(V(0,-.12,S==='L'?-.01:.01),{k:40,d:3,g:22,max:1.2})])}
     this.sp.push(['flapF','hips',new Spring(V(.02,-.2,0),{k:300,d:9,g:3,max:.45})],['flapB','hips',new Spring(V(-.02,-.2,0),{k:300,d:9,g:3,max:.5})]);
     if(b.sex==='f')this.sp.push(['pony1','head',new Spring(r('pony2').clone().sub(r('pony1')),{k:160,d:5,g:9,max:.8})],['pony2','pony1',new Spring(r('pony3').clone().sub(r('pony2')),{k:60,d:3.6,g:14,max:.9})],['pony3','pony2',new Spring(V(-.005,-.13,0),{k:40,d:3.2,g:14,max:.9})]);
   }
-  reset(){this.fig.cloth?.reset();for(const S of'LR')this.feet[S].init=false;this.sp.forEach(s=>s[2].p=null);this.key='';this.imp.set(0,0,0);this.impV.set(0,0,0)}
+  // Sichtbare Reaktion auslösen; ein neuer Treffer ersetzt den alten
+  reagiere(o){this.re=treffer(o)}
+  reset(){this.re=null;this.rl.fill(0);this.fig.cloth?.reset();for(const S of'LR')this.feet[S].init=false;this.sp.forEach(s=>s[2].p=null);this.key='';this.imp.set(0,0,0);this.impV.set(0,0,0)}
   // Treffer-Impuls (Richtung im Kämpferraum)
   hit(x,z,s,tech,pow){this.pw=pow?clamp(.62+pow/52,.7,1.7):.8;this.by=tech;this.impV.x+=x*s;this.impV.z+=z*s;this.push=Math.abs(z)>.3?Math.sign(z):0;this.twistV+=(z?Math.sign(z):1)*s*34;this.shake=1}
   // f: Kämpfer aus der Kampflogik; o: {target:V3|null, show:'bow'|'win'|'lose'|'att'|null, showT}
   update(f,dt,o={}){
-    this.time+=dt;const A=f.act,st=mSTANCE[f.front];let key=A+(A==='attack'?f.lastAtk:'')+(o.show||''),move=null,p=0,mir=false,s0=st,s1=st,flip=false;
+    this.time+=dt;for(let i=0;i<NC;i++)this.cur[i]-=this.rl[i];const A=f.act,st=mSTANCE[f.front];let key=A+(A==='attack'?f.lastAtk:'')+(o.show||''),move=null,p=0,mir=false,s0=st,s1=st,flip=false;
     if(o.show){if(o.show==='att'){this.tgt.set(ATTENTION)}else{const m=MOVES[o.show],b=m.att||o.ref?ATTENTION:STANCE;evalMove(o.show,Math.min(o.showT,m.end),b,b,this.tgt);if(!m.att&&(o.side??1)<0)mirror(this.tgt.slice(),this.tgt)}if(o.ref||o.show==='bow'||o.show==='att')this.att=1;else this.att=0}
     else{this.att=0;
       if(A==='attack'||A==='feint'){
@@ -59,12 +62,9 @@ export class Rig{
         if(mir)mirror(this.tmp,this.tgt);else this.tgt.set(this.tmp);this.kick=kick;
         // Fehltritt: der Schwung reißt den Oberkörper weiter
         if(A==='attack'&&p>1.95&&!this.fern){this.fern=true;if(!f.landed){this.twistV+=(kick==='L'?1:-1)*(n0==='jirugi'?20:46);this.dipV-=.25}}this.p=p;this.tech=n0;
-      }else if(A==='stun'||A==='down'||A==='getup'||A==='lean'){
-        const n=A==='stun'?(f.hitHead?(this.by==='naeryo'?'hitTop':'hitHead'):'hitBody'):A==='down'?(this.by==='naeryo'?'downF':this.push?'downS':'down'):A;const m=MOVES[n];p=m.abs?f.t/FPS:f.t/f.dur*3;if(A==='down')p=Math.min(p,3.6);const mm=n==='downS'?this.push<0:f.front==='R';evalMove(n,p,STANCE,STANCE,this.tmp);
-        // je härter der Treffer, desto weiter wirft es ihn aus der Kampfstellung
-        if(A==='stun'){const k=this.pw||1;for(let i=0;i<=C.hyaw;i++)this.tmp[i]=STANCE[i]+(this.tmp[i]-STANCE[i])*(i===C.py?Math.min(1.25,k):Math.min(1.45,k))}if(mm)mirror(this.tmp,this.tgt);else this.tgt.set(this.tmp);
-        // Kopf und Oberkörper kippen in die Richtung, in die der Tritt sie schiebt
-        if(A==='stun'&&this.push&&this.push!==(mm?-1:1))for(const k of[C.puz,C.cuz,C.huz,C.hyaw])this.tgt[k]=-this.tgt[k];
+      }else if(A==='down'||A==='getup'||A==='lean'){
+        const n=A==='down'?(this.by==='naeryo'?'downF':this.push?'downS':'down'):A;const m=MOVES[n];p=m.abs?f.t/FPS:f.t/f.dur*3;if(A==='down')p=Math.min(p,3.6);const mm=n==='downS'?this.push<0:f.front==='R';evalMove(n,p,STANCE,STANCE,this.tmp);
+        if(mm)mirror(this.tmp,this.tgt);else this.tgt.set(this.tmp);
       }else if(A==='block'||A==='blockstun'){this.tgt.set(mBLOCK[f.front])}
       else{this.tgt.set(st);if(A==='hop'){const k=Math.sin(Math.PI*clamp(f.t/14,0,1));this.tgt[C.py]+=.05*k-.03;this.tgt[C.pux]-=.1*k;this.tgt[C.cux]+=.1*k}
         if(A==='side'){const k=Math.sin(Math.PI*clamp(f.t/15,0,1));this.tgt[C.puz]+=.2*k*f.side;this.tgt[C.cuz]+=.12*k*f.side;this.tgt[C.py]-=.04*k}}
@@ -78,6 +78,9 @@ export class Rig{
       this.key=key;this.blend=0;this.lt=null;this.bd=A==='stun'?.1:A==='attack'?.13:A==='down'?.1:A==='getup'?.4:.2;if(o.show)this.bd=.45}
     this.blend+=dt;const bw=1-ss(0,this.bd,this.blend),bl=1-ss(0,Math.max(this.bd,A==='stun'?.3:.24),this.blend),c=this.cur;for(let i=0;i<NC;i++)c[i]=this.tgt[i]+this.off[i]*(i>=C.Rk&&i<=C.Lft?bl:bw);
     if(this.fr>.01){const l=IDLE[this.id0??=Math.random()<.5?0:1],u=(this.time*.85+(this.t00??=Math.random()*9))*l.hz%l.n,i=u|0,k=u-i,j=(i+1)%l.n,mi=f.front==='R'?-1:1;for(const[n,v]of l.c){const x=v[i]+(v[j]-v[i])*k,h=n[1]==='h',y=n.endsWith('yaw'),z=n.endsWith('z'),m=mi<0&&h?(n[0]==='L'?'R':'L')+n.slice(1):n;c[C[m]]+=clamp(x,y?-14:-.12,y?14:.12)*(y?.45:h?.6:.5)*(y||z?mi:1)*this.fr*(A==='block'?.35:1)}}
+    // Trefferreaktion über die Haltung legen (wird vor dem nächsten Bild wieder abgezogen)
+    if(this.re){if(!reagiere(this.re,dt,o.show?'show':A,f.front,this.rl,this.rf)){this.re=null;this.rl.fill(0);this.rf.L[0]=this.rf.L[1]=this.rf.R[0]=this.rf.R[1]=0}}
+    for(let i=0;i<NC;i++)c[i]+=this.rl[i];
     // Federn für Aufprall und Bewegung
     const n=Math.max(1,Math.ceil(dt*120)),h=dt/n;for(let i=0;i<n;i++){this.impV.addScaledVector(this.imp,-170*h).multiplyScalar(Math.exp(-11*h));this.imp.addScaledVector(this.impV,h);this.twistV+=(-this.twist*200)*h;this.twistV*=Math.exp(-11*h);this.twist+=this.twistV*h}
     const cf=Math.cos(f.face),sf=Math.sin(f.face);const vf=f.vx*cf-f.vz*sf,vl=f.vx*sf+f.vz*cf;this.move.x+=(vf-this.move.x)*Math.min(1,dt*9);this.move.z+=(vl-this.move.z)*Math.min(1,dt*9);
@@ -99,7 +102,7 @@ export class Rig{
     // --- Füße planen
     const hipH=R('hips').y;let pel=org(V(px,0,pz));pel.y=hipH*(1)+py*this.s;
     const ideal=this.att?REST_FEET:o.show?mFEET[(o.side??1)<0?'R':'L']:null;const front=A==='attack'&&move?(flip&&this.p>1.6?(this.side0==='L'?'R':'L'):this.side0):f.front;const fs=ideal||mFEET[front];
-    const wf={};for(const S of'LR'){const F=this.feet[S],i=fs[S],w=org(V(i[0]*this.s,0,i[1]*this.s)),yaw=i[2]-f.face/D;const kw=c[C[S+'k']];const kicking=kw>.02;
+    const wf={};for(const S of'LR'){const F=this.feet[S],i=fs[S],w=org(V((i[0]+this.rf[S][0])*this.s,0,(i[1]+this.rf[S][1])*this.s)),yaw=i[2]-f.face/D;const kw=c[C[S+'k']];const kicking=kw>.02;
       if(!F.init){F.x=w.x;F.z=w.z;F.yaw=yaw;F.init=true;F.step=null;F.lift=0}
       let ay=null;if((A==='attack'||A==='feint')&&!(S===this.kick&&move!==MOVES.jirugi))ay=c[C[S+'fy']]-f.face/D;if(A==='attack'&&this.tech==='jirugi')ay=c[C[S+'fy']]-f.face/D;
       const dx=w.x-F.x,dz=w.z-F.z,dd=Math.hypot(dx,dz),oth=this.feet[S==='L'?'R':'L'],sup=(A==='attack'||A==='feint')&&S!==this.kick&&this.p>.15&&this.p<2.6&&move!==MOVES.jirugi;

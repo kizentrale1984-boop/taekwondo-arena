@@ -10,7 +10,7 @@ export function mimik(s,e,f,g,o,m,dt,rig,tech){
   const to=(k,v,r)=>e[k]+=(v-e[k])*Math.min(1,dt*r),atk=f.act==='attack',ph=atk?f.t/f.wind:0,fight=!!m&&m.phase==='fight',down=f.act==='down',tired=m?1-f.st/100:0,show=o.show;
   if(!atk)s.yell=undefined;const ruf=atk&&ph>.55&&f.t<f.wind+f.actv+9&&(tech.pow>30||(s.yell??=Math.random())<.5);
   const jubel=show==='win'?(o.showT>.3&&o.showT<1.7?.75:.12):0;to('shout',ruf?1:jubel,atk?22:9);
-  to('pain',f.act==='stun'||down&&f.t<90?1:down?.35:0,f.act==='stun'?30:7);
+  to('pain',f.act==='stun'||down&&f.t<90?1:down?.35:rig.re&&rig.re.typ!=='block'?.42*rig.re.w*Math.max(0,1-rig.re.t/.9):0,f.act==='stun'?30:7);
   // Anspannung: steigt beim Ausholen, schwankt sonst leicht wie bei jedem Menschen
   s.n=(s.n??Math.random()*9)+dt;const un=Math.sin(s.n*.9)*.5+Math.sin(s.n*2.3)*.5;
   to('focus',show==='win'?0:show==='lose'?.15:fight&&!down?(atk||f.act==='feint'?1:.72+.16*un):.3+.12*un,atk?14:4);

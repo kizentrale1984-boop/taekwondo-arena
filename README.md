@@ -62,8 +62,11 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - `js/gamepad.js` Gamepad, `js/lektionen.js` Trainer-Lektionen, `js/karriere.js` Werte des Kämpfers
 - `js/ultra.js` weiche Schatten und Rücklicht der Matte
 - `js/moves.js` Bewegungen, `js/rig.js` Skelett und Aufzeichnung für die Zeitlupe, `js/post.js` Licht- und Bildeffekte (nur Grafik „Hoch“)
+- `js/treffer.js` Trefferreaktionen: vorn, Seite, Kopf, von oben, Block, gestreift; abhängig von Wucht, Richtung und Müdigkeit, nur sichtbar, ohne Einfluss auf die Regeln
+- `js/haare.js` einzelne Haarsträhnen und Haarglanz
 - `js/mimik.js` Mimik und Blick: Anspannung, Schrei, Schmerz, Freude, Enttäuschung, schweres Atmen, Lidschlag, kleine Augensprünge
 - `js/face.js` Gesichter, `js/arena.js` Halle, `js/audio.js` Töne, `js/ui.js` Menüs
+- Falten, Säume und Nähte in die Stoffbilder backen (einmal nach jedem vollen Bau, sonst werden sie doppelt aufgetragen): `python3 tools/figur/falten.py m f`
 - Nur die Köpfe neu bauen: `NUR=1 LODS=0,1,2 python3 tools/figur/build.py m` (und `f`)
 - `tools/figur/` erzeugt die Kämpfer in `data/fig_*` (Python und Blender, nur zum Bauen nötig, nicht zum Spielen). Körperform, Gesicht und Mimik stammen aus MakeHuman (CC0, also frei nutzbar). Anzug, Ausrüstung, Haut und Texturen sind selbst berechnet, der Faltenwurf mit einer eigenen Stoffsimulation (`cloth.c`)
 - `js/stoff.js` echte Stoffsimulation für Jacke und Hose (ab Grafik „Mittel“). Gerechnet wird in `js/stoffkern.js`, normalerweise im Hintergrund auf einem anderen Prozessorkern (`js/stoffwerker.js`). Klappt das nicht, rechnet das Hauptprogramm selbst.
