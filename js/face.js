@@ -1,5 +1,6 @@
 // Gesichter: fertig gemalte Haut einfärben oder ein Foto auf den 3D-Kopf legen. Alles bleibt auf dem Gerät.
 import * as T from '../lib/three.min.js';
+import {Bild,findeBrille,ohneBrille,ellipsen,findeZaehne,gleicheLicht,gueltig} from './foto.js';
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 export const SKINS=['#eec3a6','#d9a27e','#bb8660','#8f5f40','#6e4833'];
@@ -43,9 +44,10 @@ export function findeAugen(samp,ez,ey){const W=77,H=61,S=.0005,R={};
 // Lidöffnung der beiden Kopfmodelle von vorn, vom Augenmittelpunkt aus in Metern: innen, außen, oben, unten
 const LID={m:[.0096,.0132,.0022,.0056],f:[.0116,.0124,.0036,.0052]};
 // photo: Canvas, pts: {eL,eR,no,mL,mR,ch} in Bildpunkten
-export function faceTexture({photo,pts,skin,body}){
+// brille: 'auto' (wenn im Foto eine erkannt wird), 'keine' oder '3d'
+export function faceTexture({photo,pts,skin,body,brille='auto'}){
   const lm=body.lm,B=body.skinPx??=px(body.tex.skin_a),SZ=B.width,b=B.data,isPhoto=!!photo,C=canon(lm),keys=Object.keys(C);
-  let AU=null,hell=1,fit=null,tone,f=null,samp=null;const n=parseInt(skin.slice(1),16);tone=[n>>16,n>>8&255,n&255];const o=[0,0,0];
+  let AU=null,ZA=null,BR=null,FB=null,GU=null,hell=1,fit=null,tone,f=null,samp=null;const n=parseInt(skin.slice(1),16);tone=[n>>16,n>>8&255,n&255];const o=[0,0,0];
   if(isPhoto){const P=pts,mid=[(P.eL[0]+P.eR[0])/2,(P.eL[1]+P.eR[1])/2],H=Math.hypot(P.ch[0]-mid[0],P.ch[1]-mid[1]),ax=[(P.ch[0]-mid[0])/H,(P.ch[1]-mid[1])/H],al=q=>((q[0]-mid[0])*ax[0]+(q[1]-mid[1])*ax[1])/H,cl=(x,a,b)=>Math.min(b,Math.max(a,x));
     const h0=C.eL[1]-C.ch[1],ed=Math.hypot(P.eR[0]-P.eL[0],P.eR[1]-P.eL[1])/H*h0/2,mo=[(P.mL[0]+P.mR[0])/2,(P.mL[1]+P.mR[1])/2],mw=Math.hypot(P.mR[0]-P.mL[0],P.mR[1]-P.mL[1])/H*h0/2,n0=C.eL[1]-C.no[1],m0=C.eL[1]-C.mL[1];
     fit={w:cl(ed/lm.eye[2],.90,1.13),no:cl(al(P.no)*h0,n0*.8,n0*1.25),mo:cl(al(mo)*h0,m0*.86,m0*1.14),mw:cl(mw/lm.corner[2],.8,1.25),n0,m0,h0};
@@ -53,24 +55,30 @@ export function faceTexture({photo,pts,skin,body}){
     f=tps(keys.map(k=>[-C[k][0]*6,-C[k][1]*6]),keys.map(k=>P[k]));
     const W=photo.width,Hh=photo.height,sd=photo.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,Hh).data;
     samp=(z,y)=>{let[x,v]=f(-z*6,-y*6);x=Math.max(0,Math.min(W-1.01,x));v=Math.max(0,Math.min(Hh-1.01,v));const X=x|0,Y=v|0,a=x-X,c=v-Y,i=(Y*W+X)*4,j=i+W*4;for(let k=0;k<3;k++)o[k]=(sd[i+k]*(1-a)+sd[i+4+k]*a)*(1-c)+(sd[j+k]*(1-a)+sd[j+4+k]*a)*c;if(hell>1)for(let k=0;k<3;k++)o[k]=Math.min(255,o[k]*hell);return o};
-    AU=augenLage(findeAugen(samp,C.eL[0],C.eL[1]),C,LID[body.sex]||LID.m,fit.w);if(AU?.hell>1)hell=AU.hell;
+    // Foto in Kopfmaße umrechnen und dort aufbereiten
+    FB=new Bild(samp);const lid=LID[body.sex]||LID.m,ez=C.eL[0],ey=C.eL[1];samp=(z,y)=>{const q=FB.at(z,y);o[0]=q[0];o[1]=q[1];o[2]=q[2];return o};
+    BR=findeBrille(FB,ez,brille==='3d');if(BR?.sicher)ohneBrille(FB,BR);
+    const R=findeAugen(samp,ez,ey);AU=augenLage(R,C,lid,fit.w);if(AU?.hell>1){const d=FB.d,h=AU.hell;for(let i=0;i<d.length;i++)d[i]=Math.min(255,d[i]*h);FB.licht()}
+    // Foto-Auge aus der Lidhaut nehmen, davor sitzt das bewegliche Auge. Nicht sicher gefunden: großzügiger, mit üblicher Augenfarbe
+    if(AU&&!R[1].zu)ellipsen(FB,[1,-1].map(s=>{const e=R[s];return[s*(e.z+(e.a-e.i)/2),e.y+(e.o-e.u)/2,(e.i+e.a)/2+.0012,(e.o+e.u)/2+.0010]}));
+    else if(!AU&&FB.haut().L>=9){ellipsen(FB,[1,-1].map(s=>[s*(ez+.001),ey-.0005,.0165,.0085]));AU=(z,y)=>[z,y]}
     const L=[[],[],[]],E=lm.eye[2]*fit.w;for(const s of[-1,1])for(let i=0;i<14;i++)for(let j=0;j<10;j++){samp(s*(E*.82+i*.0013),-.040+j*.0018);for(let k=0;k<3;k++)L[k].push(o[k])}for(let i=0;i<20;i++)for(let j=0;j<6;j++){samp(-.02+i*.002,.034+j*.0014);for(let k=0;k<3;k++)L[k].push(o[k])}
-    tone=L.map(a=>a.sort((x,y)=>x-y)[a.length*.55|0])}
+    tone=L.map(a=>a.sort((x,y)=>x-y)[a.length*.55|0]);
+    ZA=findeZaehne(FB,C.mL[0],C.mL[1],C.mL[1]+lm.mouth[1]-lm.corner[1]);gleicheLicht(FB,tone);GU=gueltig(FB,tone)}
   const out=mk(SZ,SZ),g=out.getContext('2d'),im=g.createImageData(SZ,SZ),d=im.data,mask=isPhoto?new Float32Array(SZ*SZ):null;
   // z-Lage jedes Texturpunkts auf dem Kopf (kleine Tabelle aus dem Modellbau)
   const zg=lm.zg,G=48,za=(u,v)=>{u=Math.min(G-1.01,Math.max(0,u*G-.5));v=Math.min(G-1.01,Math.max(0,v*G-.5));const X=u|0,Y=v|0,a=u-X,c=v-Y,i=Y*G+X;return(zg[i]*(1-a)+zg[i+1]*a)*(1-c)+(zg[i+G]*(1-a)+zg[i+G+1]*a)*c};
   const ph=isPhoto?new Float32Array(SZ*SZ*3):null;
   if(isPhoto)for(let j=0;j<SZ;j++){const v=1-(j+.5)/SZ,y=v*lm.h-lm.low;if(y<-.16||y>.09)continue;for(let i=0;i<SZ;i++){const u=(i+.5)/SZ,th=(.5-u)*lm.w;if(Math.abs(th)>1.45)continue;let z=za(u,v);
       const zz=z/(1+(fit.w-1)*(1-ss(.045,.064,Math.abs(z))*.75)); // Tabelle gilt vor der Formanpassung
-      z=zz*(1+(fit.w-1)*(1-ss(.045,.064,Math.abs(zz))*.75));let yy=y+shiftY(-y,fit);const e=Math.abs(z)/(.0635*Math.sqrt(fit.w)),w=yy>-.02?(yy+.02)/.078:(-.02-yy)/(.02-C.ch[1]+.006),r=Math.pow(e**2.6+w**2.6,1/2.6),a=ss(1,.72,r);if(a<=0)continue;if(AU){const q=AU(z,yy);samp(q[0],q[1])}else samp(z,yy);const p=j*SZ+i;mask[p]=a;ph[p*3]=o[0];ph[p*3+1]=o[1];ph[p*3+2]=o[2]}}
-  if(isPhoto){ // Beleuchtung des Fotos glätten: grobe Helligkeit an den Hautton angleichen
-    const n=48,lo=new Float32Array(n*n*4),st=SZ/n,tl=tone[0]*.3+tone[1]*.59+tone[2]*.11;for(let j=0;j<n;j++)for(let i=0;i<n;i++){let w=0,r=[0,0,0];for(let v=0;v<st;v+=2)for(let u=0;u<st;u+=2){const p=(j*st+v|0)*SZ+(i*st+u|0),m=mask[p];if(m<=0)continue;const l=ph[p*3]*.3+ph[p*3+1]*.59+ph[p*3+2]*.11,ww=m*(l>tl*.45?1:.08);w+=ww;for(let k=0;k<3;k++)r[k]+=ph[p*3+k]*ww}const q=(j*n+i)*4;lo[q+3]=w;for(let k=0;k<3;k++)lo[q+k]=r[k]}
-    const bl=new Float32Array(n*n*3),R=5;for(let j=0;j<n;j++)for(let i=0;i<n;i++){let w=1e-3,r=tone.map(t=>t*1e-3);for(let v=-R;v<=R;v++)for(let u=-R;u<=R;u++){const x=i+u,y=j+v;if(x<0||y<0||x>=n||y>=n)continue;const q=(y*n+x)*4,g2=Math.exp(-(u*u+v*v)/12);w+=lo[q+3]*g2;for(let k=0;k<3;k++)r[k]+=lo[q+k]*g2}for(let k=0;k<3;k++)bl[(j*n+i)*3+k]=r[k]/w}
-    for(let j=0;j<SZ;j++)for(let i=0;i<SZ;i++){const p=j*SZ+i,m=mask[p];if(m<=0)continue;const u=Math.min(n-1.01,Math.max(0,i/st-.5)),v=Math.min(n-1.01,Math.max(0,j/st-.5)),X=u|0,Y=v|0,a=u-X,c=v-Y,edge=.6+.4*(1-m);for(let k=0;k<3;k++){const q=(Y*n+X)*3+k,l=(bl[q]*(1-a)+bl[q+3]*a)*(1-c)+(bl[q+n*3]*(1-a)+bl[q+n*3+3]*a)*c;ph[p*3+k]*=1+(Math.min(1.9,Math.max(.5,tone[k]/Math.max(12,l)))-1)*edge}}}
+      z=zz*(1+(fit.w-1)*(1-ss(.045,.064,Math.abs(zz))*.75));let yy=y+shiftY(-y,fit);const e=Math.abs(z)/(.0635*Math.sqrt(fit.w)),w=yy>-.02?(yy+.02)/.078:(-.02-yy)/(.02-C.ch[1]+.006),r=Math.pow(e**2.6+w**2.6,1/2.6);let a=ss(1,.72,r);if(a<=0)continue;let q=AU?AU(z,yy):[z,yy];if(ZA)q=[q[0],ZA(q[0],q[1])];
+      // Wo sich der Kopf nach hinten dreht, würde das Foto zu Streifen gezogen: dort weich zur gemalten Haut
+      {const t2=.025*lm.w,k=Math.abs(za(u-.0125,v)-za(u+.0125,v))/t2/Math.max(.03,Math.abs(z)/Math.sin(Math.min(1.5,Math.abs(th)))),m=ss(.037,.051,Math.abs(z));a*=1-m*(1-ss(.30,.58,k));a*=GU(q[0],q[1]);if(a<=0)continue}
+      samp(q[0],q[1]);let du=1;if(ZA&&Math.abs(z)<ZA.zc){const e=Math.abs(yy-ZA.linie(z));du=1-.5*(1-ss(.0004,.0016,e))}const p=j*SZ+i;mask[p]=a;ph[p*3]=o[0]*du;ph[p*3+1]=o[1]*du;ph[p*3+2]=o[2]*du}}
   for(let p=0;p<SZ*SZ;p++){const m=mask?mask[p]:0,
     // gemalte Brauen des Modells ausblenden, sonst stehen sie am Rand des Fotos doppelt
     by=isPhoto?(1-((p/SZ|0)+.5)/SZ)*lm.h-lm.low:0,mn=by>0&&by<.056?118*ss(0,.014,by)*ss(.056,.040,by):0;for(let k=0;k<3;k++){const s=tone[k]*Math.max(mn,b[p*4+k])/127.5;d[p*4+k]=m>0?s*(1-m)+ph[p*3+k]*m:s}d[p*4+3]=255}
-  g.putImageData(im,0,0);const t=new T.CanvasTexture(out);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return{tex:t,tone:hex(tone),fit,canvas:out,augen:!!AU,iris:AU?.iris}}
+  g.putImageData(im,0,0);const t=new T.CanvasTexture(out);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return{tex:t,tone:hex(tone),fit,canvas:out,augen:!!AU,iris:AU?.iris,brille:brille!=='keine'&&BR||null,zaehne:!!ZA}}
 // Zieht das Foto rund um jedes Auge so zurecht, dass die Lidränder des Fotos auf denen des Kopfs liegen. Weiter weg bleibt es unverändert.
 function augenLage(R,C,lid,w){if(!R)return null;if(R[1].zu)return(z,y)=>[z,y];const D={},[i,a,o,u]=[lid[0]*w,lid[1]*w,lid[2],lid[3]],E=.0010;
   for(const s of[1,-1]){const e=R[s],z=e.z-C.eL[0],y=e.y-C.eL[1],d=D[s]=[z-e.i-E+i,z+e.a+E-a,y+e.o+E-o,y-e.u-E+u];if(Math.abs(d[0])>.0075||Math.abs(d[1])>.0075||Math.abs(d[2])>.0085||Math.abs(d[3])>.0065||e.o+e.u<.0045||e.i+e.a<.015)return null}
