@@ -3,8 +3,8 @@ import {loadBody,makeFigure} from './figur.js';
 import {Rig} from './rig.js';
 import {Match,TECH,TECHS,FPS,noInput} from './combat.js';
 import {AI,LEVELS} from './ai.js';
-import {BELTS,opponent,pickTasks,ARENAS,ANZUEGE,offen,rekorde} from './turnier.js';
-import {buildArena,loadCrowd,Effects,Confetti} from './arena.js';
+import {BELTS,opponent,pickTasks,ARENAS,ANZUEGE,offen,rekorde,stufe,nachRunde,tagesaufgabe,TAGSTERNE} from './turnier.js';
+import {logoBild,buildArena,loadCrowd,Effects,Confetti} from './arena.js';
 import {faceTexture,fitHead,eyeTexture,SKINS,loadFace} from './face.js';
 import {initAudio,S,at,cheer,crowdLevel,music,setVolume,suspend} from './audio.js';
 import {moveFocus} from './gamepad.js';
@@ -16,10 +16,10 @@ import {Post} from './post.js';
 import {mimik,lidschlag,blick,RUHE} from './mimik.js';
 import {softShadows} from './ultra.js';
 const $=i=>document.getElementById(i),q=new URLSearchParams(location.search),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),clamp=(x,a,b)=>x<a?a:x>b?b:x;
-const DEF={rek:{},kar:{...NEU},mem:{},lek:{},tour:{belt:0,stage:0,stars:0,best:{}},arena:'klassik',level:'leicht',roundTime:60,vol:.8,aid:true,keys:true,rec:{},music:true,quality:'auto',shake:true,p:[{name:'Du',sex:'m',skin:1},{name:'Gegner',sex:'f',skin:0}]};
+const DEF={rek:{},autoW:.3,tag:null,kar:{...NEU},mem:{},lek:{},tour:{belt:0,stage:0,stars:0,best:{}},arena:'verein',level:'auto',roundTime:60,vol:.8,aid:true,keys:true,rec:{},music:true,quality:'auto',shake:true,p:[{name:'Du',sex:'m',skin:1},{name:'Gegner',sex:'f',skin:0}]};
 export const G=window.G={cfg:DEF,mode:'menu',figs:[],rigs:[],faces:[null,null],scale:1,stop:0,shake:0,time:0};
 try{const s=JSON.parse(localStorage.getItem('tkd-cfg')||'{}');G.cfg={...DEF,...s,p:[{...DEF.p[0],...s.p?.[0]},{...DEF.p[1],...s.p?.[1]}]}}catch{}
-G.cfg.tour={...DEF.tour,...G.cfg.tour};G.cfg.kar={...NEU,...G.cfg.kar,tritte:{...G.cfg.kar?.tritte}};G.cfg.mem={...G.cfg.mem};G.cfg.rek={...G.cfg.rek};G.cfg.lek={...G.cfg.lek};
+G.cfg.tour={...DEF.tour,...G.cfg.tour};G.cfg.kar={...NEU,...G.cfg.kar,tritte:{...G.cfg.kar?.tritte}};G.cfg.mem={...G.cfg.mem};G.cfg.rek={...G.cfg.rek};if(!ARENAS[G.cfg.arena])G.cfg.arena='verein';G.cfg.lek={...G.cfg.lek};
 // Wer steht auf der Matte? Im Turnier ersetzt der Turniergegner den eingestellten Gegner
 G.P=i=>i&&G.opp?G.opp:G.cfg.p[i];
 G.save=()=>{try{localStorage.setItem('tkd-cfg',JSON.stringify(G.cfg))}catch{}};
@@ -53,7 +53,7 @@ G.resize=size;G.draw=()=>{arena.mirror&&post&&G.aus!=='spiegel'&&arena.mirror(R,
 // „Ultra“ lädt die feinsten Figuren; klappt das nicht, geht es mit denen von „Hoch“ weiter
 const body=async s=>{if(G.q>2)try{return await loadBody(s,2)}catch(e){console.warn(e)}return loadBody(s,G.q>1?0:1)};
 G.setFighter=async i=>{const c=G.P(i),b=await body(c.sex);const old=G.figs[i];if(old){scene.remove(old.group);old.dispose()}
-  const f=G.figs[i]=makeFigure(b,{team:i?'red':'blue',skin:SKINS[c.skin],hair:c.hair,belt:BELTS[c.belt??(i?6:G.myBelt())].c,anzug:!i&&offen(c.anzug,G.cfg.tour)?ANZUEGE[c.anzug].c:null,q:G.q,fein:G.fein,cloth:!G.noCloth});scene.add(f.group);if(post?.mob)f.group.traverse(o=>{if(o.isMesh&&!o.material.transparent)o.renderOrder=-3});G.rigs[i]=new Rig(f);G.applyFace(i);G.rigs[i].update(G.match?.f[i]||G.pose[i],1/60,{show:G.mode==='menu'?'att':null});return f};
+  const f=G.figs[i]=makeFigure(b,{verein:!i&&ANZUEGE[c.anzug]?.verein?{c:ANZUEGE[c.anzug].feld,logo:logoBild()}:null,team:i?'red':'blue',skin:SKINS[c.skin],hair:c.hair,belt:BELTS[c.belt??(i?6:G.myBelt())].c,anzug:!i&&offen(c.anzug,G.cfg.tour)?ANZUEGE[c.anzug].c:null,q:G.q,fein:G.fein,cloth:!G.noCloth});scene.add(f.group);if(post?.mob)f.group.traverse(o=>{if(o.isMesh&&!o.material.transparent)o.renderOrder=-3});G.rigs[i]=new Rig(f);G.applyFace(i);G.rigs[i].update(G.match?.f[i]||G.pose[i],1/60,{show:G.mode==='menu'?'att':null});return f};
 G.applyFace=i=>{const f=G.figs[i],c=G.P(i),F=i&&G.opp?null:G.faces[i],B=f.body;const r=faceTexture({skin:SKINS[c.skin],body:B,...(F?{photo:F.canvas||(F.canvas=toCanvas(F)),pts:F.pts}:{})});const m=f.mats;m.skin.map?.dispose();m.skin.map=r.tex;m.skin.needsUpdate=true;if(m.eye.map&&m.eye.map!==r.tex)m.eye.map.dispose();m.eye.map=F?r.tex:eyeTexture(['#5b7fa0','#5a3a22','#4a2c18','#3a2214','#2a180e'][c.skin]);m.eye.roughness=F?.22:.09;m.eye.needsUpdate=true;m.limb.color.set(r.tone);f.photo=!!F;
   for(const k of['skin','eye','lash','teeth','tongue']){const h=f.meshes[k];if(!h)continue;if(h.geometry!==B.geos[k])h.geometry.dispose();h.geometry=fitHead(B.geos[k],B.lm,r.fit||(c.face?shape(B.lm,c.face):null),!!F&&k==='eye')}if(f.meshes.lash)f.meshes.lash.visible=!F};
 const shape=(lm,F)=>{const[w,no,mo]=F.map(x=>1+(x-1)*2);const e=lm.eye[1],n0=e-lm.nose[1],m0=e-lm.corner[1];return{w,no:n0*no,mo:m0*mo,n0,m0,h0:e-lm.chin[1]}};
@@ -62,14 +62,19 @@ G.pose=[0,1].map(i=>({i,x:i?.62:-.62,z:0,face:i?-Math.PI+.75:-.75,front:'L',vx:0
 // --------------------------------------------------------- Spielablauf
 // Turnierkampf vorbereiten: Gegner anziehen, eigenen Gürtel anlegen
 G.arenaName=()=>ARENAS[G.cfg.arena]?.name||'Arena';
-G.startTour=async()=>{const t=G.cfg.tour;G.opp=opponent(t.belt,t.stage);await Promise.all([G.setFighter(0),G.setFighter(1)]);G.start('fight')};
+G.startTour=async()=>{const t=G.cfg.tour;G.opp=opponent(t.belt,t.stage,t.pech);await Promise.all([G.setFighter(0),G.setFighter(1)]);G.start('fight')};
 G.clearOpp=async()=>{if(!G.opp)return;G.opp=null;await Promise.all([G.setFighter(0),G.setFighter(1)])};
 // Aufgaben erst nach dem Kampf fertig rechnen; Sterne gibt es nur für Siege
 G.settle=()=>{const m=G.match,me=m.winner===0,t=G.cfg.tour;for(const q of G.tasks)if((q.k==='sauber'&&me&&!G.gjN)||(q.k==='glatt'&&me&&m.log.every(l=>l.w===0)))q.done=true;{const a=G.ai[1],h={};if(G.opp&&a){let s=0;for(const k in a.habits)s+=a.habits[k];for(const k in a.habits)h[k]=+(a.habits[k]*Math.min(1,14/s)*.7).toFixed(2);G.cfg.mem[G.opp.name]=h}const K=G.cfg.kar,b=m.f[0].stats.by;for(const k in b)K.tritte[k]=(K.tritte[k]||0)+b[k].hit;me?K.siege++:K.niederlagen++;K.ko+=m.f[1].downs}
   const n=me?G.tasks.filter(q=>q.done).length:0,before=t.stars;t.stars+=n;const r={stars:n,unlock:Object.values(ARENAS).filter(a=>a.stars>before&&a.stars<=t.stars).map(a=>a.name),anzug:Object.values(ANZUEGE).filter(a=>a.stars>before&&a.stars<=t.stars).map(a=>a.name),rekord:rekorde(G.cfg.rek,m),belt:null,champ:false,punkte:0};if(G.opp){r.punkte=gewinn(me,t.stage===2,t.stage===2&&t.belt>=5);G.cfg.kar.punkte+=r.punkte}
-  if(G.opp&&me){if(++t.stage>2){t.stage=0;if(t.belt>=5){r.champ=true;t.champ=(t.champ||0)+1;t.black=true;t.belt=0}else t.belt++;r.belt=BELTS[r.champ?6:t.belt]}}G.save();return r};
+  if(G.opp)t.pech=me?0:(t.pech||0)+1;if(G.opp&&me){if(++t.stage>2){t.stage=0;if(t.belt>=5){r.champ=true;t.champ=(t.champ||0)+1;t.black=true;t.belt=0}else t.belt++;r.belt=BELTS[r.champ?6:t.belt]}}G.save();return r};
 G.myBelt=()=>G.cfg.tour.black?6:G.cfg.tour.belt;
-G.start=(mode,o={})=>{G.mode=mode;G.paused=false;G.over=false;G.match=new Match({seed:o.seed??(Date.now()&0xffffff),roundTime:G.cfg.roundTime,training:mode==='training',introT:mode==='training'?1:o.quick?190:G.opp?540:360,rest:8,mods:G.opp?[G.cfg.kar,gegnerWerte(G.cfg.tour.champ)]:[null,null]});G.lesson=null;G.cere=null;G.ai=[mode==='demo'?new AI(0,o.level||G.cfg.level,(o.seed||Date.now())+1):null,mode==='training'?null:new AI(1,o.level||G.opp?.level||G.cfg.level,(o.seed||Date.now())+2,G.opp?.style,{trait:G.opp?.trait,habits:G.opp?G.cfg.mem[G.opp.name]:null})];G.trainMode='steht';G.trainAI=null;G.rec=[];G.replay=null;G.repN=0;G.repWait=null;G.gjN=0;G.sw=[0,0];G.work=[0,0];G.figs.forEach(f=>f.clean?.());$('hud').classList.remove('rep');UI.replay(null);G.tasks=mode==='fight'?(o.tasks||pickTasks(G.opp?Math.min(2,G.opp.n/6|0):['leicht','mittel','schwer'].indexOf(G.cfg.level),Date.now()%9999)):[];
+// „Automatisch“ in eine Stärke übersetzen
+G.lv=l=>l==='auto'?stufe(G.cfg.autoW):l;G.istAuto=()=>G.mode==='fight'&&!G.opp&&G.cfg.level==='auto';
+// Nach jeder Runde nachregeln; ab der nächsten Runde kämpft der Gegner mit der neuen Stärke, behält aber Stil und Gedächtnis
+function regeln(e,m){if(!G.istAuto())return;const l=m.log.at(-1);G.cfg.autoW=nachRunde(G.cfg.autoW,e.w===0,Math.abs(l.score[0]-l.score[1]));G.save();if(!e.match)G.ai[1]=new AI(1,stufe(G.cfg.autoW),G.aiS,undefined,{habits:G.ai[1].habits})}
+G.tag=()=>{const t=tagesaufgabe(G.cfg.tag);if(t!==G.cfg.tag){G.cfg.tag=t;G.save()}return t};
+G.start=(mode,o={})=>{G.mode=mode;G.paused=false;G.over=false;G.match=new Match({seed:o.seed??(Date.now()&0xffffff),roundTime:G.cfg.roundTime,training:mode==='training',introT:mode==='training'?1:o.quick?190:G.opp?540:360,rest:8,mods:G.opp?[G.cfg.kar,gegnerWerte(G.cfg.tour.champ)]:[null,null]});G.lesson=null;G.cere=null;G.ai=[mode==='demo'?new AI(0,G.lv(o.level||G.cfg.level),(o.seed||Date.now())+1):null,mode==='training'?null:new AI(1,G.lv(o.level||G.opp?.level||G.cfg.level),G.aiS=(o.seed||Date.now())+2,G.opp?.style,{trait:G.opp?.trait,habits:G.opp?G.cfg.mem[G.opp.name]:null})];G.trainMode='steht';G.trainAI=null;G.rec=[];G.replay=null;G.repN=0;G.repWait=null;G.gjN=0;G.sw=[0,0];G.work=[0,0];G.figs.forEach(f=>f.clean?.());$('hud').classList.remove('rep');UI.replay(null);G.tasks=mode==='fight'?(o.tasks||pickTasks(G.opp?Math.min(2,G.opp.n/6|0):(G.cfg.level==='auto'?(G.cfg.autoW<.35?0:G.cfg.autoW<.7?1:2):['leicht','mittel','schwer'].indexOf(G.cfg.level)),Date.now()%9999)):[];
   G.acc=0;G.scale=1;G.slow=0;G.stop=0;G.prev=G.match.f.map(f=>({x:f.x,z:f.z,face:f.face}));G.rigs.forEach(r=>r.reset());G.hitHead=[0,0];if(ref){ref.show=null;ref.rig.reset()}G.show=[null,null];G.showT=[0,0];G.camA=null;G.win=null;G.tip={weak:0,graze:0,blk:0,head:0,stale:0};$('hud').className='';$('touch').classList.toggle('hide',!touchDev());$('train').classList.toggle('hide',mode!=='training');$('train').classList.toggle('t',touchDev());$('msg').className='';$('sub').className='';G.input.on=true;G.input.clear();music(G.cfg.music&&mode!=='training'?'kampf':false);crowdLevel(mode==='training'?.015:.075);$('kh').classList.toggle('hide',(touchDev()&&!G.input.pad?.active)||mode!=='fight'||!G.cfg.keys);UI.lesson();UI.keys();UI.trainPanel();UI.hud(true);UI.tasks();G.conf.stop();G.cut=-1};
 G.quit=()=>{G.lesson=null;G.cere=null;window.speechSynthesis?.cancel?.();$('le').classList.add('hide');G.conf.stop();G.replay=null;G.repWait=null;G.clearOpp();G.mode='menu';G.match=null;G.paused=false;G.input.on=false;$('hud').classList.add('hide');G.rigs.forEach(r=>r.reset());G.scale=1;G.stop=0;G.camA=null;crowdLevel(.03);if(G.cfg.music)music(true);UI.main()};
 const nm=i=>G.P(i).name,isDu=i=>nm(i).toLowerCase()==='du',fuer=i=>isDu(i)?'dich':nm(i);
@@ -77,7 +82,8 @@ const msg=(t,s,stay)=>{const m=$('msg');m.textContent=t;m.className='';void m.of
 G.msg=msg;
 function pop(p,html,col){const v=p.clone().project(cam);const d=document.createElement('div');d.className='pop';d.style.cssText=`left:${clamp((v.x+1)*50,8,92)}%;top:${clamp((1-v.y)*50,30,80)}%;color:${col}`;d.innerHTML=html;$('pops').append(d);setTimeout(()=>d.remove(),1050)}
 const COL=['#8fb9ff','#ff9a9f'];
-const task=(k,who)=>{if(who!==0||G.mode!=='fight')return;for(const t of G.tasks||[])if(t.k===k&&!t.done&&++t.g>=t.need){t.done=true;UI.toast('★ '+t.text);S.point(3)}UI.tasks()};
+const task=(k,who)=>{if(who!==0||G.mode!=='fight')return;{const q=G.tag();if(q.k===k&&!q.done){if(++q.g>=q.need){q.done=true;q.serie++;G.cfg.tour.stars+=TAGSTERNE;UI.toast(`★ Tagesaufgabe geschafft: +${TAGSTERNE} Sterne`);S.point(3)}G.save()}}
+  for(const t of G.tasks||[])if(t.k===k&&!t.done&&++t.g>=t.need){t.done=true;UI.toast('★ '+t.text);S.point(3)}UI.tasks()};
 const vx=i=>{const p=G.rigs[i].pos('hips').clone().project(cam);return p.x},female=i=>G.P(i).sex==='f',voice=i=>i?G.opp?.voice??1:0;
 // Ansager: Sprachausgabe des Geräts, nur Stimmen, die ohne Internet auskommen
 G.sag=(t,cut)=>{if(!G.cfg.ansager||!window.speechSynthesis)return;try{const s=speechSynthesis,v=s.getVoices().filter(v=>v.lang?.startsWith('de')&&v.localService)[0];if(!v)return;if(cut)s.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.rate=1.04;u.pitch=.88;u.volume=Math.min(1,G.cfg.vol*1.1);s.speak(u)}catch{}};
@@ -104,7 +110,7 @@ function events(m){for(const e of m.takeEvents()){lesson(e,m);const w=e.on??e.wh
     if(e.final||(e.down&&!m.o.training)){G.slow=e.final?1.5:.8;G.camHit=e.final?1.6:.9;flash(.5)}else if(e.power>34)flash(.16);if(e.power>30&&!m.o.training)S.ooh(Math.min(1,e.power/50));if(e.down)setTimeout(()=>S.fall(),420);break}
   case'gamjeom':if(!e.who)G.gjN++;S.buzzer();refDo(e.who?'refPenL':'refPenR');msg('Kal-yeo!',`Strafe für ${fuer(e.who)}: ${e.why} (+${e.pts} für ${fuer(1-e.who)})`);break;
   case'warn':$('sub').textContent='Passivität – angreifen!';$('sub').className='on';clearTimeout(G.mT);G.mT=setTimeout(()=>$('sub').className='',1600);break;
-  case'round':S.buzzer();refDo(e.w?'refWinL':'refWinR');cheer(1);arena.fan(e.w,1.3);arena.excite=Math.max(arena.excite,e.match?.8:.5);G.sag(e.match?`Sieger: ${nm(e.w)}`:`Runde ${m.round} geht an ${nm(e.w)}`,true);if(e.match)arena.wave?.();G.show=[e.w===0?'win':'lose',e.w===1?'win':'lose'];G.showT=[-.7,-.7];S.victory(female(e.w));if(e.match)G.conf.start(m.f[e.w].x,m.f[e.w].z,e.w);msg(e.match?(e.w===0&&G.mode!=='demo'?'Sieg!':isDu(e.w)?'Sieg!':`${nm(e.w)} siegt`):isDu(e.w)?'Deine Runde!':`Runde an ${nm(e.w)}`,e.why,true);break;
+  case'round':regeln(e,m);S.buzzer();refDo(e.w?'refWinL':'refWinR');cheer(1);arena.fan(e.w,1.3);arena.excite=Math.max(arena.excite,e.match?.8:.5);G.sag(e.match?`Sieger: ${nm(e.w)}`:`Runde ${m.round} geht an ${nm(e.w)}`,true);if(e.match)arena.wave?.();G.show=[e.w===0?'win':'lose',e.w===1?'win':'lose'];G.showT=[-.7,-.7];S.victory(female(e.w));if(e.match)G.conf.start(m.f[e.w].x,m.f[e.w].z,e.w);msg(e.match?(e.w===0&&G.mode!=='demo'?'Sieg!':isDu(e.w)?'Sieg!':`${nm(e.w)} siegt`):isDu(e.w)?'Deine Runde!':`Runde an ${nm(e.w)}`,e.why,true);break;
   case'reset':G.show=[null,null];G.prev=null;break;
 }}UI.hud()}
 // Wiederholung: nur bei entscheidenden Treffern, höchstens zweimal pro Kampf plus Schlusstreffer

@@ -1,7 +1,7 @@
 # Taekwondo Arena
 
 3D-Taekwondo-Kampfspiel für den Browser: ein Mensch gegen einen Computergegner.
-Ohne Werbung, ohne Tracking, ohne fremde Dienste.
+Ohne Werbeanzeigen, ohne Tracking, ohne fremde Dienste. Das Spiel stellt den Taekwondo-Verein TG Nettetal vor; zwei Knöpfe öffnen auf Klick dessen Internetseite.
 
 **Spielen:** https://kizentrale1984-boop.github.io/taekwondo-arena/
 
@@ -37,6 +37,9 @@ Linker Stick bewegen, LT blocken, RB ausweichen, LB Finte. A Dollyo, B Dollyo zu
 - **Zeitlupe:** Starke Kopftreffer, Niederschläge und der letzte Treffer werden wiederholt. Tippen oder eine Taste überspringt sie, abschaltbar in den Einstellungen.
 
 - **Lernende Gegner:** Ab „Mittel“ merken sich Gegner deinen Lieblingstritt und reagieren darauf schneller. Ein Hinweis im Kampf sagt dir, wenn es so weit ist.
+- **Automatische Stärke:** Im Freien Kampf passt sich der Gegner nach jeder Runde an, von sehr leicht bis schwer. Im Turnier wird ein Gegner nach Niederlagen etwas nachsichtiger.
+- **Tagesaufgabe:** Jeden Tag eine andere, zählt über mehrere Kämpfe und bringt 2 Sterne.
+- **Verein:** Halle und Anzug „TG Nettetal“ sind von Anfang an offen.
 - **Rekorde:** Siegesserie, Punkte in einer Runde, schnellster Sieg und Trefferquote stehen unter „Turnier“, „Dein Kämpfer“.
 - **Anzüge:** 4, 10 und 18 Sterne öffnen neue Farben, der erste Turniersieg den Meisteranzug (unter „Kämpfer & Gesichter“).
 - **Vollbild:** Knopf im Menü und in der Pause, oder F11.
@@ -64,6 +67,7 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 ## Aufbau
 - `js/combat.js` Kampfregeln, `js/ai.js` Gegner (beides ohne Grafik, testbar mit Node)
 - `js/turnier.js` Gegner, Gürtel, Aufgaben, Hallen
+- `data/verein.webp` Logo der TG Nettetal, mit Zustimmung des Vereins verwendet. Es gehört dem Verein und ist nicht frei nutzbar. `VEREIN` in `js/arena.js` leeren schaltet Logo und Namen in der Halle ab
 - `js/gamepad.js` Gamepad, `js/lektionen.js` Trainer-Lektionen, `js/karriere.js` Werte des Kämpfers
 - `js/ultra.js` weiche Schatten und Rücklicht der Matte
 - `js/moves.js` Bewegungen, `js/rig.js` Skelett und Aufzeichnung für die Zeitlupe, `js/post.js` Licht- und Bildeffekte (nur Grafik „Hoch“)

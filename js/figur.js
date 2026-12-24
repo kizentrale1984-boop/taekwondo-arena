@@ -54,6 +54,7 @@ float ns(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h
 // Feinstruktur (Gewebe, Leder) direkt im Shader; frag: Zusätze zur Farbe
 function patch(m,{h,freq=1000,amp=0,color='',pars='',light=''}){
   m.onBeforeCompile=s=>{
+    if(m.userData.logo)s.uniforms.uLogo={value:m.userData.logo};
     if(m.userData.cl)clothShader(s,m.userData.cl,m.userData.fein);
     if(m.userData.team){s.uniforms.uTeam=m.userData.team;s.uniforms.uBelt=m.userData.belt;s.uniforms.uKr=m.userData.kr;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float kd;varying float vKd;').replace('#include <begin_vertex>','#include <begin_vertex>\nvKd=kd;')
 .replace('#include <project_vertex>',`#include <project_vertex>
@@ -76,6 +77,8 @@ const haarLicht=f=>f;
 // Westenform als Tabelle (12 Höhen, 24 Richtungen): Der Ärmel darf nicht in die Weste sinken
 function weste(b){if(b.weste)return b.weste;const g=b.geos.gear,P=g.attributes.position.array,p=b.meta.parts.find(p=>p.name==='hogu');if(!p)return null;const c=b.bones[b.id.chest].pos,y0=1.06*b.s,y1=1.42*b.s,t=new Float32Array(12*24);for(let i=p.v0;i<p.v0+p.n;i++){const y=(P[i*3+1]-y0)/(y1-y0)*12;if(y<0||y>=12)continue;const x=P[i*3]-c[0]-.03,z=P[i*3+2],r=Math.hypot(x,z),a=((Math.atan2(z,x)/6.28319+1)*24|0)%24,k=(y|0)*24+a;t[k]=Math.max(t[k],r)}
   for(let k=0;k<288;k++)if(!t[k])t[k]=Math.max(t[(k+24)%288],t[(k+264)%288],.12);return b.weste={t,y0,y1,x:c[0]+.03,cx:b.id.chest}}
+let LGT=null;
+const VEREIN=(c,s)=>{const k=new T.Color(c);return`{float hB=1.-smoothstep(.4,.6,texture2D(aoMap,vAoMapUv).b);if(hB>.01){vec3 h=vec3(${k.r.toFixed(4)},${k.g.toFixed(4)},${k.b.toFixed(4)})*(.45+.55*aoC);vec2 q=vec2((vRest.x-.012)*sign(vRest.z),vRest.y-${(.63*s).toFixed(3)})/${(.165*s).toFixed(4)};float au=smoothstep(${(.125*s).toFixed(3)},${(.15*s).toFixed(3)},abs(vRest.z));vec4 l=textureGrad(uLogo,clamp(q+.5,0.,1.),dFdx(q),dFdy(q));float in1=step(max(abs(q.x),abs(q.y)),.495);h=mix(h,l.rgb*(.55+.45*aoC),l.a*au*in1);diffuseColor.rgb=mix(diffuseColor.rgb,h,hB);}}`};
 export const TEAM={blue:0x0f4fc8,red:0xc8121c};
 const lashTex=()=>{const c=document.createElement('canvas');c.width=1024;c.height=128;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,1024,128);g.fillStyle='#fff';
   // jedes Haar läuft spitz zu und biegt sich zur Schläfe; am Lidrand ein schmaler dunkler Saum
@@ -86,10 +89,12 @@ export function makeFigure(body,o){
   const orm=(k,ao=1)=>({normalMap:X[k+'_n'],aoMap:X[k+'_o'],roughnessMap:X[k+'_o'],aoMapIntensity:ao,roughness:1});
   const AOC='float aoC=texture2D(aoMap,vAoMapUv).r;';
   const m={};
+  // Vereinsanzug: weiße Jacke, dunkelblaue Hose, Logo außen auf beiden Oberschenkeln
+  const vereinT=!ref&&o.verein?.logo?(LGT??=(t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;t.needsUpdate=true;return t})(new T.Texture(o.verein.logo))):null;
   const weave='vec3 q=p*1150.;return sin(q.x+q.z)*sin(q.y)*.55+ns(p*240.)*.5;';
   // „Ultra“: feiner Faserflaum auf dem Baumwollstoff, dünner Lack auf dem Leder
   const S2=p=>q>2?new T.MeshPhysicalMaterial({...p,sheen:o.fein?.09:.16,sheenRoughness:.55,sheenColor:new T.Color(.9,.93,1)}):S(p),S3=p=>q>2?new T.MeshPhysicalMaterial({...p,clearcoat:.28,clearcoatRoughness:.34}):S(p);
-  m.cloth=patch(S2({color:o.cloth&&ref?o.cloth:ref?0xaec6e2:o.anzug!=null?o.anzug:o.fein?0xe3e1da:0xf4f3ef,...orm('cloth'),normalScale:nv(1.15),side:2,envMapIntensity:.75}),{h:o.fein?'vec3 q=p*2300.;return sin(q.x+q.z)*sin(q.y)*.5+ns(p*260.)*.5+ns(p*700.)*.3;':q>1?weave:'',freq:o.fein?2300:1150,amp:o.fein?.00011:.00018,color:AOC+`diffuseColor.rgb*=mix(vec3(.76,.77,.80),vec3(1.),smoothstep(.1,.85,aoC));`+(o.fein?'diffuseColor.rgb*=mix(vec3(.80,.81,.84),vec3(1.),smoothstep(.25,.95,aoC));':'')+(ref?'float hB=texture2D(aoMap,vAoMapUv).b;diffuseColor.rgb=mix(vec3(.018,.024,.045)*(.4+.6*aoC),diffuseColor.rgb,smoothstep(.4,.6,hB));':'')});
+  m.cloth=patch(S2({color:o.cloth&&ref?o.cloth:ref?0xaec6e2:o.anzug!=null?o.anzug:o.fein?0xe3e1da:0xf4f3ef,...orm('cloth'),normalScale:nv(1.15),side:2,envMapIntensity:.75}),{h:o.fein?'vec3 q=p*2300.;return sin(q.x+q.z)*sin(q.y)*.5+ns(p*260.)*.5+ns(p*700.)*.3;':q>1?weave:'',freq:o.fein?2300:1150,amp:o.fein?.00011:.00018,color:AOC+`diffuseColor.rgb*=mix(vec3(.76,.77,.80),vec3(1.),smoothstep(.1,.85,aoC));`+(o.fein?'diffuseColor.rgb*=mix(vec3(.80,.81,.84),vec3(1.),smoothstep(.25,.95,aoC));':'')+(ref?'float hB=texture2D(aoMap,vAoMapUv).b;diffuseColor.rgb=mix(vec3(.018,.024,.045)*(.4+.6*aoC),diffuseColor.rgb,smoothstep(.4,.6,hB));':'')+(vereinT?VEREIN(o.verein.c,body.s):''),pars:vereinT?'uniform sampler2D uLogo;':''});if(vereinT){m.cloth.userData.logo=vereinT}
   m.gear=patch(S3({color:0xffffff,map:X.gear_a,...orm('gear'),envMapIntensity:.95}),{h:q>1?'return ns(p*620.)+.5*ns(p*1500.);':'',freq:620,amp:.00016,pars:'uniform vec3 uTeam,uBelt,uKr;varying float vKd;',color:`vec3 gO=texture2D(roughnessMap,vRoughnessMapUv).rgb;diffuseColor.rgb*=mix(vec3(1.),uTeam,smoothstep(.25,.75,gO.b));if(vKd>.5&&vKd<2.5){float lq=clamp(dot(diffuseColor.rgb,vec3(.33))/.03,.5,1.4);float tp=step(.12,diffuseColor.r-diffuseColor.b);if(vKd<1.5)diffuseColor.rgb=mix(uBelt*lq,diffuseColor.rgb,tp*step(dot(uBelt,vec3(1.)),.05));else diffuseColor.rgb=uKr*lq;}diffuseColor.rgb*=mix(vec3(.55),vec3(1.),smoothstep(.1,.9,gO.r));`});
   m.gear.userData.team={value:new T.Color(TEAM[o.team]??TEAM.blue)};m.gear.userData.belt={value:new T.Color(o.belt??0x0b0c10)};m.gear.userData.kr={value:new T.Color((o.belt??0x0b0c10)===0x0b0c10?0x0b0c10:0xe9e7e0)};
   m.skin=patch(o.fein?new T.MeshPhysicalMaterial({color:0xffffff,...orm('skin'),normalScale:nv(1.12),envMapIntensity:.8,sheen:.22,sheenRoughness:.42,sheenColor:new T.Color(.95,.62,.48)}):S({color:0xffffff,...orm('skin'),normalScale:nv(1),envMapIntensity:.7}),{h:q>1?'return ns(p*900.)+.6*ns(p*2100.);':'',freq:900,amp:o.fein?.00013:.00010,light:q>0?skinLight:''});
