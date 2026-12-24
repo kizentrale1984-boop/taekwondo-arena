@@ -43,8 +43,8 @@ function patch(m,{h,freq=1000,amp=0,color='',pars='',light=''}){
     if(m.userData.cl)clothShader(s,m.userData.cl);
     if(m.userData.team){s.uniforms.uTeam=m.userData.team;s.uniforms.uBelt=m.userData.belt;s.uniforms.uKr=m.userData.kr;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float kd;varying float vKd;').replace('#include <begin_vertex>','#include <begin_vertex>\nvKd=kd;')
 .replace('#include <project_vertex>',`#include <project_vertex>
-{float sh=kd>3.5?-.034*(kd-4.):kd>2.5?.009:kd>.5&&kd<1.5?.028:0.;if(sh!=0.){vec4 q=projectionMatrix*(mvPosition+vec4(0.,0.,sh,0.));gl_Position.z=q.z/q.w*gl_Position.w;}}`)}
-    if(m.userData.unter)s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float kd;').replace('#include <project_vertex>','#include <project_vertex>\nif(kd>0.){vec4 q=projectionMatrix*(mvPosition-vec4(0.,0.,.034*kd,0.));gl_Position.z=q.z/q.w*gl_Position.w;}');
+{float sh=kd>3.5?-.055*(kd-4.):kd>2.5?.009:kd>.5&&kd<1.5?.028:0.;if(sh!=0.){vec4 q=projectionMatrix*(mvPosition+vec4(0.,0.,sh,0.));gl_Position.z=q.z/q.w*gl_Position.w;}}`)}
+    if(m.userData.unter)s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float kd;').replace('#include <project_vertex>','#include <project_vertex>\nif(kd>0.){vec4 q=projectionMatrix*(mvPosition-vec4(0.,0.,.055*kd,0.));gl_Position.z=q.z/q.w*gl_Position.w;}');
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 rest;varying vec3 vRest;').replace('#include <begin_vertex>','#include <begin_vertex>\nvRest=rest;');
     let f=s.fragmentShader.replace('#include <common>','#include <common>\n'+NOISE+pars+(h?`float hgt(vec3 p){${h}}`:''));
     if(color)f=f.replace('#include <color_fragment>','#include <color_fragment>\n'+color);
@@ -96,5 +96,5 @@ export function makeFigure(body,o){
     legs(bl,br,cl,cr){if(hose){const I=hose.morphTargetInfluences;I[0]=bl;I[1]=br;I[2]=cl;I[3]=cr}},
     dispose(){for(const k in m){if(k==='skin'||k==='eye')m[k].map?.dispose();m[k].dispose()}skel.dispose()}};
   // Stoffsimulation: am Handy mit gröberem Netz, auf „Niedrig“ ohne
-  if(q>0&&(!ref||q>1)&&meshes.cloth&&o.cloth!==false&&o.sim!==false){body.net||clothNet(body,q>2?.034:q>1?.045:.062);fig.cloth=new Cloth(fig,{it:q>2?7:q>1?5:4,hz:q>2?150:q>1?110:62});const u={value:fig.cloth.tex};m.cloth.userData.cl=u;const d=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:2});d.onBeforeCompile=s=>clothShader(s,u);d.customProgramCacheKey=()=>'stoffschatten';meshes.cloth.customDepthMaterial=d;const od=fig.dispose;const cl=fig.cloth;cl.off=()=>{cl.data.fill(0);cl.tex.needsUpdate=true;fig.cloth=null};fig.dispose=()=>{od();cl.dispose();d.dispose()}}
+  if(q>0&&(!ref||q>1)&&meshes.cloth&&o.cloth!==false&&o.sim!==false){body.net||clothNet(body,q>2?.034:q>1?.045:.062);fig.cloth=new Cloth(fig,{it:q>2?7:q>1?5:4,hz:q>2?150:q>1?110:62});const u={value:fig.cloth.tex};m.cloth.userData.cl=u;const d=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:2});d.onBeforeCompile=s=>clothShader(s,u);d.customProgramCacheKey=()=>'stoffschatten';meshes.cloth.customDepthMaterial=d;const od=fig.dispose;const cl=fig.cloth;cl.off=()=>{cl.ende();cl.wk=null;cl.data.fill(0);cl.tex.needsUpdate=true;fig.cloth=null};fig.dispose=()=>{od();cl.dispose();d.dispose()}}
   return fig}
