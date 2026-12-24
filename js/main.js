@@ -44,7 +44,7 @@ async function setup(){
   load(50,'Kämpfer ziehen den Dobok an …');await tick();for(const i of[0,1])try{G.faces[i]=await loadFace('p'+i)||null}catch{}
   await Promise.all([G.setFighter(0),G.setFighter(1)]);
   if(G.q>0){const fein=G.q>2||(G.q>1&&!touchDev()),b=fein?await body('m'):await loadBody('m',1),f=makeFigure(b,{skin:SKINS[1],hair:0x2a2320,referee:true,q:fein?G.q:Math.min(1,G.q)});if(fein)G.coach=await coaches(b);const r=faceTexture({skin:SKINS[1],body:b});f.mats.skin.map=r.tex;f.mats.limb.color.set(r.tone);f.mats.eye.map=eyeTexture();scene.add(f.group);ref=G.ref={fig:f,rig:neuRig(f),x:0,z:-2.3,face:-Math.PI/2,front:'L',vx:0,vz:0,st:100,act:'idle',t:0,dur:0,lastAtk:0,show:null,showT:0}}
-  if(G.q>1)post=G.post=new Post(R,G.q>2,G.q===2&&matchMedia('(pointer:coarse)').matches,G.fein);
+  if(G.q>1)post=G.post=new Post(R,G.q>2,G.q===2&&matchMedia('(pointer:coarse)').matches,G.fein);if(post)post.scharf=G.cfg.unscharf===false;
   size();addEventListener('resize',size);
 }
 // Betreuer: stehen als ganze Figuren am Mattenrand und fiebern mit
