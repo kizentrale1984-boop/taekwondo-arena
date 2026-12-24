@@ -23,9 +23,13 @@ export async function loadBody(sex,lod=0){
         p.morph?.forEach(([s,o1,o2],j)=>{const d=new Int16Array(buf,o1,p.n*3),e=new Int8Array(buf,o2,p.n*3);for(let i=0;i<p.n*3;i++){MP[j][v*3+i]=d[i]/32767*s;MN[j][v*3+i]=e[i]/127*2}});
         if(mat==='gear'){const k=p.name==='belt'?1:p.name==='collar'?2:p.name==='hogu'||p.name==='laces'?3:p.name.startsWith('sock')?4:0,a=bp('footL')[1];for(let i=0;i<p.n;i++)KD[v+i]=k===4?4+sm(a+.012,a+.05,P[(v+i)*3+1]):k}
         // Haut, die unter Hose oder Ärmel liegt, darf nie durch den Stoff scheinen: im Tiefenbild etwas nach hinten
-        if(mat==='limb'){const S=p.name.at(-1),ft=p.name.startsWith('foot'),a=bp((ft?'foot':'hand')+S),e=bp((ft?'shin':'farm')+S),l=Math.hypot(e[0]-a[0],e[1]-a[1],e[2]-a[2]);for(let i=0;i<p.n;i++){const j=(v+i)*3,t=((P[j]-a[0])*(e[0]-a[0])+(P[j+1]-a[1])*(e[1]-a[1])+(P[j+2]-a[2])*(e[2]-a[2]))/l;KD[v+i]=ft?1.4*sm(.010,.045,t):sm(-.005,.03,t)}
+        if(mat==='limb'){const S=p.name.at(-1),ft=p.name.startsWith('foot'),a=bp((ft?'foot':'hand')+S),e=bp((ft?'shin':'farm')+S),l=Math.hypot(e[0]-a[0],e[1]-a[1],e[2]-a[2]);
           // Wade steckt immer in der Hose: weglassen, dann kann sie nie durch den Stoff kommen
-          if(ft){const hoch=i=>{const j=i*3;return((P[j]-a[0])*(e[0]-a[0])+(P[j+1]-a[1])*(e[1]-a[1])+(P[j+2]-a[2])*(e[2]-a[2]))/l>.14};let k=q;for(let i=q;i<q+p.ni;i+=3){const A=I[i],B=I[i+1],D=I[i+2];if(hoch(A)&&hoch(B)&&hoch(D))continue;I[k++]=A;I[k++]=B;I[k++]=D}I.fill(I[q],k,q+p.ni)}}p.v0=v;
+          if(ft){const hoch=i=>{const j=i*3;return((P[j]-a[0])*(e[0]-a[0])+(P[j+1]-a[1])*(e[1]-a[1])+(P[j+2]-a[2])*(e[2]-a[2]))/l>.14};let k=q;for(let i=q;i<q+p.ni;i+=3){const A=I[i],B=I[i+1],D=I[i+2];if(hoch(A)&&hoch(B)&&hoch(D))continue;I[k++]=A;I[k++]=B;I[k++]=D}I.fill(I[q],k,q+p.ni)}
+          for(let i=0;i<p.n;i++){const j=(v+i)*3,t=((P[j]-a[0])*(e[0]-a[0])+(P[j+1]-a[1])*(e[1]-a[1])+(P[j+2]-a[2])*(e[2]-a[2]))/l;KD[v+i]=ft?1.4*sm(.010,.045,t)+1.3*sm(.055,.115,t):sm(-.005,.03,t);
+            // Lange Zacken am oberen Rand der Wade ragten bis 21 cm hoch und stachen beim Tritt durch die Hose: auf 14 cm kürzen und nach innen ziehen
+            if(ft&&t>.14)for(let c=0;c<3;c++){const ax=(e[c]-a[c])/l,q=P[j+c]-a[c]-ax*t;P[j+c]=a[c]+ax*.14+q*.7}}}
+p.v0=v;
         // Hosensaum auf Knöchelhöhe: So sticht die Ferse nicht mehr durch den Stoff
         if(p.name==='hose'){const cut=bp('footL')[1]*1.5;let k=q;for(let i=q;i<q+p.ni;i+=3){const a=I[i],b=I[i+1],c=I[i+2];if(P[a*3+1]<cut&&P[b*3+1]<cut&&P[c*3+1]<cut)continue;I[k++]=a;I[k++]=b;I[k++]=c}I.fill(I[q],k,q+p.ni);for(let i=v;i<v+p.n;i++)if(P[i*3+1]<cut)P[i*3+1]=cut-.004*Math.min(1,(cut-P[i*3+1])/.05)}
         v+=p.n;q+=p.ni}
