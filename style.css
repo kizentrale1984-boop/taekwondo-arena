@@ -119,3 +119,4 @@ a.b{color:#fff;text-decoration:none;display:flex;align-items:center}
 .anl p{font-size:13px;color:var(--dim);margin:0}
 .anl .row{justify-content:center;gap:7px}
 .anl .seg button,.anl .b{min-height:36px;padding:5px 12px;font-size:13px}
+@media (max-height:480px){.ed .seg button{padding:4px 10px;min-height:36px;font-size:13px}.ed .row{gap:6px}#gap{min-height:22vh!important}}
