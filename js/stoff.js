@@ -4,7 +4,7 @@ import * as T from '../lib/three.min.js';
 import {Kern} from './stoffkern.js';
 const clamp=(x,a,b)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 // Grobes Netz aus dem feinen gewinnen (einmal je Körper): Punkte gleichmäßig verteilen, Nachbarschaften übernehmen
-export function clothNet(body,r){
+export function clothNet(body,r,fein=false){
   const g=body.geos.cloth;if(!g)return null;const P=g.attributes.position.array,I=g.index.array,n=P.length/3,parts=body.meta.parts.filter(p=>p.mat==='cloth'&&!p.ref);
   const part=new Uint8Array(n);parts.forEach(p=>part.fill(p.name==='hose'?1:p.name==='jacke'?2:0,p.v0,p.v0+p.n));
   // gleiche Orte an Nähten zusammenlegen
@@ -27,7 +27,13 @@ export function clothNet(body,r){
   const al=Math.hypot(hd[0]-el[0],hd[1]-el[1],hd[2]-el[2]),ax=[(hd[0]-el[0])/al,(hd[1]-el[1])/al,(hd[2]-el[2])/al];
   vi.forEach((v,k)=>{const x=P[v*3],y=P[v*3+1],z=P[v*3+2];if(part[v]===1)free[k]=.045*ss(by-.09,by-.24,y)+.088*ss(.70*body.s,.14,y);
     else{const t=(x-el[0])*ax[0]+(y-el[1])*ax[1]+(Math.abs(z)-Math.abs(el[2]))*Math.sign(1)*Math.abs(ax[2]);if(Math.abs(z)>.24*body.s){const u=Math.hypot(x-ua[0],y-ua[1],Math.abs(z)-Math.abs(ua[2]));free[k]=.030*ss(.035,.12,u)*ss(-al*1.6,-al*.9,t)+.052*ss(-.12,al*.85,t)}else free[k]=.24*ss(by-.02,by-.20,y)}});
-  return body.net={K,vi,e,F,free,part:vi.map(v=>part[v]),r}}
+  // Nur „Ultra“: Biegefedern zwischen den Spitzen benachbarter Dreiecke. Sie halten Falten rund, statt den Stoff knicken zu lassen
+  let bg=null;if(fein){const G=new Map(),L=new Set();bg=[];for(let t=0;t<F.length;t+=3)for(let q=0;q<3;q++){const a=F[t+q],b=F[t+(q+1)%3],c=F[t+(q+2)%3],k=a<b?a*8192+b:b*8192+a,o=G.get(k);if(o===undefined)G.set(k,c);else if(o!==c){const j=o<c?o*8192+c:c*8192+o;if(!L.has(j)&&!E.has((o<c?o:c)*4096+(o<c?c:o))){L.add(j);bg.push([Math.min(o,c),Math.max(o,c)])}}}
+    // etwas mehr Luft: Saum und Ärmel dürfen weiter ausschwingen
+    for(let k=0;k<K;k++)free[k]*=part[vi[k]]===1?.92:1.14}
+  // Der Jackenschoß liegt immer über der Hose: im Tiefenbild etwas nach vorn, damit die Hose nicht durchbricht
+  if(fein){const a=new Uint8Array(n);for(let i=0;i<n;i++)if(part[i]===2&&Math.abs(P[i*3+2])<.24*body.s)a[i]=Math.round(255*ss(by+.01,by-.05,P[i*3+1]));g.setAttribute('jk',new T.BufferAttribute(a,1,true))}
+  return body.net={bg,K,vi,e,F,free,part:vi.map(v=>part[v]),r}}
 // Hintergrund-Rechner: so viele, wie der Prozessor übrig hat. Klappt keiner, rechnet das Hauptprogramm selbst.
 const CL=new Map();let pool=null,nr=0;
 function werker(){if(pool)return pool;pool=[];const p=new URLSearchParams(location.search),h=navigator.hardwareConcurrency||2;if((p.has('test')&&!p.has('werker'))||typeof Worker==='undefined'||h<3&&!p.has('werker'))return pool;
@@ -50,6 +56,7 @@ export class Cloth{
     // Rumpf mit Weste: Ärmel sinken nicht in sie hinein
     caps.push([id.hips,id.neck,0,0,.165*s,.150*s,new Uint16Array([...Array(K).keys()].filter(k=>w[k]&&N.part[k]===2&&Math.abs(p[k*3+2])>.24*s))]);
     this.d={K,w,p,m,si,sw,free:N.free,part:N.part,F:N.F,R:Float64Array.from(b.bones.flatMap(q=>q.pos)),ea:new Uint16Array(E.map(e=>e[0])),eb:new Uint16Array(E.map(e=>e[1])),caps};
+    if(o.fein&&N.bg){const G=N.bg.filter(([a,b])=>w[a]+w[b]>0);this.d.fein=true;this.d.ga=new Uint16Array(G.map(e=>e[0]));this.d.gb=new Uint16Array(G.map(e=>e[1]));this.d.L0=Float32Array.from(E,([a,b])=>Math.hypot(p[a*3]-p[b*3],p[a*3+1]-p[b*3+1],p[a*3+2]-p[b*3+2])||1e-3)}
     this.data=new Float32Array(K*8);this.tex=new T.DataTexture(this.data,K,2,T.RGBAFormat,T.FloatType);this.tex.needsUpdate=true;this.it=o.it||4;this.hz=o.hz||100;this.takt=!new URLSearchParams(location.search).has('test');
     this.nb=fig.bones.length;this.I=new Float64Array(m.length);this.fresh=true;this.acc=0;this.last=-1e9;this.gen=0;this.zahl=0;this.fern=false;this.id=++nr;CL.set(this.id,this);
     const L=werker();if(L.length){this.wk=L[this.id%L.length];this.wk.postMessage({id:this.id,neu:this.d});this.frei={B:new Float64Array(this.nb*16),D:new Float32Array(K*8)}}else this.selbst()}
@@ -70,5 +77,12 @@ export class Cloth{
   dispose(){this.ende();this.tex.dispose()}
 }
 // Verschiebung in den Vertex-Shader einbauen (Bild und Schatten)
-export function clothShader(s,u){s.uniforms.uCl=u;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform highp sampler2D uCl;attribute vec4 ci,cw;vec3 clD(int r){ivec4 i=ivec4(ci+.5);return texelFetch(uCl,ivec2(i.x,r),0).xyz*cw.x+texelFetch(uCl,ivec2(i.y,r),0).xyz*cw.y+texelFetch(uCl,ivec2(i.z,r),0).xyz*cw.z+texelFetch(uCl,ivec2(i.w,r),0).xyz*cw.w;}')
+// fein („Ultra“): Gespreizte Beine: der eingebackene Schatten im Schritt hellt auf. Wo der Stoff gestaucht wird, treten die Falten hervor, wo er spannt, werden sie glatt
+const FALTEN=`varying float vFa;
+float falte(vec3 p){vec3 a=abs(p.z)>.23&&p.y>.7?vec3(0.,-.72,.69*sign(p.z)):vec3(0.,1.,0.);float w=ns(p*11.+3.)*5.5+ns(p*27.)*1.6;float s1=sin(dot(p,a)*118.+w),s2=sin(dot(p,a)*61.+w*1.7+2.);return (.5+.5*s1)*(.5+.5*s1)*.55+(.5+.5*s2)*.75*ns(p*19.+7.);}`;
+export function faltenShader(f,chunk,ao){const auf='float aoC=texture2D(aoMap,vAoMapUv).r;';return f.replace(auf,auf+'aoC=mix(aoC,1.,.85*smoothstep(.02,.22,-vFa));').replace('#include <aomap_fragment>',ao.replace('texture2D( aoMap, vAoMapUv ).r','aoC')).replace('#include <common>','#include <common>\n//FALTEN').replace('#include <normal_fragment_maps>',chunk.replace('mapN.xy *= normalScale;','mapN.xy *= normalScale*mix(.62,1.75,smoothstep(-.10,.34,vFa))*(1.-.9*smoothstep(.12,.5,-vFa));')+`
+{float st=smoothstep(.05,.42,vFa)*.0034;if(st>1e-5){float h0=falte(vRest);vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);float hx=falte(vRest+dFdx(vRest))-h0,hy=falte(vRest+dFdy(vRest))-h0,fd=clamp(1.3-max(length(dFdx(vRest)),length(dFdy(vRest)))*70.,0.,1.);
+vec3 r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);normal=normalize(abs(dt)*normal-sign(dt)*(hx*r1+hy*r2)*st*fd);}}`)}
+export function clothShader(s,u,fein){if(fein){s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying float vFa;attribute float jk;').replace('#include <project_vertex>','#include <project_vertex>\nif(jk>0.){vec4 q=projectionMatrix*(mvPosition+vec4(0.,0.,.024*jk,0.));gl_Position.z=q.z/q.w*gl_Position.w;}').replace('#include <skinning_vertex>','#include <skinning_vertex>\n{ivec4 i=ivec4(ci+.5);vFa=dot(cw,vec4(texelFetch(uCl,ivec2(i.x,0),0).w,texelFetch(uCl,ivec2(i.y,0),0).w,texelFetch(uCl,ivec2(i.z,0),0).w,texelFetch(uCl,ivec2(i.w,0),0).w));}')}s.uniforms.uCl=u;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform highp sampler2D uCl;attribute vec4 ci,cw;vec3 clD(int r){ivec4 i=ivec4(ci+.5);return texelFetch(uCl,ivec2(i.x,r),0).xyz*cw.x+texelFetch(uCl,ivec2(i.y,r),0).xyz*cw.y+texelFetch(uCl,ivec2(i.z,r),0).xyz*cw.z+texelFetch(uCl,ivec2(i.w,r),0).xyz*cw.w;}')
   .replace('#include <skinnormal_vertex>','#include <skinnormal_vertex>\nobjectNormal=normalize(objectNormal+clD(1));').replace('#include <skinning_vertex>','#include <skinning_vertex>\ntransformed+=clD(0);')}
+export const FALTENKOPF=FALTEN;

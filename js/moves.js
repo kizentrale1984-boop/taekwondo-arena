@@ -163,6 +163,9 @@ export const MOVES={
  add('dwit',only(MOCAP.yop,torso,.6,2.6),soft('dwit',.25));add('huryeo',only(MOCAP.dollyoH,torso,.6,2.6),soft('huryeo',.25));
  // Halbkreistritt zum Körper: dieselbe Aufnahme, Bein und Oberkörper weniger weit geneigt
  add('dollyo',MOCAP.dollyoH,(r,p)=>{const w=p<.5?0:p<1?(p-.5)*2:p<2?1:Math.max(0,3-p);r.Rty-=.24*w;r.Rsy-=.2*w;nrm(r,'Rt');nrm(r,'Rs');const k=1-.32*w;r.pux*=k;r.puz*=k;r.cux*=k;r.cuz*=k-.15*w;r.hux*=.6;r.huz*=.6})}
+// Fassung für „Ultra“: Beim Abwärtstritt führt das Knie, der Unterschenkel schwingt in einem Bogen nach (Endung ~)
+for(const n of['naeryo','naeryo#0','naeryo#1'])if(MOVES[n]){const leg=new Set(['Rtx','Rty','Rtz','Rsx','Rsy','Rsz']);const neu=[[.47,[.72,-.22,.42],[-.06,-.95,.28]],[.56,[.76,.24,.44],[.42,-.62,.40]],[.65,[.70,.52,.42],[.66,.18,.46]],[.75,[.60,.74,.34],[.60,.66,.36]]].map(([p,t,u])=>K(p,{th:t,sh:u}));
+  const keys=MOVES[n].keys.map(k=>k.p>.6&&k.p<.7?{p:k.p,r:Object.fromEntries(Object.entries(k.r).filter(([c])=>!leg.has(c)))}:k).concat(neu).sort((a,b)=>a.p-b.p);MOVES[n+'~']={...MOVES[n],keys}}
 // Glatte Kurve ohne Überschwingen (PCHIP) je Kanal
 for(const n in MOVES){const m=MOVES[n],tr={};for(const k of m.keys)for(const c in k.r)(tr[C[c]]??=[]).push([k.p,k.r[c]]);m.tr=Object.entries(tr).map(([c,k])=>({c:+c,k}));m.end=m.abs?m.keys.at(-1).p:3}
 function evalK(k,t){const n=k.length;if(t<=k[0][0])return k[0][1];if(t>=k[n-1][0])return k[n-1][1];let i=0;while(t>k[i+1][0])i++;const h=k[i+1][0]-k[i][0],d=(k[i+1][1]-k[i][1])/h;
@@ -173,3 +176,10 @@ export function evalMove(name,p,start,end,out){const m=MOVES[name];out.set(p<m.e
   for(const{c,k}of m.tr){let q=k;if(k[0][0]>0||(!m.hold&&k.at(-1)[0]<m.end)){q=buf;q.length=0;if(k[0][0]>0)q.push([0,start[c]]);for(const x of k)q.push(x);if(!m.hold&&k.at(-1)[0]<m.end){let e=end[c];if(YAW.has(c))e+=360*Math.round((k.at(-1)[1]-e)/360);q.push([m.end,e])}}out[c]=evalK(q,p)}
   // nicht belegte Kanäle sanft von Start- zu Endhaltung
   const s=Math.min(1,Math.max(0,(p/m.end-.55)/.4)),e=s*s*(3-2*s);const used=m.used??=new Set(m.tr.map(x=>x.c));for(let i=0;i<NC;i++)if(!used.has(i))out[i]=start[i]+(end[i]-start[i])*e;return out}
+
+// Nur „Ultra“: tastet die Bewegung in echter Zeit rund um den Augenblick ab und mittelt. Weil auch nach vorn geschaut wird, entsteht
+// keine Verzögerung, aber alle Tempo-Rucke an den Phasengrenzen verschwinden. Hüfte läuft voraus, Arme und Kopf folgen (Bilder zu 1/60 s).
+const VOR=new Float64Array(NC);for(const n of['pyaw','px','py','pz'])VOR[C[n]]=1.3;for(const n of['pux','puz'])VOR[C[n]]=.9;for(const n of['cyaw','cux','cuz'])VOR[C[n]]=.3;for(const S of'RL'){for(const a of'xyz'){VOR[C[S+'t'+a]]=.5;VOR[C[S+'h'+a]]=-1.5}VOR[C[S+'ft']]=-.6;VOR[C[S+'hr']]=-1.5}
+const G5=[[-1.6,.0625],[-.8,.25],[0,.375],[.8,.25],[1.6,.0625]],gr=[...new Set(VOR)],gi=gr.map(v=>[...VOR.keys()].filter(i=>VOR[i]===v)),bf=new Float64Array(NC);
+export function evalFein(name,p,d,start,end,out){const zeit=p<=1?p*d[0]:p<=2?d[0]+(p-1)*d[1]:d[0]+d[1]+(p-2)*d[2],P=t=>t<=0?0:t<=d[0]?t/d[0]:t<=d[0]+d[1]?1+(t-d[0])/d[1]:Math.min(3,2+(t-d[0]-d[1])/d[2]);out.fill(0);
+  gr.forEach((v,g)=>{for(const[o,w]of G5){evalMove(name,P(zeit+v+o),start,end,bf);for(const i of gi[g])out[i]+=bf[i]*w}});return out}

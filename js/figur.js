@@ -4,7 +4,7 @@ import {RUHE} from './mimik.js';
 import {straehnen,haarShader} from './haare.js';
 import {BOUNCE,bounceShader} from './ultra.js';
 import {sweatU,sweatShader} from './schweiss.js';
-import {clothNet,Cloth,clothShader} from './stoff.js';
+import {clothNet,Cloth,clothShader,faltenShader,FALTENKOPF} from './stoff.js';
 const cache={},base=new URL('../data/',import.meta.url);
 const HEAD=['skin','lash','teeth','tongue'];
 export async function loadBody(sex,lod=0){
@@ -54,7 +54,7 @@ float ns(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h
 // Feinstruktur (Gewebe, Leder) direkt im Shader; frag: Zusätze zur Farbe
 function patch(m,{h,freq=1000,amp=0,color='',pars='',light=''}){
   m.onBeforeCompile=s=>{
-    if(m.userData.cl)clothShader(s,m.userData.cl);
+    if(m.userData.cl)clothShader(s,m.userData.cl,m.userData.fein);
     if(m.userData.team){s.uniforms.uTeam=m.userData.team;s.uniforms.uBelt=m.userData.belt;s.uniforms.uKr=m.userData.kr;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float kd;varying float vKd;').replace('#include <begin_vertex>','#include <begin_vertex>\nvKd=kd;')
 .replace('#include <project_vertex>',`#include <project_vertex>
 {float sh=kd>3.5?-.022*(kd-4.):kd>2.5?.009:kd>.5&&kd<1.5?.028:0.;if(sh!=0.){vec4 q=projectionMatrix*(mvPosition+vec4(0.,0.,sh,0.));gl_Position.z=q.z/q.w*gl_Position.w;}}`)}
@@ -67,9 +67,9 @@ function patch(m,{h,freq=1000,amp=0,color='',pars='',light=''}){
 {float fw=max(length(dFdx(vRest)),length(dFdy(vRest)));float fade=clamp(1.-fw*${(freq*.35).toFixed(1)},0.,1.);
 if(fade>0.){float h0=hgt(vRest);vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);float hx=hgt(vRest+dFdx(vRest))-h0,hy=hgt(vRest+dFdy(vRest))-h0;
 vec3 r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 gr=sign(dt)*(hx*r1+hy*r2);normal=normalize(abs(dt)*normal-gr*${amp.toFixed(6)}*fade);}}`);
-    if(light)f=light(f);
+    if(light)f=light(f);if(m.userData.cl&&m.userData.fein)f=faltenShader(f,T.ShaderChunk.normal_fragment_maps,T.ShaderChunk.aomap_fragment).replace('//FALTEN','').replace('float hgt(',FALTENKOPF+'\nfloat hgt(');
     s.fragmentShader=bounceShader(f);s.uniforms.uBn=BOUNCE.uBn;if(m.userData.sw)sweatShader(s,m.userData.sw,m.userData.face)};
-  const key=[h,freq,amp,color,light&&light.name].join('|');m.customProgramCacheKey=()=>key+(m.userData.cl?'|stoff':'')+(m.userData.unter?'|unter':'')+(m.userData.hals?'|h'+m.userData.hals.toFixed(3):'')+(m.userData.sw?'|sw'+(m.userData.face?1:0):'');return m}
+  const key=[h,freq,amp,color,light&&light.name].join('|');m.customProgramCacheKey=()=>key+(m.userData.cl?'|stoff':'')+(m.userData.fein?'|fein':'')+(m.userData.unter?'|unter':'')+(m.userData.hals?'|h'+m.userData.hals.toFixed(3):'')+(m.userData.sw?'|sw'+(m.userData.face?1:0):'');return m}
 // Haut: Licht läuft an der Schattengrenze weich und rötlich aus (wie echtes Unterhautgewebe)
 function skinLight(f){const c=T.ShaderChunk.lights_physical_pars_fragment.replace(/float dotNL = saturate\( dot\( geometryNormal, directLight\.direction \) \);\s*vec3 irradiance = dotNL \* directLight\.color;/,'float nl0=dot(geometryNormal,directLight.direction);float dotNL=saturate(nl0);vec3 wr=vec3(.26,.13,.10);vec3 irradiance=saturate((nl0+wr)/(1.+wr))*directLight.color;').replace(/reflectedLight\.directSpecular \+= irradiance \*/,'reflectedLight.directSpecular += dotNL * directLight.color *');return f.replace('#include <lights_physical_pars_fragment>',c)}
 const haarLicht=f=>f;
@@ -118,7 +118,7 @@ diffuseColor.rgb*=(up>.5?1.:.55)*mix(.25,1.,smoothstep(uZb.z-.030,uZb.z-.004,vRe
   // dunkle Mundhöhle, sonst sieht man bei offenem Mund durch den Kopf
   if(meshes.teeth&&body.lm?.mouth){const g=new T.SphereGeometry(1,14,10);g.scale(.030,.036,.027);g.translate(eb[0]+body.lm.mouth[0]-.036,eb[1]+body.lm.mouth[1]-.012,0);const n=g.attributes.position.count,si=new Uint8Array(n*4),w=new Float32Array(n*4);for(let i=0;i<n;i++){si[i*4]=body.id.head;w[i*4]=1}g.setAttribute('skinIndex',new T.BufferAttribute(si,4));g.setAttribute('skinWeight',new T.BufferAttribute(w,4));const x=new T.SkinnedMesh(g,m.hoehle=new T.MeshBasicMaterial({color:0x120505,side:T.BackSide}));x.bind(skel,new T.Matrix4());x.bindMode='detached';x.frustumCulled=false;x.name='hoehle';group.add(x);meshes.hoehle=x}
   body.bones.forEach((b,i)=>bones[i].matrixWorld.makeTranslation(...b.pos));
-  const fig={group,mats:m,bones,skel,meshes,body,hose,ex:RUHE(),
+  const fig={fein:!!o.fein,group,mats:m,bones,skel,meshes,body,hose,ex:RUHE(),
     sweat(v,hot=v,t=0){sw.uSw.value=v;sw.uHot.value=hot;sw.uTm.value=t},mark(side,v){const k=side<0?'x':'y';sw.uMk.value[k]=Math.min(1,sw.uMk.value[k]+v)},clean(){sw.uMk.value.set(0,0)},
     face(e){const op=e.shout>.03||e.pain>.12||(e.freude||0)>.25||(e.atem||0)>.3;for(const k of['teeth','tongue','hoehle'])if(meshes[k])meshes[k].visible=op;for(const h of heads){const I=h.morphTargetInfluences;I[0]=e.blink*(1-.75*e.pain);I[1]=e.shout*.82;I[2]=e.pain*(1-e.shout);I[3]=e.focus*(1-e.pain)*(1-e.shout);if(I.length>4){const k=(1-e.pain)*(1-e.shout*.8);I[4]=(e.freude||0)*k;I[5]=(e.trauer||0)*k;I[6]=(e.atem||0)*k*(1-.5*(e.freude||0));I[7]=(e.wach||0)*k*(1-e.blink)}}
       const f=e.freude||0;sw.uEx.value.set(Math.min(1,Math.max(e.focus*.55,e.shout*.8,e.pain)),Math.min(1,f*.8+e.pain+e.shout*.35),Math.min(1,f*.9+e.shout*.75+e.pain*.7),Math.min(1,(e.trauer||0)+(e.wach||0)*.7))},
@@ -126,5 +126,5 @@ diffuseColor.rgb*=(up>.5?1.:.55)*mix(.25,1.,smoothstep(uZb.z-.030,uZb.z-.004,vRe
     dispose(){for(const k in m){if(k==='skin'||k==='eye')m[k].map?.dispose();m[k].dispose()}skel.dispose();meshes.hoehle?.geometry.dispose()}};
   // Stoffsimulation: am Handy mit gröberem Netz, auf „Niedrig“ ohne
   const grob=globalThis.matchMedia?.('(pointer:coarse)').matches; // Handy: etwas gröberes Stoffnetz, schont Akku und Wärme
-  if(q>0&&(!ref||q>1)&&meshes.cloth&&o.cloth!==false&&o.sim!==false){body.net||clothNet(body,q>2?.031:q>1?(grob?.045:.039):.058);fig.cloth=new Cloth(fig,{it:q>2?7:q>1&&!grob?5:4,hz:q>2?150:q>1?110:62});const u={value:fig.cloth.tex};m.cloth.userData.cl=u;const d=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:2});d.onBeforeCompile=s=>clothShader(s,u);d.customProgramCacheKey=()=>'stoffschatten';meshes.cloth.customDepthMaterial=d;const od=fig.dispose;const cl=fig.cloth;cl.off=()=>{cl.ende();cl.wk=null;cl.data.fill(0);cl.tex.needsUpdate=true;fig.cloth=null};fig.dispose=()=>{od();cl.dispose();d.dispose()}}
+  if(q>0&&(!ref||q>1)&&meshes.cloth&&o.cloth!==false&&o.sim!==false){body.net||clothNet(body,o.fein?.0255:q>2?.031:q>1?(grob?.045:.039):.058,!!o.fein);fig.cloth=new Cloth(fig,{fein:!!o.fein,it:q>2?7:q>1&&!grob?5:4,hz:q>2?150:q>1?110:62});const u={value:fig.cloth.tex};m.cloth.userData.cl=u;m.cloth.userData.fein=!!o.fein;const d=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:2});d.onBeforeCompile=s=>clothShader(s,u);d.customProgramCacheKey=()=>'stoffschatten';meshes.cloth.customDepthMaterial=d;const od=fig.dispose;const cl=fig.cloth;cl.off=()=>{cl.ende();cl.wk=null;cl.data.fill(0);cl.tex.needsUpdate=true;fig.cloth=null};fig.dispose=()=>{od();cl.dispose();d.dispose()}}
   return fig}

@@ -25,6 +25,8 @@ G.P=i=>i&&G.opp?G.opp:G.cfg.p[i];
 G.save=()=>{try{localStorage.setItem('tkd-cfg',JSON.stringify(G.cfg))}catch{}};
 const auto=touchDev()?((navigator.hardwareConcurrency||4)>=8&&(navigator.deviceMemory||4)>=6?1:0):2;
 G.q=q.has('q')?+q.get('q'):G.cfg.quality==='auto'?auto:+G.cfg.quality;
+// Feinere Bewegungen und besserer Stoff: nur „Ultra“ am PC, das Handy rechnet unverändert
+G.fein=G.q>2&&!touchDev();
 const load=(p,t)=>{document.querySelector('.lb i').style.width=p+'%';$('loadT').textContent=t};
 let R,scene,cam,arena,fx,post,ref;
 async function setup(){
@@ -51,7 +53,7 @@ G.resize=size;G.draw=()=>{arena.mirror&&post&&G.aus!=='spiegel'&&arena.mirror(R,
 // „Ultra“ lädt die feinsten Figuren; klappt das nicht, geht es mit denen von „Hoch“ weiter
 const body=async s=>{if(G.q>2)try{return await loadBody(s,2)}catch(e){console.warn(e)}return loadBody(s,G.q>1?0:1)};
 G.setFighter=async i=>{const c=G.P(i),b=await body(c.sex);const old=G.figs[i];if(old){scene.remove(old.group);old.dispose()}
-  const f=G.figs[i]=makeFigure(b,{team:i?'red':'blue',skin:SKINS[c.skin],hair:c.hair,belt:BELTS[c.belt??(i?6:G.myBelt())].c,q:G.q,cloth:!G.noCloth});scene.add(f.group);if(post?.mob)f.group.traverse(o=>{if(o.isMesh&&!o.material.transparent)o.renderOrder=-3});G.rigs[i]=new Rig(f);G.applyFace(i);G.rigs[i].update(G.match?.f[i]||G.pose[i],1/60,{show:G.mode==='menu'?'att':null});return f};
+  const f=G.figs[i]=makeFigure(b,{team:i?'red':'blue',skin:SKINS[c.skin],hair:c.hair,belt:BELTS[c.belt??(i?6:G.myBelt())].c,q:G.q,fein:G.fein,cloth:!G.noCloth});scene.add(f.group);if(post?.mob)f.group.traverse(o=>{if(o.isMesh&&!o.material.transparent)o.renderOrder=-3});G.rigs[i]=new Rig(f);G.applyFace(i);G.rigs[i].update(G.match?.f[i]||G.pose[i],1/60,{show:G.mode==='menu'?'att':null});return f};
 G.applyFace=i=>{const f=G.figs[i],c=G.P(i),F=i&&G.opp?null:G.faces[i],B=f.body;const r=faceTexture({skin:SKINS[c.skin],body:B,...(F?{photo:F.canvas||(F.canvas=toCanvas(F)),pts:F.pts}:{})});const m=f.mats;m.skin.map?.dispose();m.skin.map=r.tex;m.skin.needsUpdate=true;if(m.eye.map&&m.eye.map!==r.tex)m.eye.map.dispose();m.eye.map=F?r.tex:eyeTexture(['#5b7fa0','#5a3a22','#4a2c18','#3a2214','#2a180e'][c.skin]);m.eye.roughness=F?.22:.09;m.eye.needsUpdate=true;m.limb.color.set(r.tone);f.photo=!!F;
   for(const k of['skin','eye','lash','teeth','tongue']){const h=f.meshes[k];if(!h)continue;if(h.geometry!==B.geos[k])h.geometry.dispose();h.geometry=fitHead(B.geos[k],B.lm,r.fit||(c.face?shape(B.lm,c.face):null),!!F&&k==='eye')}if(f.meshes.lash)f.meshes.lash.visible=!F};
 const shape=(lm,F)=>{const[w,no,mo]=F.map(x=>1+(x-1)*2);const e=lm.eye[1],n0=e-lm.nose[1],m0=e-lm.corner[1];return{w,no:n0*no,mo:m0*mo,n0,m0,h0:e-lm.chin[1]}};

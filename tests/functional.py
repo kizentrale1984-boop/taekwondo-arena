@@ -53,4 +53,11 @@ with sync_playwright() as p:
     r=pg.evaluate("(()=>{const r=document.getElementById('stick').getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,r.width/2]})()");pg.mouse.move(r[0],r[1]);pg.mouse.down();pg.mouse.move(r[0]+r[2]*.9,r[1]);x=pg.evaluate("G.match.f[0].x");pg.evaluate(F,20);chk('Steuerkreis geht vor',pg.evaluate("G.match.f[0].x")>x+.2);pg.mouse.up();pg.evaluate(F,2);chk('Steuerkreis losgelassen',pg.evaluate("G.match.f[0].moving")==0)
     z=pg.evaluate("[...document.querySelectorAll('#pads button')].map(b=>{const r=b.getBoundingClientRect();return Math.min(r.width,r.height)})");chk(f'Knöpfe groß genug ({min(z):.0f} px)',min(z)>=44);chk('Knöpfe im Bild',pg.evaluate("[...document.querySelectorAll('#pads button')].every(b=>{const r=b.getBoundingClientRect();return r.right<=innerWidth&&r.bottom<=innerHeight})"))
     e=[x for x in pg.errs if 'script-src' not in x];chk('Keine Konsolenfehler Handy '+str(e[:2]),not e);b.close()
+    # Feine Bewegung und Stoff: nur „Ultra“ am PC, nie am Handy und nie auf anderen Stufen
+    for q,mob,soll in[(3,False,True),(2,False,False),(3,True,False)]:
+        k={'has_touch':True,'is_mobile':True} if mob else {}
+        b,pg=open_page(p,f'index.html?test=1&q={q}',480,270,**k);pg.wait_for_function('window.G&&G.ready',timeout=240000);r=pg.evaluate("[!!G.fein,G.rigs.every(r=>r.fein===G.fein),G.figs.every(f=>!!f.cloth.kern.fein===G.fein),'jk' in G.figs[0].body.geos.cloth.attributes]");chk(f'Stufe {q} {"Handy" if mob else "PC"}: fein {soll}',r==[soll,True,True,soll])
+        if soll:
+            r=pg.evaluate("()=>{document.getElementById('ui').innerHTML='';G.start('demo',{seed:4,level:'schwer',quick:true});let bad=0,n=0;while(n++<2400&&G.match.phase!=='matchEnd'){G.frame(1/60);for(const g of G.rigs)for(const p of g.P)if(!(Math.abs(p.x)<9&&p.y>-.3&&p.y<4))bad++;for(const f of G.figs)for(let i=0;i<f.cloth.data.length;i+=61)if(!isFinite(f.cloth.data[i])||Math.abs(f.cloth.data[i])>2.01)bad++}G.draw();return[bad,n]}");chk(f'Ultra: Kampf läuft sauber {r}',r[0]==0)
+        e=[x for x in pg.errs if 'script-src' not in x];chk(f'Keine Fehler {e[:2]}',not e);b.close()
 print(ok,'ok,',bad,'fehlen')

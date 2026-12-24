@@ -1,7 +1,7 @@
 // Bringt eine Figur in Bewegung: mischt Haltungen, setzt Füße auf den Boden, löst Knie und Ellbogen, lässt Stoff schwingen.
 import * as T from '../lib/three.min.js';
 import {TECH,FPS} from './combat.js';
-import {C,CH,NC,YAW,STANCE,BLOCK,ATTENTION,FEET,REST_FEET,MOVES,mirror,evalMove,IDLE} from './moves.js';
+import {C,CH,NC,YAW,STANCE,BLOCK,ATTENTION,FEET,REST_FEET,MOVES,mirror,evalMove,evalFein,IDLE} from './moves.js';
 import {treffer,reagiere,leer} from './treffer.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),Q=()=>new T.Quaternion(),D=Math.PI/180,UP=V(0,1,0);
 const clamp=(x,a,b)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
@@ -26,7 +26,7 @@ class Spring{ // schwingendes Stoffteil: Spitze hängt träge an einem Knochen
 }
 export class Rig{
   constructor(fig){
-    this.fig=fig;const b=this.b=fig.body;this.id=b.id;this.n=b.bones.length;this.rest=b.bones.map(x=>V(...x.pos));
+    this.fig=fig;this.fein=!!fig.fein;const b=this.b=fig.body;this.id=b.id;this.n=b.bones.length;this.rest=b.bones.map(x=>V(...x.pos));
     this.P=this.rest.map(p=>p.clone());this.Q=this.rest.map(()=>Q());this.S=this.rest.map(()=>1);
     const r=n=>this.rest[this.id[n]];this.R=r;this.s=b.s;
     this.len={};this.dirs={};
@@ -42,9 +42,14 @@ export class Rig{
     this.sp.push(['flapF','hips',new Spring(V(.02,-.2,0),{k:300,d:9,g:3,max:.45})],['flapB','hips',new Spring(V(-.02,-.2,0),{k:300,d:9,g:3,max:.5})]);
     if(b.sex==='f')this.sp.push(['pony1','head',new Spring(r('pony2').clone().sub(r('pony1')),{k:160,d:5,g:9,max:.8})],['pony2','pony1',new Spring(r('pony3').clone().sub(r('pony2')),{k:60,d:3.6,g:14,max:.9})],['pony3','pony2',new Spring(V(-.005,-.13,0),{k:40,d:3.2,g:14,max:.9})]);
   }
+  masse(S,z,dt,frei,A,luft,solve,merk){const F=(this.ma??={L:{},R:{}})[S];if(!F.p||F.p.distanceTo(z)>1.3){F.p=z.clone();F.v=V();F.z=z.clone();F.w=0;merk();return}
+    const g=z.clone().sub(F.z).divideScalar(dt);F.z.copy(z);F.w=frei||!luft?Math.max(0,F.w-dt*(frei?10:7)):F.w<.02?1:Math.min(1,F.w+dt*30);
+    if(F.w<.02){F.v.lerp(g,.6);F.p.copy(z);merk();return}
+    const w=A==='down'?38:46;let r=dt;while(r>1e-6){const h=Math.min(r,1/240);r-=h;F.v.addScaledVector(t1.copy(z).sub(F.p),w*w*h).addScaledVector(t1.copy(F.v).sub(t2.copy(g).multiplyScalar(.55)),-2*w*h);F.p.addScaledVector(F.v,h)}
+    F.p.y=Math.max(F.p.y,Math.min(z.y,.066*this.s));const e=F.w*F.w*(3-2*F.w);solve(z.lerp(F.p,e))}
   // Sichtbare Reaktion auslösen; ein neuer Treffer ersetzt den alten
-  reagiere(o){this.re=treffer(o)}
-  reset(){this.re=null;this.rl.fill(0);this.vel.fill(0);this.hs.L.p=this.hs.R.p=null;this.qk=null;this.fig.cloth?.reset();for(const S of'LR')this.feet[S].init=false;this.sp.forEach(s=>s[2].p=null);this.key='';this.imp.set(0,0,0);this.impV.set(0,0,0)}
+  reagiere(o){if(this.fein&&this.re){const r=this.r0??=new Float64Array(NC);for(let i=0;i<NC;i++)r[i]=this.rl[i];this.rw=1}this.re=treffer(o)}
+  reset(){this.ma=this.pk=this.ab=null;this.rw=0;this.re=null;this.rl.fill(0);this.vel.fill(0);this.hs.L.p=this.hs.R.p=null;this.qk=null;this.fig.cloth?.reset();for(const S of'LR')this.feet[S].init=false;this.sp.forEach(s=>s[2].p=null);this.key='';this.imp.set(0,0,0);this.impV.set(0,0,0)}
   // Treffer-Impuls (Richtung im Kämpferraum)
   hit(x,z,s,tech,pow){this.pw=pow?clamp(.62+pow/52,.7,1.7):.8;this.by=tech;this.impV.x+=x*s;this.impV.z+=z*s;this.push=Math.abs(z)>.3?Math.sign(z):0;this.twistV+=(z?Math.sign(z):1)*s*34;this.shake=1}
   // f: Kämpfer aus der Kampflogik; o: {target:V3|null, show:'bow'|'win'|'lose'|'att'|null, showT}
@@ -53,17 +58,18 @@ export class Rig{
     if(o.show){if(o.show==='att'){this.tgt.set(ATTENTION)}else{const m=MOVES[o.show],b=m.att||o.ref?ATTENTION:STANCE;evalMove(o.show,Math.min(o.showT,m.end),b,b,this.tgt);if(!m.att&&(o.side??1)<0)mirror(this.tgt.slice(),this.tgt)}if(o.ref||o.show==='bow'||o.show==='att')this.att=1;else this.att=0}
     else{this.att=0;
       if(A==='attack'||A==='feint'){
-        const n0=A==='feint'?'feint':f.tech,n=MOVES[n0+'#0']&&!(globalThis.G?.alt)?n0+'#'+(f.lastAtk&1):n0,m=MOVES[n];if(this.key!==key)this.side0=f.front;const s=this.side0;move=m;
+        const n0=A==='feint'?'feint':f.tech;let n=MOVES[n0+'#0']&&!(globalThis.G?.alt)?n0+'#'+(f.lastAtk&1):n0;if(this.fein&&MOVES[n+'~'])n+='~';const m=MOVES[n];if(this.key!==key)this.side0=f.front;const s=this.side0;move=m;
         // Trittbein: hinten = nicht vorderes Bein
         const kick=m.front?s:s==='L'?'R':'L';mir=kick==='L';flip=!!m.flip;
         if(A==='feint')p=f.t/f.dur*3;else p=f.t<=f.wind?f.t/f.wind:f.t<=f.wind+f.actv?1+(f.t-f.wind)/f.actv:2+(f.t-f.wind-f.actv)/f.rec;
         p=Math.min(3,p+(o.alpha||0)/60);
         // Kein Mensch tritt zweimal genau gleich: kleine Unterschiede in Rhythmus, Neigung und Armen
-        if(this.key!==key||p<(this.p1||0)-.5){const r=()=>Math.random()*2-1;this.va=[r(),r(),r(),r(),r(),r()];this.fern=false}this.p1=p;if(p<1)p+=this.va[0]*.05*Math.sin(Math.PI*p);
-        const canon=m.front?mSTANCE.R:STANCE,end=flip?mSTANCE.R:canon;evalMove(n,p,canon,end,this.tmp);{const v=this.va,w=Math.sin(Math.PI*Math.min(1,p/3)),e=this.tmp;e[C.pux]+=v[1]*.035*w;e[C.cux]+=v[1]*.055*w;e[C.cuz]+=v[2]*.05*w;e[C.Lhy]+=v[3]*.04*w;e[C.Rhy]+=v[4]*.05*w;e[C.Rhz]+=v[5]*.04*w;e[C.cyaw]+=v[3]*4*w}
+        if(this.key!==key||p<(this.p1||0)-.5){const r=()=>Math.random()*2-1;this.va=[r(),r(),r(),r(),r(),r()];this.fern=false}this.p1=p;if(p<1)p+=this.va[0]*.05*Math.sin(Math.PI*p)*(this.fein?Math.sin(Math.PI*p):1);
+        const canon=m.front?mSTANCE.R:STANCE,end=flip?mSTANCE.R:canon;this.fein?evalFein(n,p,A==='feint'?[f.dur/3,f.dur/3,f.dur/3]:[f.wind,f.actv,f.rec],canon,end,this.tmp):evalMove(n,p,canon,end,this.tmp);{const v=this.va,w=Math.sin(Math.PI*Math.min(1,p/3)),e=this.tmp;e[C.pux]+=v[1]*.035*w;e[C.cux]+=v[1]*.055*w;e[C.cuz]+=v[2]*.05*w;e[C.Lhy]+=v[3]*.04*w;e[C.Rhy]+=v[4]*.05*w;e[C.Rhz]+=v[5]*.04*w;e[C.cyaw]+=v[3]*4*w}
         if(mir)mirror(this.tmp,this.tgt);else this.tgt.set(this.tmp);this.kick=kick;
         // Fehltritt: der Schwung reißt den Oberkörper weiter
         if(A==='attack'&&p>1.95&&!this.fern){this.fern=true;if(!f.landed){this.twistV+=(kick==='L'?1:-1)*(n0==='jirugi'?20:46);this.dipV-=.25}}this.p=p;this.tech=n0;
+        if(this.fein){if(p<1)this.ruck=false;else if(f.landed&&!this.ruck){this.ruck=true;const w=n0==='jirugi'?.35:n0==='yop'||n0==='dwit'?1:.65;this.dipV-=.26*w;this.swV.x-=.55*w}}
       }else if(A==='down'||A==='getup'||A==='lean'){
         const n=A==='down'?(this.by==='naeryo'?'downF':this.push?'downS':'down'):A;const m=MOVES[n];p=m.abs?f.t/FPS:f.t/f.dur*3;if(A==='down')p=Math.min(p,3.6);const mm=n==='downS'?this.push<0:f.front==='R';evalMove(n,p,STANCE,STANCE,this.tmp);
         if(mm)mirror(this.tmp,this.tgt);else this.tgt.set(this.tmp);
@@ -83,6 +89,7 @@ export class Rig{
     if(this.fr>.01){const l=IDLE[this.id0??=Math.random()<.5?0:1],u=(this.time*.85+(this.t00??=Math.random()*9))*l.hz%l.n,i=u|0,k=u-i,j=(i+1)%l.n,mi=f.front==='R'?-1:1;for(const[n,v]of l.c){const x=v[i]+(v[j]-v[i])*k,h=n[1]==='h',y=n.endsWith('yaw'),z=n.endsWith('z'),m=mi<0&&h?(n[0]==='L'?'R':'L')+n.slice(1):n;c[C[m]]+=clamp(x,y?-14:-.12,y?14:.12)*(y?.45:h?.6:.5)*(y||z?mi:1)*this.fr*(A==='block'?.35:1)}}
     // Trefferreaktion über die Haltung legen (wird vor dem nächsten Bild wieder abgezogen)
     if(this.re){if(!reagiere(this.re,dt,o.show?'show':A,f.front,this.rl,this.rf)){this.re=null;this.rl.fill(0);this.rf.L[0]=this.rf.L[1]=this.rf.R[0]=this.rf.R[1]=0}}
+    if(this.rw>0){this.rw=Math.max(0,this.rw-dt/.16);const k=ss(0,1,this.rw);for(let i=0;i<NC;i++)this.rl[i]+=this.r0[i]*k;if(!this.rw&&!this.re)this.rl.fill(0)}
     for(let i=0;i<NC;i++)c[i]+=this.rl[i];
     // Federn für Aufprall und Bewegung
     const n=Math.max(1,Math.ceil(dt*120)),h=dt/n;for(let i=0;i<n;i++){this.impV.addScaledVector(this.imp,-170*h).multiplyScalar(Math.exp(-11*h));this.imp.addScaledVector(this.impV,h);this.twistV+=(-this.twist*200)*h;this.twistV*=Math.exp(-11*h);this.twist+=this.twistV*h}
@@ -119,7 +126,8 @@ export class Rig{
       else{const yd=Math.abs(wrap(yaw-F.yaw));if(ay!==null)F.yaw+=wrap(ay-F.yaw)*Math.min(1,dt*20);const turnOk=ay!==null?false:yd>32;const hop=A==='hop'||A==='side';
         if((dd>(o.show?.05:.09)||turnOk)&&(!oth.step||oth.step.t>oth.step.d*(hop?.25:.62)||dd>.42)){F.step={x:F.x,z:F.z,y:F.yaw,t:0,d:hop?.19:o.show?.38:clamp(.235-dd*.14,.15,.23),h:Math.min(.085,.022+dd*.13)}}
         else F.yaw+=wrap(yaw-F.yaw)*Math.min(1,dt*(yd>32?0:3)),F.lift*=.8}
-      const he=c[C[S+'he']]+(free?Math.max(0,bo)*.022*bw2:0)+(F.step?.055*Math.sin(Math.PI*Math.min(1,(F.step.k||0)*1.25)):0);F.hh=(F.hh||0)+(he-(F.hh||0))*Math.min(1,dt*28);
+      const he=c[C[S+'he']]+(free?Math.max(0,bo)*.022*bw2:0)+(F.step?.055*Math.sin(Math.PI*Math.min(1,(F.step.k||0)*1.25)):0);if(this.fein){const an=kicking&&(A!=='attack'&&A!=='feint'||S===this.kick&&this.p>1.7)&&A!=='down'&&A!=='getup';F.ro=(F.ro||0)+((an?1:0)-(F.ro||0))*Math.min(1,dt*(an?20:8.5))}
+      F.hh=(F.hh||0)+(he+(this.fein?.062*(F.ro||0):0)-(F.hh||0))*Math.min(1,dt*28);
       wf[S]={kw,he:F.hh*this.s,F};}
     // Hüfte so tief, dass beide Standbeine reichen
     lean(pux,puz,c[C.pyaw]+this.twist*.2,qPel).premultiply(root);
@@ -129,7 +137,7 @@ export class Rig{
       const rA=R('foot'+S).clone(),rB=R('toe'+S).clone();const v=rA.sub(rB);v.z=0;const pitch=Q().setFromAxisAngle(V(0,0,1),-ang);v.applyQuaternion(pitch).applyQuaternion(q);
       const ball=V(.055*this.s,rB.y,0).applyQuaternion(q);ank[S]=V(F.x+ball.x+v.x,rB.y+v.y+F.lift,F.z+ball.z+v.z);footQ[S]=q.clone().multiply(pitch);hj[S]=R('thigh'+S).clone().sub(hipL).applyQuaternion(qPel)}
     let drop=0;for(const S of'LR'){if(wf[S].kw>.5)continue;const L=(this.len['th'+S]+this.len['sh'+S])*.992;const h=t1.copy(hj[S]).add(pel).sub(ank[S]);const hz=Math.hypot(h.x,h.z);if(hz<L){const mxy=Math.sqrt(L*L-hz*hz);drop=Math.max(drop,(h.y-mxy)*(1-wf[S].kw*2))}else drop=Math.max(drop,h.y-.2)}
-    {const D=this.drop??0;let v=this.dropV??0,x=D,r=dt;while(r>1e-5){const h=Math.min(r,1/120),w=30;r-=h;v+=((drop-x)*w*w-1.9*w*v)*h;x+=v*h}this.drop=Math.max(0,x);this.dropV=v}pel.y-=Math.max(this.drop,Math.min(drop,.3)-.030*this.s);
+    {const D=this.drop??0;let v=this.dropV??0,x=D,r=dt;while(r>1e-5){const h=Math.min(r,1/120),w=30;r-=h;v+=((drop-x)*w*w-1.9*w*v)*h;x+=v*h}this.drop=Math.max(0,x);this.dropV=v}let ab=Math.max(this.drop,Math.min(drop,.3)-.030*this.s);if(this.fein){const a0=this.ab??ab;ab=this.ab=clamp(ab,a0-3.2*dt,a0+3.2*dt)}pel.y-=ab;
     set('hips',pel,qPel);
     // --- Wirbelsäule
     const qSp=qPel.clone().slerp(qCh,.45);const at=(c,p)=>R(c).clone().sub(R(p)).applyQuaternion(QQ[I[p]]).add(PP[I[p]]);
@@ -143,17 +151,22 @@ export class Rig{
     for(const S of'LR'){const q=S==='L'?-1:1,w=wf[S],kw=ss(0,1,w.kw),H=hj[S].add(pel),l1=this.len['th'+S],l2=this.len['sh'+S];
       let th=V(),sh=V(),kn=V(),fq=footQ[S];
       const solve=(tar,pole)=>{const d=tar.clone().sub(H);let L=d.length();const mx=(l1+l2)*.9985;if(L>mx){L=mx}if(L<.2)L=.2;d.normalize();const a=Math.acos(clamp((l1*l1+L*L-l2*l2)/(2*l1*L),-1,1));const pp=pole.clone().addScaledVector(d,-pole.dot(d)).normalize();th.copy(d).multiplyScalar(Math.cos(a)).addScaledVector(pp,Math.sin(a));const k=t1.copy(H).addScaledVector(th,l1);sh.copy(d).multiplyScalar(L).add(H).sub(k).normalize();kn.copy(pp)};
+      // Wohin zeigt das Knie wirklich? Nur bei gestrecktem Bein zählt die Vorgabe
+      const knie=(a,b,k)=>{const d=a.clone().multiplyScalar(l1).addScaledVector(b,l2).normalize(),v=a.clone().addScaledVector(d,-a.dot(d)),l=v.length(),e=ss(.06,.22,l);v.divideScalar(l||1).multiplyScalar(e);const u=k.clone().addScaledVector(d,-k.dot(d));if(u.lengthSq()>1e-6)v.addScaledVector(u.normalize(),1-e);return v.lengthSq()<1e-4?k.clone():v.normalize()};
       const fy=w.F.yaw*D,fwd=V(Math.cos(fy),.0,Math.sin(fy)).applyAxisAngle(UP,0);
       const pf=V(1,0,0).applyQuaternion(qPel);const pole=fwd.clone().multiplyScalar(.75).addScaledVector(pf,.35).normalize();if(kw<1)solve(ank[S],pole);
       const th0=th.clone(),sh0=sh.clone(),kn0=kn.clone();
       if(kw>0){const g=k=>V(c[C[S+k+'x']],c[C[S+k+'y']],c[C[S+k+'z']]).normalize().applyQuaternion(root);const a=g('t'),b=g('s'),k=g('n');
-        if(kw<1){const sl=(u,v)=>{const an=Q().setFromUnitVectors(u,v);return u.clone().applyQuaternion(Q().slerp(an,kw))};a.copy(sl(th0,a));b.copy(sl(sh0,b));k.lerp(kn0,1-kw).normalize()}
-        th.copy(a);sh.copy(b);kn.copy(k);
+        if(kw<1&&this.fein){const A1=H.clone().addScaledVector(a,l1).addScaledVector(b,l2),z=ank[S].clone().lerp(A1,kw);z.y=Math.max(z.y,Math.min(ank[S].y,.07*this.s));k.copy(knie(a,b,k)).lerp(knie(th0,sh0,kn0),1-kw).normalize();solve(z,k);a.copy(th);b.copy(sh);k.copy(kn)}
+        else if(kw<1){const sl=(u,v)=>{const an=Q().setFromUnitVectors(u,v);return u.clone().applyQuaternion(Q().slerp(an,kw))};a.copy(sl(th0,a));b.copy(sl(sh0,b));k.lerp(kn0,1-kw).normalize()}
+        if(this.fein&&kw>=1)k.copy(knie(a,b,k));th.copy(a);sh.copy(b);kn.copy(k);
         // Treffpunkt nachführen: Fuß landet wirklich auf Weste oder Helm
-        if(o.target)(this.lt??=V()).copy(o.target);if(this.lt&&S===this.kick&&A==='attack'&&this.tech!=='jirugi'){const ww=ss(.72,1.0,this.p)*(1-ss(1.7,2.15,this.p));if(ww>0){const ft=c[C[S+'ft']]*D;const an=t2.copy(H).addScaledVector(th,l1).addScaledVector(sh,l2).clone();const end=an.clone().addScaledVector(sh,.05+.06*Math.sin(Math.max(0,ft)));const dl=this.lt.clone().sub(end);const m=dl.length();if(m>.42)dl.multiplyScalar(.42/m);solve(an.addScaledVector(dl,ww),k)}}
+        if(o.target)(this.lt??=V()).copy(o.target);if(this.lt&&S===this.kick&&A==='attack'&&this.tech!=='jirugi'){const fe=this.fein,ww=ss(.72,1.0,this.p)*(1-(fe?ss(1.55,2+8/Math.max(8,f.rec||20),this.p):ss(1.7,2.15,this.p)));if(ww>0||fe){const ft=c[C[S+'ft']]*D;const an=t2.copy(H).addScaledVector(th,l1).addScaledVector(sh,l2).clone();const end=an.clone().addScaledVector(sh,.05+.06*Math.sin(Math.max(0,ft)));const dl=this.lt.clone().sub(end);const m=dl.length();if(m>.42)dl.multiplyScalar(.42/m);if(fe){const L=this.zi??={z:V(),an:0};if(this.p<.5){L.an=0;L.ld=false}if(!f.landed||!L.ld)L.z.copy(dl);L.ld=f.landed;L.an=Math.min(1,L.an+dt*13);if(ww>0)solve(an.addScaledVector(L.z,ww*ss(0,1,L.an)),k)}else solve(an.addScaledVector(dl,ww),k)}}
         // nie durch den Boden
         const fa=t2.copy(H).addScaledVector(th,l1).addScaledVector(sh,l2).clone();if(fa.y<.07*this.s){fa.y=.07*this.s;solve(fa,k)}
         const ft=c[C[S+'ft']]*D;}
+      // Nur „Ultra“: Der Fuß hat Masse. Außer im Tritt selbst folgt er seiner Bahn weich, ohne in einem Bild zu springen
+      if(this.fein&&dt>0){kn.copy(knie(th,sh,kn));this.masse(S,H.clone().addScaledVector(th,l1).addScaledVector(sh,l2),dt,A==='attack'&&S===this.kick&&this.p<2.02,A,w.kw>.02,z=>{const P=(this.pk??={L:kn.clone(),R:kn.clone()})[S];const e=.40*this.s,v=z.clone().sub(H),m=v.length();if(m<e){v.addScaledVector(pf,(e-m)*1.6).normalize();z.copy(H).addScaledVector(v,e)}const d=z.clone().sub(H).normalize(),u=P.clone().addScaledVector(d,-P.dot(d)),g=kn.clone().addScaledVector(d,-kn.dot(d));if(u.lengthSq()<1e-4)u.copy(g);u.normalize();let w=Math.atan2(V().crossVectors(u,g).dot(d),u.dot(g));w=clamp(w*Math.min(1,dt*18),-dt*10,dt*10);P.copy(u.applyAxisAngle(d,w));solve(z,P.clone())},()=>(this.pk??={L:kn.clone(),R:kn.clone()})[S].copy(kn))}
       const hinge=t1.crossVectors(sh,th).clone();const bend=hinge.length();const hk=V().crossVectors(kn,th.clone().negate()).normalize();if(bend>.02)hinge.normalize();if(hinge.dot(hk)<0)hinge.negate();const bk=ss(.05,.35,bend);hinge.multiplyScalar(bk).addScaledVector(hk,1-bk).normalize();
       const qT=basisZ(th,hinge).multiply(this.dirs['th'+S]),qS=basisZ(sh,hinge).multiply(this.dirs['sh'+S]);
       set('thigh'+S,H,qT);const K=H.clone().addScaledVector(th,l1);set('shin'+S,K,qS);const An=K.clone().addScaledVector(sh,l2);
@@ -165,8 +178,8 @@ export class Rig{
       this.ends??={};this.ends[S]=An.clone().addScaledVector(sh,.06);}
     // --- Arme
     for(const S of'LR'){const q=S==='L'?-1:1,ua=this.len['ua'+S],fa=this.len['fa'+S],Ch=PP[I.chest];
-      const hand=V(c[C[S+'hx']],c[C[S+'hy']],c[C[S+'hz']]);hand.y+=bo*.012*bw2+this.dip*.5-tired*.07*this.fr*(A==='block'?0:1)+br*.004*(1+tired*2);hand.x+=Math.sin(this.phase+q)*.008*bw2+.055*clamp(1.6-Math.abs(hand.z)*2.2,0,1);{const q=this.hs[S],fest=A==='attack'&&this.tech==='jirugi'&&S===this.kick||o.show;if(!q.p||fest){(q.p??=V()).copy(hand);q.v.set(0,0,0)}else{const w=A==='attack'||A==='block'||A==='blockstun'?34:25;let r=dt;while(r>1e-5){const h=Math.min(r,1/120);r-=h;q.v.addScaledVector(t1.copy(hand).sub(q.p),w*w*h).multiplyScalar(Math.exp(-1.5*w*h));q.p.addScaledVector(q.v,h)}hand.copy(q.p)}}const base=V(-.01,R('uarm'+S).y-R('chest').y,0);const tar=hand.multiplyScalar(this.s).add(base).applyQuaternion(qCh).add(Ch);tar.y=Math.max(tar.y,.06);
-      if(o.fist&&S===this.kick&&this.tech==='jirugi'&&A==='attack'){const ww=ss(.6,1,this.p)*(1-ss(1.6,2.1,this.p));const e=o.fist.clone().sub(tar);const m=e.length();if(m>.35)e.multiplyScalar(.35/m);tar.addScaledVector(e,ww)}
+      const hand=V(c[C[S+'hx']],c[C[S+'hy']],c[C[S+'hz']]);hand.y+=bo*.012*bw2+this.dip*.5-tired*.07*this.fr*(A==='block'?0:1)+br*.004*(1+tired*2);hand.x+=Math.sin(this.phase+q)*.008*bw2+.055*clamp(1.6-Math.abs(hand.z)*2.2,0,1);{const q=this.hs[S],fest=A==='attack'&&this.tech==='jirugi'&&S===this.kick||o.show;if(!q.p||fest&&(o.show||!this.fein)){(q.p??=V()).copy(hand);q.v.set(0,0,0)}else{const w=fest?62:A==='attack'||A==='block'||A==='blockstun'?34:25;let r=dt;while(r>1e-5){const h=Math.min(r,1/120);r-=h;q.v.addScaledVector(t1.copy(hand).sub(q.p),w*w*h).multiplyScalar(Math.exp(-1.5*w*h));q.p.addScaledVector(q.v,h)}hand.copy(q.p)}}const base=V(-.01,R('uarm'+S).y-R('chest').y,0);const tar=hand.multiplyScalar(this.s).add(base).applyQuaternion(qCh).add(Ch);tar.y=Math.max(tar.y,.06);
+      if(o.fist&&this.fein)(this.lf??=V()).copy(o.fist);if(A!=='attack'||this.p<.3)this.lf=null;const faust=o.fist||this.lf;if(faust&&S===this.kick&&this.tech==='jirugi'&&A==='attack'){const ww=ss(.6,1,this.p)*(1-(this.fein?ss(1.5,2.45,this.p):ss(1.6,2.1,this.p)));const e=faust.clone().sub(tar);const m=e.length();if(m>.35)e.multiplyScalar(.35/m);tar.addScaledVector(e,ww)}
       const sh0=R('uarm'+S).clone().sub(R('chest')).applyQuaternion(qCh).add(Ch);
       // Schulter geht mit
       const dv=t1.copy(tar).sub(sh0);const lcl=dv.clone().applyQuaternion(qCh.clone().invert());const qC=qCh.clone().multiply(Q().setFromEuler(new T.Euler(q*-clamp(lcl.y*.55+.1,-.1,.5)*1,-q*clamp(lcl.x*.5-.08,-.2,.3),0)));set('clav'+S,at('clav'+S,'chest'),qC);

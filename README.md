@@ -92,6 +92,11 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 ## Grafikstufen
 „Auto“ wählt am PC „Hoch“, am Handy „Mittel“ oder „Niedrig“. „Ultra“ ist für Gaming-PCs gedacht: feinere Figuren (je rund 170.000 Dreiecke), feinerer Stoff, weiche Schatten, schärfere Spiegelung. Fällt die Bildrate, senkt das Spiel dort die Auflösung. In den Einstellungen stehen Bildrate und benutzte Grafikkarte.
 
+**Nur „Ultra“ am PC** (`G.fein`, am Handy auch bei „Ultra“ aus, alle anderen Stufen rechnen unverändert):
+- Bewegung: Tempo-Rucke der Tritte geglättet, Hüfte läuft dem Bein voraus, Arme folgen; der Fuß setzt weich über den Ballen auf; das Knie kippt nicht mehr um; beim Abwärtstritt führt das Knie; Treffer federn in den Tretenden zurück (`js/rig.js`, `evalFein` in `js/moves.js`)
+- Stoff: feineres Netz, Biegesteife, Reibung am Körper, Jackenschoß liegt über der Hose, Falten treten hervor, wo der Stoff gestaucht wird (`js/stoffkern.js`, `js/stoff.js`)
+- Prüfen: `FEIN=1 node tests/motion.mjs 8`
+
 ## Bekannte Schwächen
 - Einstellungen, „Bildrate anzeigen“: Bilder pro Sekunde in der Ecke, auch im Kampf („min“ ist der langsamste Moment der letzten 5 Sekunden). „Grafik messen“ lässt rund 30 Sekunden lang je einen Grafikschritt weg und zeigt, welcher das Gerät bremst.
 - „Hoch“ rechnet am Handy sparsamer als am PC (kleinere Zwischenbilder, Spiegelbild nur jedes zweite Bild, Kanten 2-fach statt 4-fach geglättet). Ruckelt es länger, sinkt die Auflösung auf höchstens 85 %. Gemessen auf einem Adreno 660: vorher 28, nach dem ersten Schritt 47 Bilder/s.
