@@ -1,0 +1,15 @@
+// Gesichtsscan ohne Kamera: Lage und Form aus berechneten Punkten zurückrechnen
+import {LM,N,NP,PAARE,modell,abbild,lage,form} from '../js/gesichtsform.js';import {kopfForm} from '../js/kopfform.js';import {pruefe} from '../js/scan.js';
+let ok=0;const chk=(n,b)=>{if(b)ok++;else{console.log('FEHLER',n);process.exitCode=1}},R=Math.PI/180;let r0=7;const zufall=()=>(r0=r0*16807%2147483647)/2147483647-.5;
+const bild=(P,g,n,r,rausch=0,f=1000,s=1500)=>P.map(p=>abbild({g:g*R,n:n*R,r:r*R,s,x:480,y:300},p,f).map(v=>v+zufall()*rausch));
+for(const sex of['m','f']){const M=modell(sex);chk('93 Punkte',M.length===N&&N===93);chk('gleichseitig',PAARE.every((_,k)=>Math.abs(M[2*k][2]+M[2*k+1][2])<1e-9));
+  for(const[g,n,r]of[[0,0,0],[35,5,-4],[-42,-8,6],[12,14,10]]){const l=lage(bild(M,g,n,r,2),M,1000);chk(`Lage ${sex} ${g}: ${(l.g/R).toFixed(1)}`,Math.abs(l.g/R-g)<1.5&&Math.abs(l.n/R-n)<2&&Math.abs(l.r/R-r)<1&&l.fehler<.002)}}
+// Andere Person: schmaler Kiefer, längere Nase
+const M=modell('m'),P=M.map((p,i)=>{const jaw=Math.max(0,Math.min(1,(-p[1]-.03)/.05))*Math.min(1,Math.abs(p[2])/.05),nase=[1,2,4,5].includes(LM[i])?.006:0;return[p[0]+nase,p[1],p[2]-Math.sign(p[2])*jaw*.008]}),A=(o)=>o.map(g=>({q:bild(P,g,0,0,1.5),f:1000})),ab=(Q,ix)=>Math.sqrt(ix.reduce((s,i)=>s+Math.hypot(Q[i][0]-P[i][0],Q[i][1]-P[i][1],Q[i][2]-P[i][2])**2,0)/ix.length)*1000,alle=LM.map((_,i)=>i);
+const drei=form(A([0,38,-38]),'m').P,eins=form(A([0]),'m').P;chk(`Form aus drei Bildern: ${ab(M,alle).toFixed(2)} auf ${ab(drei,alle).toFixed(2)} mm`,ab(drei,alle)<ab(M,alle)*.45);chk('drei Bilder besser als eins',ab(drei,alle)<ab(eins,alle));
+for(const o of[[0],[0,38,-38]]){const F=kopfForm({echt:true,v:A(o)},'m',p=>p);chk('Verschiebung vernünftig',F&&F.groesst>.003&&F.groesst<.02);let glatt=0;for(const p of M){const a=F.weg(...p).slice(),b=F.weg(p[0]+.001,p[1]+.001,p[2]).slice();glatt=Math.max(glatt,Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])/.0014)}chk('keine Spitzen '+glatt.toFixed(2),glatt<.5);const e=F.weg(0,0,.031);chk('Augen bleiben',Math.hypot(...e)<.0012);const h=F.weg(-.12,0,0);chk('Hinterkopf bleibt',Math.hypot(...h)===0)}
+chk('Seitliches Hauptbild wird abgelehnt',kopfForm({echt:true,v:[{q:bild(P,35,0,0),f:1000}]},'m',p=>p)===null);chk('Unsinn wird abgelehnt',kopfForm({echt:true,v:[{q:M.map(()=>[zufall()*600,zufall()*600]),f:1000}]},'m',p=>p)===null);
+// Anweisungen
+const L=(g,o={})=>({g:g*R,n:0,r:0,s:1400,fehler:.002,...o}),p=new Float32Array(956);for(let i=0;i<478;i++){p[i*2]=300+i%60;p[i*2+1]=200+i%50}p[26]=p[28]=320;p[27]=p[29]=240;const q=(l,s,f)=>pruefe(p,l,640,480,s,f);
+chk('vorn passt',q(L(2),0)==='');chk('vorn schief',/Gerade/.test(q(L(20),0)));chk('links drehen',/links/.test(q(L(5),1)));chk('Seite passt',q(L(35),1)==='');chk('zu weit',/zurück/.test(q(L(55),1)));chk('andere Seite',/anderen/.test(q(L(35),2,1)));chk('dann rechts',/rechts/.test(q(L(-5),2,1)));chk('andere Seite passt',q(L(-35),2,1)==='');chk('zu weit weg',/Näher/.test(q(L(0,{s:500}),0)));
+console.log(ok,'Prüfungen ok');

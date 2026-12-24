@@ -65,6 +65,13 @@ Vereinfacht für das Spiel: Runde 1 statt 2 Minuten (umstellbar), kurze Pause, G
 ## Fotos und Datenschutz
 Fotos liegen nur im Browser des Geräts (IndexedDB). Sie werden nie hochgeladen und gehören nie in dieses Repository.
 Mit Foto bewegen sich die Augen (`findeAugen` in `js/face.js`). Eine Brille im Foto wird herausgerechnet und als 3D-Brille aufgesetzt (`js/brille.js`), im Foto-Editor umstellbar: „Automatisch“, „Keine“, „3D-Brille“. Schatten, Glanz und Zähne im Foto werden gemildert (`js/foto.js`). Am besten wirkt ein Foto von vorn, mit geschlossenem Mund und gleichmäßigem Licht.
+
+**Gesicht scannen** („Kämpfer & Gesichter“, „Gesicht scannen“): Die Kamera nimmt drei Bilder auf (gerade, halb links, halb rechts) und löst selbst aus. Augen, Nase, Mund und Kinn werden automatisch gefunden, Kiefer, Wangen, Nase und Kinn des 3D-Kopfs angepasst und die Haut der Kopfseiten übernommen. Auch bei einem gewählten Foto setzt das Spiel die Punkte selbst, dort ändert sich die Form nur nach der Ansicht von vorn.
+- Die Erkennung (MediaPipe Face Mesh von Google, Apache 2.0, `lib/gesicht`) läuft ganz auf dem Gerät. Sie wird erst beim ersten Scan oder Foto geladen, rund 11 MB.
+- Sie steckt in einer eigenen, unsichtbaren Seite, weil sie mehr Rechte braucht als das Spiel. Diese Seite darf nur Dateien von derselben Webadresse laden.
+- Die Kamera geht nur nach dem Druck auf den Knopf an und nach dem Scan oder beim Abbrechen sofort aus.
+- Aufbau: `js/scan.js` Kamera und Anweisungen, `js/gesicht.js` lädt die Erkennung, `js/gesichtsform.js` rechnet Lage und Form, `js/kopfform.js` überträgt sie auf den Kopf, `js/gesichtsmass.js` Maße der beiden Modellköpfe.
+
 Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browserspeicher.
 
 ## Aufbau
@@ -103,6 +110,7 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - `node tests/motion.mjs 10` Bewegungssprünge, rutschende Füße
 - `node tests/beine.mjs 16` Beine gegen Beine des Gegners (`FEIN=1` davor für „Ultra“)
 - `node tests/schaerfe.mjs` Auflösung erholt sich und pendelt nicht
+- `node tests/gesicht.mjs` Lage und Form beim Gesichtsscan, `python3 tests/scan.py` Scan mit nachgestellter Kamera (Bilder der eigenen Modellköpfe)
 - `python3 tests/functional.py` Tasten, Touch, Ton, Menüs
 - `python3 tests/soak.py 60` Dauertest
 
@@ -125,7 +133,7 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - „Hoch“ rechnet am Handy sparsamer als am PC (kleinere Zwischenbilder, Spiegelbild nur jedes zweite Bild, Kanten 2-fach statt 4-fach geglättet). Ruckelt es länger, sinkt die Auflösung auf höchstens 85 %. Gemessen auf einem Adreno 660: vorher 28, nach dem ersten Schritt 47 Bilder/s.
 - „Ultra“, Gamepad, Vibration und Ansager wurden nur nachgestellt geprüft, nicht mit echter Grafikkarte, echtem Gamepad oder mit Ohren.
 - Der Ansager nutzt nur Stimmen, die auf dem Gerät liegen. Gibt es dort keine deutsche Stimme, bleibt er stumm.
-- Ein einziges Frontfoto zeigt keine Kopfseiten, Ohren oder Nasentiefe. Im vollen Profil ist die Ähnlichkeit nur ungefähr. Ein Lächeln auf dem Foto bleibt im Gesicht stehen, darum am besten mit geschlossenem Mund fotografieren.
+- Ein einziges Frontfoto zeigt keine Kopfseiten, Ohren oder Nasentiefe. Im vollen Profil ist die Ähnlichkeit nur ungefähr, besser mit dem Gesichtsscan. Ohren, Hinterkopf und Haare bleiben auch dort vom Modell. Der Scan wurde nur mit den eigenen Modellköpfen geprüft, nicht mit echten Gesichtern. Ein Lächeln auf dem Foto bleibt im Gesicht stehen, darum am besten mit geschlossenem Mund fotografieren.
 - Bei Dwit Chagi, Dwit Huryeo Chagi und Naeryo Chagi ist die Bewegung der Beine gezeichnet. Rumpf, Höhe und Arme kommen zu einem kleineren Teil aus echten Aufnahmen ähnlicher Tritte, denn passende freie Aufnahmen dieser Tritte gab es nicht.
 - Arme, Beine und Stoff können sich in engen Situationen kurz durchdringen. Beine nur noch selten (rund 0,1 % der Kampfbilder), meist wenn beide gleichzeitig treten.
 - Die Geräusche wurden nur gemessen (Pegel, Aufbau), nicht mit Ohren geprüft.
@@ -140,4 +148,5 @@ Verlauf der Verbesserungen: siehe `PROTOKOLL.md`.
 3. Kämpfer & Gesichter: Foto laden, Punkte setzen, speichern, Seite neu laden. Ist das Gesicht noch da?
 4. „Alle Fotos löschen“ drücken, neu laden. Ist es weg?
 5. Handy quer: Turnier starten. Ist der Turnierplan lesbar, kommt nach einem starken Kopftreffer die Zeitlupe, lässt sie sich durch Tippen überspringen? Sind alle Knöpfe gut erreichbar, ruckelt etwas? Sonst Einstellungen, Grafik „Niedrig“.
-6. Handy: „Zum Startbildschirm hinzufügen“, Flugmodus an, Spiel starten.
+6. Handy: „Kämpfer & Gesichter“, „Gesicht scannen“. Kommt die Frage nach der Kamera, löst der Scan dreimal aus, sieht der Kopf dir ähnlich?
+7. Handy: „Zum Startbildschirm hinzufügen“, Flugmodus an, Spiel starten.

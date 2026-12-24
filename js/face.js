@@ -1,5 +1,6 @@
 // Gesichter: fertig gemalte Haut einfärben oder ein Foto auf den 3D-Kopf legen. Alles bleibt auf dem Gerät.
 import * as T from '../lib/three.min.js';
+import {kopfForm,anker,seitenhaut,normalen} from './kopfform.js';
 import {Bild,findeBrille,ohneBrille,ellipsen,findeZaehne,gleicheLicht,gueltig} from './foto.js';
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
@@ -44,15 +45,21 @@ export function findeAugen(samp,ez,ey){const W=77,H=61,S=.0005,R={};
 // Lidöffnung der beiden Kopfmodelle von vorn, vom Augenmittelpunkt aus in Metern: innen, außen, oben, unten
 const LID={m:[.0096,.0132,.0022,.0056],f:[.0116,.0124,.0036,.0052]};
 // photo: Canvas, pts: {eL,eR,no,mL,mR,ch} in Bildpunkten
+// scan: Punkte und Seitenbilder aus der Gesichtserkennung (js/kopfform.js), darf fehlen
 // brille: 'auto' (wenn im Foto eine erkannt wird), 'keine' oder '3d'
-export function faceTexture({photo,pts,skin,body,brille='auto'}){
+const grundform=(lm,fit)=>([x,y,z])=>[x,y+shiftY(-y,fit),z*(1+(fit.w-1)*(1-ss(.045,.064,Math.abs(z))*.75))];
+// Viele Stützpunkte rechnen langsam: auf einem groben Netz auswerten, dazwischen weich verbinden
+function raster(f){const x0=-.62,y0=-.72,h=.0125,W=100,H=118,A=new Float32Array(W*H*2),o=[0,0];for(let j=0;j<H;j++)for(let i=0;i<W;i++){const q=f(x0+i*h,y0+j*h);A[(j*W+i)*2]=q[0];A[(j*W+i)*2+1]=q[1]}
+  return(x,y)=>{x=Math.min(W-1.01,Math.max(0,(x-x0)/h));y=Math.min(H-1.01,Math.max(0,(y-y0)/h));const X=x|0,Y=y|0,a=x-X,b=y-Y,p=(Y*W+X)*2,q=p+W*2;for(let k=0;k<2;k++)o[k]=(A[p+k]*(1-a)+A[p+2+k]*a)*(1-b)+(A[q+k]*(1-a)+A[q+2+k]*a)*b;return o}}
+export function faceTexture({photo,pts,skin,body,scan,brille='auto'}){
   const lm=body.lm,B=body.skinPx??=px(body.tex.skin_a),SZ=B.width,b=B.data,isPhoto=!!photo,C=canon(lm),keys=Object.keys(C);
-  let AU=null,ZA=null,BR=null,FB=null,GU=null,hell=1,fit=null,tone,f=null,samp=null;const n=parseInt(skin.slice(1),16);tone=[n>>16,n>>8&255,n&255];const o=[0,0,0];
+  let FO=null,AU=null,ZA=null,BR=null,FB=null,GU=null,hell=1,fit=null,tone,f=null,samp=null;const n=parseInt(skin.slice(1),16);tone=[n>>16,n>>8&255,n&255];const o=[0,0,0];
   if(isPhoto){const P=pts,mid=[(P.eL[0]+P.eR[0])/2,(P.eL[1]+P.eR[1])/2],H=Math.hypot(P.ch[0]-mid[0],P.ch[1]-mid[1]),ax=[(P.ch[0]-mid[0])/H,(P.ch[1]-mid[1])/H],al=q=>((q[0]-mid[0])*ax[0]+(q[1]-mid[1])*ax[1])/H,cl=(x,a,b)=>Math.min(b,Math.max(a,x));
     const h0=C.eL[1]-C.ch[1],ed=Math.hypot(P.eR[0]-P.eL[0],P.eR[1]-P.eL[1])/H*h0/2,mo=[(P.mL[0]+P.mR[0])/2,(P.mL[1]+P.mR[1])/2],mw=Math.hypot(P.mR[0]-P.mL[0],P.mR[1]-P.mL[1])/H*h0/2,n0=C.eL[1]-C.no[1],m0=C.eL[1]-C.mL[1];
     fit={w:cl(ed/lm.eye[2],.90,1.13),no:cl(al(P.no)*h0,n0*.8,n0*1.25),mo:cl(al(mo)*h0,m0*.86,m0*1.14),mw:cl(mw/lm.corner[2],.8,1.25),n0,m0,h0};
     C.eL[0]*=fit.w;C.eR[0]*=fit.w;C.no[1]=C.eL[1]-fit.no;C.mL=[lm.corner[2]*fit.mw,C.eL[1]-fit.mo];C.mR=[-C.mL[0],C.mL[1]];
-    f=tps(keys.map(k=>[-C[k][0]*6,-C[k][1]*6]),keys.map(k=>P[k]));
+    try{if(scan)FO=fit.form=kopfForm(scan,body.sex,grundform(lm,fit))}catch(e){console.warn('Scan',e);FO=null}
+    const an=FO?anker(FO):[];f=tps([...keys.map(k=>[-C[k][0]*6,-C[k][1]*6]),...an.map(a=>[-a.z*6,-a.y*6])],[...keys.map(k=>P[k]),...an.map(a=>a.q)]);if(FO)f=raster(f);
     const W=photo.width,Hh=photo.height,sd=photo.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,Hh).data;
     samp=(z,y)=>{let[x,v]=f(-z*6,-y*6);x=Math.max(0,Math.min(W-1.01,x));v=Math.max(0,Math.min(Hh-1.01,v));const X=x|0,Y=v|0,a=x-X,c=v-Y,i=(Y*W+X)*4,j=i+W*4;for(let k=0;k<3;k++)o[k]=(sd[i+k]*(1-a)+sd[i+4+k]*a)*(1-c)+(sd[j+k]*(1-a)+sd[j+4+k]*a)*c;if(hell>1)for(let k=0;k<3;k++)o[k]=Math.min(255,o[k]*hell);return o};
     // Foto in Kopfmaße umrechnen und dort aufbereiten
@@ -69,16 +76,22 @@ export function faceTexture({photo,pts,skin,body,brille='auto'}){
   // z-Lage jedes Texturpunkts auf dem Kopf (kleine Tabelle aus dem Modellbau)
   const zg=lm.zg,G=48,za=(u,v)=>{u=Math.min(G-1.01,Math.max(0,u*G-.5));v=Math.min(G-1.01,Math.max(0,v*G-.5));const X=u|0,Y=v|0,a=u-X,c=v-Y,i=Y*G+X;return(zg[i]*(1-a)+zg[i+1]*a)*(1-c)+(zg[i+G]*(1-a)+zg[i+G+1]*a)*c};
   const ph=isPhoto?new Float32Array(SZ*SZ*3):null;
+  // Lage eines Texturpunkts auf dem angepassten Kopf und seine Verschiebung durch den Scan (grobes Netz)
+  let ort=null,DG=null;const GS=16,GN=SZ/GS+2;if(FO){const gr=grundform(lm,fit),rad=(u,v)=>{const t=(.5-u)*lm.w,q=Math.abs(t)<.07?.07/lm.w:0;if(!q)return za(u,v)/Math.sin(t);return(za(.5-q,v)/Math.sin(q*lm.w)+za(.5+q,v)/Math.sin(-q*lm.w))/2};
+    ort=(i,j)=>{const u=(i+.5)/SZ,v=1-(j+.5)/SZ,y=v*lm.h-lm.low,th=(.5-u)*lm.w;if(y<-.16||y>.1||Math.abs(th)>1.62)return null;const ro=rad(u,v),p=gr([lm.xc+ro*Math.cos(th),y,ro*Math.sin(th)]),d=FO.weg(...p);return{th,p:[p[0]+d[0],p[1]+d[1],p[2]+d[2]],d:[d[1],d[2]]}};
+    DG=new Float32Array(GN*GN*2);for(let j=0;j<GN;j++)for(let i=0;i<GN;i++){const t=ort(i*GS,j*GS);if(t){DG[(j*GN+i)*2]=t.d[0];DG[(j*GN+i)*2+1]=t.d[1]}}}
+  const DI=(i,j,k)=>{const x=i/GS,y=j/GS,X=x|0,Y=y|0,a=x-X,b=y-Y,p=(Y*GN+X)*2+k,q=p+GN*2;return(DG[p]*(1-a)+DG[p+2]*a)*(1-b)+(DG[q]*(1-a)+DG[q+2]*a)*b};
   if(isPhoto)for(let j=0;j<SZ;j++){const v=1-(j+.5)/SZ,y=v*lm.h-lm.low;if(y<-.16||y>.09)continue;for(let i=0;i<SZ;i++){const u=(i+.5)/SZ,th=(.5-u)*lm.w;if(Math.abs(th)>1.45)continue;let z=za(u,v);
       const zz=z/(1+(fit.w-1)*(1-ss(.045,.064,Math.abs(z))*.75)); // Tabelle gilt vor der Formanpassung
-      z=zz*(1+(fit.w-1)*(1-ss(.045,.064,Math.abs(zz))*.75));let yy=y+shiftY(-y,fit);const e=Math.abs(z)/(.0635*Math.sqrt(fit.w)),w=yy>-.02?(yy+.02)/.078:(-.02-yy)/(.02-C.ch[1]+.006),r=Math.pow(e**2.6+w**2.6,1/2.6);let a=ss(1,.72,r);if(a<=0)continue;let q=AU?AU(z,yy):[z,yy];if(ZA)q=[q[0],ZA(q[0],q[1])];
+      z=zz*(1+(fit.w-1)*(1-ss(.045,.064,Math.abs(zz))*.75));let yy=y+shiftY(-y,fit);const e=Math.abs(z)/(.0635*Math.sqrt(fit.w)),w=yy>-.02?(yy+.02)/.078:(-.02-yy)/(.02-C.ch[1]+.006),r=Math.pow(e**2.6+w**2.6,1/2.6);let a=ss(1,.72,r);if(a<=0)continue;if(DG){z+=DI(i,j,1);yy+=DI(i,j,0)}let q=AU?AU(z,yy):[z,yy];if(ZA)q=[q[0],ZA(q[0],q[1])];
       // Wo sich der Kopf nach hinten dreht, würde das Foto zu Streifen gezogen: dort weich zur gemalten Haut
       {const t2=.025*lm.w,k=Math.abs(za(u-.0125,v)-za(u+.0125,v))/t2/Math.max(.03,Math.abs(z)/Math.sin(Math.min(1.5,Math.abs(th)))),m=ss(.037,.051,Math.abs(z));a*=1-m*(1-ss(.30,.58,k));a*=GU(q[0],q[1]);if(a<=0)continue}
       samp(q[0],q[1]);let du=1;if(ZA&&Math.abs(z)<ZA.zc){const e=Math.abs(yy-ZA.linie(z));du=1-.5*(1-ss(.0004,.0016,e))}const p=j*SZ+i;mask[p]=a;ph[p*3]=o[0]*du;ph[p*3+1]=o[1]*du;ph[p*3+2]=o[2]*du}}
-  for(let p=0;p<SZ*SZ;p++){const m=mask?mask[p]:0,
+  const SH=FO?seitenhaut(FO,SZ,ort,ph,mask,tone):null;
+  for(let p=0;p<SZ*SZ;p++){const m=mask?mask[p]:0,sw=SH?SH.w[p]*(1-m):0,
     // gemalte Brauen des Modells ausblenden, sonst stehen sie am Rand des Fotos doppelt
-    by=isPhoto?(1-((p/SZ|0)+.5)/SZ)*lm.h-lm.low:0,mn=by>0&&by<.056?118*ss(0,.014,by)*ss(.056,.040,by):0;for(let k=0;k<3;k++){const s=tone[k]*Math.max(mn,b[p*4+k])/127.5;d[p*4+k]=m>0?s*(1-m)+ph[p*3+k]*m:s}d[p*4+3]=255}
-  g.putImageData(im,0,0);const t=new T.CanvasTexture(out);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return{tex:t,tone:hex(tone),fit,canvas:out,augen:!!AU,iris:AU?.iris,brille:brille!=='keine'&&BR||null,zaehne:!!ZA}}
+    by=isPhoto?(1-((p/SZ|0)+.5)/SZ)*lm.h-lm.low:0,mn=by>0&&by<.056?118*ss(0,.014,by)*ss(.056,.040,by):0;for(let k=0;k<3;k++){const s=tone[k]*Math.max(mn,b[p*4+k])/127.5;d[p*4+k]=sw>0?s*(1-m-sw)+ph[p*3+k]*m+SH.col[p*3+k]*sw:m>0?s*(1-m)+ph[p*3+k]*m:s}d[p*4+3]=255}
+  g.putImageData(im,0,0);const t=new T.CanvasTexture(out);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return{tex:t,tone:hex(tone),fit,canvas:out,augen:!!AU,iris:AU?.iris,brille:brille!=='keine'&&BR||null,zaehne:!!ZA,form:!!FO,seiten:!!SH}}
 // Zieht das Foto rund um jedes Auge so zurecht, dass die Lidränder des Fotos auf denen des Kopfs liegen. Weiter weg bleibt es unverändert.
 function augenLage(R,C,lid,w){if(!R)return null;if(R[1].zu)return(z,y)=>[z,y];const D={},[i,a,o,u]=[lid[0]*w,lid[1]*w,lid[2],lid[3]],E=.0010;
   for(const s of[1,-1]){const e=R[s],z=e.z-C.eL[0],y=e.y-C.eL[1],d=D[s]=[z-e.i-E+i,z+e.a+E-a,y+e.o+E-o,y-e.u-E+u];if(Math.abs(d[0])>.0075||Math.abs(d[1])>.0075||Math.abs(d[2])>.0085||Math.abs(d[3])>.0065||e.o+e.u<.0045||e.i+e.a<.015)return null}
@@ -90,10 +103,12 @@ function augenLage(R,C,lid,w){if(!R)return null;if(R[1].zu)return(z,y)=>[z,y];co
 // Verschiebung der Höhe, damit Nase und Mund dort sitzen, wo sie im Foto sind
 function shiftY(e,f){if(e<=0)return 0;const k=[[0,0],[f.n0,f.no-f.n0],[f.m0,f.mo-f.m0],[f.h0,0]];for(let q=0;q<3;q++)if(e>=k[q][0]&&e<=k[q+1][0]){const t=(e-k[q][0])/(k[q+1][0]-k[q][0]);return-(k[q][1]+(k[q+1][1]-k[q][1])*t)}return 0}
 // Kopfform an das Foto anpassen (gilt für Haut, Augen, Wimpern und Mund gleichermaßen)
-export function fitHead(geo,lm,fit,eyeUV){
+export function fitHead(geo,lm,fit,eyeUV,haut){
   if(!fit&&!eyeUV)return geo;const g=geo.clone(),P=g.attributes.position,p=P.array,[ex,ey]=lm.e;g.userData=geo.userData;
   if(eyeUV){const u=new Float32Array(P.count*2);for(let i=0;i<P.count;i++){const x=p[i*3]-ex,y=p[i*3+1]-ey,z=p[i*3+2];u[i*2]=.5-Math.atan2(z,x-lm.xc)/lm.w;u[i*2+1]=(y+lm.low)/lm.h}g.setAttribute('uv',new T.BufferAttribute(u,2))}
   if(fit)for(let i=0;i<p.length;i+=3){const x=p[i]-ex,y=p[i+1]-ey,z=p[i+2];if(x<-.09||y<-.14||y>.12)continue;const fw=ss(-.09,-.04,x);p[i+1]+=shiftY(-y,fit)*fw;p[i+2]*=1+(fit.w-1)*fw*(1-ss(.045,.064,Math.abs(z))*.75)}
+  // Scan: Kiefer, Wangen, Nase und Kinn
+  if(fit?.form){const alt=p.slice(),w=fit.form.weg;for(let i=0;i<p.length;i+=3){const d=w(p[i]-ex,p[i+1]-ey,p[i+2]);if(d[0]||d[1]||d[2]){p[i]+=d[0];p[i+1]+=d[1];p[i+2]+=d[2]}}if(haut){g.setAttribute('normal',g.attributes.normal.clone());normalen(g,alt,p)}}
   P.needsUpdate=true;return g}
 // Mundschleimhaut im Kopf: Beim Schrei drückte sie sich als helle Spitze durch die Wange. Hier wird sie nur in dieser Mimik ein Stück nach innen gezogen
 export function mundInnen(g,lm){const M=g.morphAttributes.position?.[1];if(!M||!lm?.mouth)return;const P=g.attributes.position.array,I=g.index.array,A=M.array,[ex,ey]=lm.e,my=ey+lm.mouth[1],mx=ex+lm.mouth[0],S=.001,W=96,H=84,X=new Float32Array(W*H).fill(-9),u=i=>P[i*3+2]/S+W/2,v=i=>(P[i*3+1]-my)/S+H/2;
