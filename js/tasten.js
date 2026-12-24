@@ -28,7 +28,7 @@ export function leiste(L){lSetzen();L.addEventListener('pointerdown',e=>{if(lZug
 addEventListener('resize',()=>edit&&lSetzen());
 addEventListener('pointermove',e=>{const s=lZug;if(s?.id!==e.pointerId)return;const dx=e.clientX-s.x,dy=e.clientY-s.y;if(!s.zog&&Math.hypot(dx,dy)<8)return;if(!s.zog){s.zog=true;try{s.L.setPointerCapture(e.pointerId)}catch{}}lPos=[(s.m[0]+dx)/innerWidth,(s.m[1]+dy)/innerHeight];lSetzen()});
 // nach dem Ziehen darf der Knopf unter dem Finger nicht auslösen
-const lAus=e=>{const s=lZug;if(s?.id!==e.pointerId)return;lZug=null;if(!s.zog)return;const stop=c=>{c.stopPropagation();c.preventDefault()};s.L.addEventListener('click',stop,true);setTimeout(()=>s.L.removeEventListener('click',stop,true),60)};
+const lAus=e=>{const s=lZug;if(s?.id!==e.pointerId)return;lZug=null;if(!s.zog)return;const stop=c=>{c.stopPropagation();c.preventDefault()};s.L.addEventListener('click',stop,true);const los=()=>{s.L.removeEventListener('click',stop,true);removeEventListener('pointerdown',los,true)};addEventListener('pointerdown',los,true);setTimeout(los,60)};
 addEventListener('pointerup',lAus);addEventListener('pointercancel',lAus);
 export const anordnen={
   klappe(){lZu=!lZu},istZu:()=>lZu,
