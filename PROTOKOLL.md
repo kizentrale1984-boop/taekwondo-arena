@@ -42,3 +42,4 @@ Start (Befehl `date`): 2026-12-23 12:37:23
 | 05:25 | Stoff rechnet im Hintergrund auf einem anderen Prozessorkern und in festem Takt, Publikum hinter der Kamera wird nicht mehr gezeichnet, Schiedsrichter aus der Ferne sparsamer, keine Hautpunkte mehr am Hosensaum | functional 65 ok, stoff 9 ok, soak 4 Kämpfe ohne Fehler, Ultra: ein voller Kampf ohne Fehler, Stoffwerte identisch zu vorher |
 | 05:55 | Bildrate im Kampf, Grafik messen, Hoch am Handy sparsamer | 67 Prüfungen ok, Stoff 9 ok, 2 Kämpfe ohne Fehler; Bildrate auf echtem Handy noch nicht gemessen |
 | 06:11 | Hoch am Handy: zweite Beschleunigung nach Messung (28 auf 47 Bilder/s) | 67 Prüfungen ok, 2 Kämpfe ohne Fehler; Wirkung der zweiten Stufe auf dem Handy noch nicht gemessen |
+| 06:41 | Bewegungen mit Gewicht und Abwechslung, Drehtritte neu, Mimik, Blick, Zähne, Mimikfalten | 68 Prüfungen ok, 3 Kämpfe ohne Fehler, Rechenzeit gleich (0,9 ms); Bildrate auf dem Handy noch nicht gemessen |

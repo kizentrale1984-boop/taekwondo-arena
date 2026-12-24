@@ -111,7 +111,11 @@ def smooth(v,F,n=2):
     return v
 for k,(p,f) in dict(hose=(HA,F),jacke=(JA,JF),body=(BP,BF),**{o['name']:g for o,g in zip(O,gearS)}).items():AO[k]=smooth(AO[k],f,6 if k in('hose','jacke') else 2)
 # ---------- Export je Detailstufe
+NUR=os.environ.get('NUR') # NUR=gesicht: nur Kopf, Augen, Mund neu bauen, alles andere aus den fertigen Dateien übernehmen
+KOPF=('skin','eye','lash','teeth','tongue')
 def export(lod):
+    if NUR:
+        tex={};parts=[p for p in haut.skin_parts(b,BP,BF,bu,AO['body'],BI,pack4,GX,[2048,1024,3072][lod],tex,lod) if p['mat'] in KOPF];tex.pop('limb');return write(lod,parts,tex,OUT+f'fig_{SX}{lod}')
     k=[1,.42,2.1][lod];size=[2048,1024,3072][lod];parts=[];tex={}
     # Stoff
     def cl(X,F,W,n,mo=()):
@@ -153,12 +157,19 @@ def export(lod):
         M=tex[gname][3];tex[gname][:3]=[bake.dilate(NM,M),bake.dilate(AL,M),bake.dilate(OR,M)];log('lod',lod,gname)
     parts+=haut.skin_parts(b,BP,BF,bu,AO['body'],BI,pack4,GX,size,tex,lod)
     write(lod,parts,tex)
-def write(lod,parts,tex):
+def write(lod,parts,tex,alt=None):
     bufs=[];off=0;meta=[]
     def push(a):
         nonlocal off
         a=np.ascontiguousarray(a);pad=(4-off%4)%4;bufs.append(b'\0'*pad);off+=pad;o=off;r=a.tobytes();bufs.append(r);off+=len(r);return o
     tv=tf=0
+    if alt:
+        am=json.load(open(alt+'.json'));ab=open(alt+'.bin','rb').read();raw=lambda o,n:push(np.frombuffer(ab,np.uint8,n,o))
+        for p in am['parts']:
+            if p['mat'] in KOPF:continue
+            n=p['n'];p['o']=[raw(o,z) for o,z in zip(p['o'],(n*6,n*8,n*4,n*4,n*4,p['ni']*(4 if p['i32'] else 2)))]
+            if p.get('morph'):p['morph']=[[k,raw(o1,n*6),raw(o2,n*3)] for k,o1,o2 in p['morph']]
+            meta.append(p);tv+=n;tf+=p['ni']//3
     for p in parts:
         if len(p['F'])==0:continue
         u,inv=np.unique(p['F'],return_inverse=True);Fi=inv.reshape(-1);A=lambda x:np.asarray(x)[u]

@@ -14,7 +14,7 @@ export function mirror(a,o=new Float64Array(NC)){for(let i=0;i<NC;i++)o[i]=a[SWA
 const P=o=>{const a=new Float64Array(NC);for(const k in o)a[C[k]]=o[k];return a};
 const legHang={Rtx:.1,Rty:-1,Rtz:.05,Rsx:-.1,Rsy:-1,Rsz:0,Rnx:1,Rny:0,Rnz:.3,Ltx:.1,Lty:-1,Ltz:-.05,Lsx:-.1,Lsy:-1,Lsz:0,Lnx:1,Lny:0,Lnz:-.3};
 // Kampfstellung, links vorn
-export const STANCE=P({...legHang,py:-.075,pux:.03,pyaw:50,cux:.08,cyaw:44,hux:.1,hyaw:4,
+export const STANCE=P({...legHang,py:-.092,pux:.03,pyaw:50,cux:.08,cyaw:44,hux:.1,hyaw:4,
   Lhx:.31,Lhy:-.10,Lhz:-.21,Lhr:10,Rhx:.25,Rhy:-.07,Rhz:.045,Rhr:-10,Rfy:62,Rhe:.035,Lfy:14,Lhe:.015});
 export const BLOCK=P({...legHang,py:-.12,pux:-.02,pyaw:44,cux:.1,cyaw:26,hux:.16,hyaw:4,
   Lhx:.25,Lhy:.13,Lhz:-.17,Lhr:20,Rhx:.24,Rhy:-.19,Rhz:-.07,Rhr:-30,Rfy:60,Rhe:.02,Lfy:14});
@@ -59,33 +59,40 @@ export const MOVES={
   K(1.9,{th:[.975,.18,-.02],sh:[.975,.18,0],pyaw:-108,cyaw:-88,pu:[-.5],cu:[-.5]}),
   K(2.35,{kw:1,th:[.6,.42,-.5],sh:[.1,-.72,.66],kn:[.45,.78,-.3],pyaw:-84,cyaw:-66,pu:[-.18],cu:[-.1],pel:[.0,-.02],sfy:-115}),
   K(2.8,{kw:.05,th:[.3,-.94,0],sh:[-.1,-1,0],kn:[1,0,0]})]},
+ // Abwärtstritt: tief ansetzen, Hüfte schiebt nach vorn, Ferse des Standfußes hebt ab, nach dem Treffer sinkt der ganze Körper mit
  naeryo:{keys:[
-  K(0,{kw:0}),K(.13,{kw:.1,pyaw:46,pel:[-.03,-.1]}),
-  K(.36,{kw:1,th:[.55,-.72,.38],sh:[-.35,-.9,.2],kn:[.8,.55,.1],pyaw:30,cyaw:40,pu:[.0],cu:[.04],sfy:-6}),
-  K(.66,{th:[.6,.72,.42],sh:[.55,.72,.45],kn:[-.7,.66,0],ft:10,pyaw:6,cyaw:30,pu:[-.16],cu:[-.06],pel:[.04,.03],sfy:-26,she:.07}),
-  K(.9,{th:[.42,.96,.14],sh:[.4,.97,.12],kn:[-.95,.42,0],ft:22,pyaw:-10,cyaw:24,pu:[-.2],cu:[-.1],hu:[.02],pel:[.07,.05],rh:[.04,-.36,.3],lh:[.24,-.04,-.24]}),
-  K(1.12,{th:[.77,.64,0],sh:[.78,.64,0],kn:[-.6,.78,0],ft:28,pyaw:-20,cyaw:16,pu:[-.24],cu:[-.16],pel:[.12,.04],sfy:-40}),
-  K(1.9,{th:[.97,.04,-.02],sh:[.97,-.04,0],kn:[0,1,0],ft:20,pyaw:-28,cyaw:2,pu:[-.05],cu:[.06],pel:[.14,-.01]}),
-  K(2.4,{kw:1,th:[.68,-.62,0],sh:[.38,-.92,0],kn:[.75,.6,0],pyaw:-40,cyaw:-20,pu:[.02],cu:[.1],sfy:-52}),
-  K(2.7,{kw:.05,th:[.3,-.94,0],sh:[-.1,-1,0]})],flip:true},
+  K(0,{kw:0}),K(.16,{kw:.1,pyaw:47,cyaw:50,pel:[-.05,-.15],pu:[.05],cu:[.13],hu:[.1],she:.0}),
+  K(.38,{kw:1,th:[.58,-.70,.36],sh:[-.42,-.88,.2],kn:[.8,.55,.1],pyaw:28,cyaw:42,pu:[.0],cu:[.05],pel:[.0,-.10],sfy:-8,she:.03,lh:[.27,-.08,-.17],rh:[.16,-.22,.16]}),
+  K(.66,{th:[.62,.70,.40],sh:[.50,.76,.42],kn:[-.7,.66,0],ft:16,pyaw:4,cyaw:32,pu:[-.18],cu:[-.10],pel:[.05,-.01],sfy:-28,she:.08}),
+  K(.9,{th:[.42,.96,.14],sh:[.38,.98,.10],kn:[-.95,.42,0],ft:26,pyaw:-12,cyaw:25,pu:[-.27],cu:[-.17],hu:[.05],pel:[.09,.03],she:.10,rh:[-.02,-.38,.32],lh:[.26,-.02,-.22]}),
+  K(1.12,{th:[.77,.64,0],sh:[.78,.64,0],kn:[-.6,.78,0],ft:30,pyaw:-22,cyaw:12,pu:[-.18],cu:[-.06],hu:[.16],pel:[.14,.02],sfy:-42,she:.07}),
+  K(1.55,{pu:[-.03],cu:[.14],hu:[.18],pel:[.15,-.05],she:.03}),
+  K(1.9,{th:[.97,.02,-.02],sh:[.96,-.10,0],kn:[0,1,0],ft:20,pyaw:-30,cyaw:-6,pu:[.02],cu:[.20],hu:[.16],pel:[.15,-.08],rh:[.10,-.26,.22],lh:[.22,-.2,-.16]}),
+  K(2.3,{kw:1,th:[.74,-.55,0],sh:[.34,-.94,0],kn:[.75,.6,0],pyaw:-40,cyaw:-22,pu:[.06],cu:[.19],pel:[.12,-.13],sfy:-52,she:.03}),
+  K(2.62,{kw:.05,th:[.36,-.92,0],sh:[-.12,-1,0],pel:[.05,-.17],pu:[.05],cu:[.15]})],flip:true},
+ // Drehtritt nach hinten: Kopf zuerst, tief drehen, Knie an die Brust ziehen, dann gerade durchstoßen und wieder anziehen
  dwit:{keys:[
-  K(0,{kw:0}),K(.14,{kw:0,pyaw:62,cyaw:78,pel:[-.02,-.12],hyaw:30}),
-  K(.36,{kw:.6,th:[-.1,-.96,.15],sh:[-.25,-.95,.1],kn:[-.6,.1,.7],pyaw:122,cyaw:140,hyaw:190,pu:[.0],cu:[-.02],sfy:92,she:.06,lh:[.22,-.16,-.08],rh:[.2,-.18,.08]}),
-  K(.66,{kw:1,th:[-.42,-.72,.05],sh:[.62,-.7,.0],kn:[-.85,-.45,0],ft:-8,pyaw:178,cyaw:180,hyaw:268,pu:[-.26],cu:[-.3],pel:[.0,-.05],sfy:158,she:.04}),
-  K(1.05,{th:[.985,.1,.02],sh:[.985,.14,0],kn:[.12,-.98,-.1],ft:-10,pyaw:192,cyaw:184,hyaw:278,pu:[-.62],cu:[-.66],hu:[-.42],pel:[.14,-.01],sfy:180,rh:[.14,-.34,.2],lh:[.2,-.24,-.12]}),
-  K(1.85,{th:[.985,.1,.02],sh:[.985,.12,0],pyaw:194,cyaw:186,pu:[-.6],cu:[-.62],hyaw:280}),
-  K(2.25,{kw:1,th:[.3,-.72,.25],sh:[.62,-.72,.1],kn:[-.1,-.6,.7],ft:0,pyaw:238,cyaw:240,hyaw:318,pu:[-.24],cu:[-.22],pel:[.1,-.05],sfy:222}),
-  K(2.7,{kw:.05,th:[.25,-.94,.1],sh:[-.05,-1,0],kn:[.8,0,.5],pyaw:294,cyaw:304,hyaw:352,sfy:275}),K(3,{pyaw:310,cyaw:316,hyaw:356,sfy:298})],flip:true,turn:360},
+  K(0,{kw:0}),K(.16,{kw:0,pyaw:60,cyaw:82,pel:[-.03,-.16],hyaw:44,pu:[.03],cu:[.1],lh:[.24,-.14,-.02],rh:[.2,-.16,.06]}),
+  K(.38,{kw:.55,th:[-.25,-.94,.12],sh:[-.35,-.92,.1],kn:[-.7,.1,.6],pyaw:124,cyaw:146,hyaw:204,pu:[-.03],cu:[-.05],pel:[-.01,-.14],sfy:96,she:.05,lh:[.22,-.16,-.10],rh:[.2,-.18,.10]}),
+  K(.62,{kw:1,th:[-.80,-.52,.06],sh:[.55,-.80,.0],kn:[-.85,.5,0],ft:-10,pyaw:172,cyaw:182,hyaw:266,pu:[-.17],cu:[-.16],pel:[.0,-.12],sfy:152,she:.02,lh:[.24,-.18,-.13],rh:[.22,-.2,.12]}),
+  K(.80,{th:[-.42,-.74,.06],sh:[.86,-.38,0],pyaw:184,cyaw:184,hyaw:276,pu:[-.42],cu:[-.42],pel:[.06,-.06]}),
+  K(1.05,{th:[.985,.1,.02],sh:[.985,.14,0],kn:[.12,-.98,-.1],ft:-10,pyaw:192,cyaw:182,hyaw:280,pu:[-.68],cu:[-.74],hu:[-.42],pel:[.16,-.01],sfy:182,she:.05,rh:[.10,-.34,.24],lh:[.22,-.26,-.14]}),
+  K(1.85,{th:[.985,.1,.02],sh:[.985,.12,0],pyaw:194,cyaw:186,pu:[-.64],cu:[-.68],hyaw:282,pel:[.16,-.02]}),
+  K(2.27,{kw:1,th:[.24,-.76,.24],sh:[.66,-.70,.1],kn:[-.15,-.6,.7],ft:0,pyaw:232,cyaw:236,hyaw:318,pu:[-.26],cu:[-.25],pel:[.09,-.09],sfy:218}),
+  K(2.5,{kw:.7,th:[.28,-.90,.22],sh:[-.05,-1,.05],kn:[.4,0,.8],pyaw:262,cyaw:272,hyaw:340,pu:[-.05],cu:[-.02],pel:[.07,-.13],sfy:246}),
+  K(2.72,{kw:.05,th:[.25,-.94,.1],sh:[-.05,-1,0],kn:[.8,0,.5],pyaw:292,cyaw:304,hyaw:353,sfy:275,pel:[.03,-.17],pu:[.05],cu:[.12]}),K(3,{pyaw:310,cyaw:316,hyaw:356,sfy:298})],flip:true,turn:360},
+ // gedrehter Hakentritt: Oberkörper dreht voraus und kippt weit weg, das Bein peitscht hinterher
  huryeo:{keys:[
-  K(0,{kw:0}),K(.14,{kw:0,pyaw:64,cyaw:84,pel:[-.02,-.13],hyaw:30}),
-  K(.32,{kw:.4,th:[-.1,-.96,.1],sh:[-.3,-.93,0],kn:[-.7,.1,.5],pyaw:126,cyaw:156,hyaw:215,pu:[.0],cu:[0],sfy:100,she:.07,lh:[.2,-.14,-.14],rh:[.18,-.16,.12]}),
-  K(.56,{kw:1,th:[-.35,-.72,-.42],sh:[.2,-.85,-.4],kn:[-.8,-.1,.3],pyaw:182,cyaw:216,hyaw:318,pu:[-.2],cu:[-.22],pel:[.0,.0],sfy:172}),
-  K(.82,{th:[.32,.18,-.92],sh:[.48,.3,-.8],kn:[-.9,.1,-.35],ft:8,pyaw:228,cyaw:244,hyaw:350,pu:[-.5],cu:[-.5],sfy:216,she:.06,rh:[-.05,-.35,.34],lh:[.16,-.2,-.24]}),
-  K(1.06,{th:[.8,.58,-.02],sh:[.8,.59,.02],kn:[-.1,.12,-.98],ft:20,pyaw:264,cyaw:262,hyaw:356,pu:[-.68],cu:[-.68],hu:[-.36],pel:[.08,.04],sfy:246}),
-  K(1.9,{th:[.72,.5,.46],sh:[.42,.4,.8],kn:[.55,.1,-.8],pyaw:288,cyaw:280,pu:[-.6],cu:[-.56]}),
-  K(2.25,{kw:1,th:[.42,-.05,.86],sh:[-.6,-.3,.72],kn:[.8,.3,-.35],ft:20,pyaw:338,cyaw:326,hyaw:360,pu:[-.26],cu:[-.22],pel:[.02,-.02],sfy:318}),
-  K(2.55,{kw:.7,th:[-.15,-.92,.38],sh:[-.45,-.88,.1],kn:[.6,.1,.7],pyaw:388,cyaw:374,pu:[0],cu:[.04]}),
-  K(2.8,{kw:0,pyaw:404,cyaw:396}),K(3,{pyaw:410,cyaw:404,hyaw:364,sfy:374})],turn:360},
+  K(0,{kw:0}),K(.16,{kw:0,pyaw:62,cyaw:90,pel:[-.03,-.17],hyaw:40,pu:[.02],cu:[.08],lh:[.24,-.12,.0],rh:[.18,-.16,.05]}),
+  K(.34,{kw:.4,th:[-.1,-.96,.1],sh:[-.3,-.93,0],kn:[-.7,.1,.5],pyaw:126,cyaw:166,hyaw:226,pu:[-.03],cu:[-.04],pel:[-.01,-.15],sfy:100,she:.06,lh:[.2,-.14,-.14],rh:[.2,-.14,.10]}),
+  K(.56,{kw:1,th:[-.42,-.66,-.46],sh:[.18,-.84,-.44],kn:[-.8,-.1,.3],pyaw:180,cyaw:226,hyaw:326,pu:[-.26],cu:[-.30],pel:[.0,-.08],sfy:172,she:.05,rh:[.1,-.2,.24],lh:[.2,-.18,-.2]}),
+  K(.82,{th:[.32,.20,-.92],sh:[.52,.34,-.78],kn:[-.9,.1,-.35],ft:12,pyaw:228,cyaw:252,hyaw:352,pu:[-.62],cu:[-.66],pel:[.03,-.01],sfy:216,she:.07,rh:[-.12,-.30,.40],lh:[.12,-.2,-.32]}),
+  K(1.06,{th:[.8,.58,-.02],sh:[.8,.59,.02],kn:[-.1,.12,-.98],ft:26,pyaw:264,cyaw:264,hyaw:356,pu:[-.76],cu:[-.78],hu:[-.40],pel:[.08,.03],sfy:246,she:.07}),
+  K(1.55,{th:[.78,.54,.24],sh:[.60,.52,.52],kn:[.3,.1,-.9],pyaw:280,cyaw:276,pu:[-.70],cu:[-.70]}),
+  K(1.9,{th:[.70,.42,.52],sh:[.36,.36,.85],kn:[.6,.1,-.75],pyaw:296,cyaw:288,pu:[-.60],cu:[-.56],hyaw:358,rh:[.04,-.34,.34],lh:[.2,-.1,-.2]}),
+  K(2.22,{kw:1,th:[.42,-.12,.86],sh:[-.62,-.36,.66],kn:[.8,.3,-.35],ft:20,pyaw:336,cyaw:324,hyaw:360,pu:[-.30],cu:[-.24],pel:[.02,-.08],sfy:314,she:.04}),
+  K(2.5,{kw:.7,th:[-.10,-.92,.36],sh:[-.45,-.88,.1],kn:[.6,.1,.7],pyaw:380,cyaw:362,pu:[-.02],cu:[.05],pel:[.0,-.14]}),
+  K(2.75,{kw:0,pyaw:402,cyaw:392,pel:[-.01,-.17],pu:[.05],cu:[.13]}),K(3,{pyaw:410,cyaw:404,hyaw:364,sfy:374})],turn:360},
  jirugi:{keys:[
   K(0,{}),K(.32,{pyaw:56,cyaw:60,rh:[.1,-.26,.2],Rhr:0,pel:[-.03,-.11],lh:[.36,-.1,-.2]}),
   K(1.05,{pyaw:-4,cyaw:-26,cu:[.16],pu:[.1],rh:[.66,-.24,.13],Rhr:-85,lh:[.1,-.24,-.2],pel:[.14,-.13],Rhe:.09,Rfy:20,hu:[.1]}),
@@ -151,9 +158,9 @@ export const MOVES={
  // Fauststoß: ganzer Oberkörper vom Boxer, Hand trifft waagrecht auf die Weste
  add('jirugi',only(MOCAP.jirugi,Object.keys(MOCAP.jirugi[0].c),0,2),(r,p)=>{for(const c of['pux','cux','pyaw','cyaw']){const g=at(MOVES.jirugi,c,p);if(g!==null)r[c]=g+(r[c]-g)*.6}r.py=at(MOVES.jirugi,'py',p)*.6+r.py*.4;r.puz*=.6;r.cuz*=.6},1);
  // Abwärtstritt: Rumpf und Arme aus hohen Beinschwüngen; der Fuß ist vor dem Treffer am höchsten, darum etwas früher
- add('naeryo',only(MOCAP.naeryo,torso).map(m=>({p:m.p.map(p=>p<1?p*.88:p<2?.9+(p-1)*.5:p),c:m.c})),soft('naeryo',.6));
+ add('naeryo',only(MOCAP.naeryo,torso).map(m=>({p:m.p.map(p=>p<1?p*.88:p<2?.9+(p-1)*.5:p),c:m.c})),soft('naeryo',.32));
  // Drehtritte: die Drehung ist gezeichnet, Neigung, Höhe und Arme kommen aus Seit- und Halbkreistritt
- add('dwit',only(MOCAP.yop,torso,.6,2.6),soft('dwit',.55));add('huryeo',only(MOCAP.dollyoH,torso,.6,2.6),soft('huryeo',.5));
+ add('dwit',only(MOCAP.yop,torso,.6,2.6),soft('dwit',.25));add('huryeo',only(MOCAP.dollyoH,torso,.6,2.6),soft('huryeo',.25));
  // Halbkreistritt zum Körper: dieselbe Aufnahme, Bein und Oberkörper weniger weit geneigt
  add('dollyo',MOCAP.dollyoH,(r,p)=>{const w=p<.5?0:p<1?(p-.5)*2:p<2?1:Math.max(0,3-p);r.Rty-=.24*w;r.Rsy-=.2*w;nrm(r,'Rt');nrm(r,'Rs');const k=1-.32*w;r.pux*=k;r.puz*=k;r.cux*=k;r.cuz*=k-.15*w;r.hux*=.6;r.huz*=.6})}
 // Glatte Kurve ohne Überschwingen (PCHIP) je Kanal

@@ -32,7 +32,7 @@ export class Rig{
       const a=r('farm'+S).clone().sub(r('uarm'+S)).normalize();this.dirs['a'+S]=basis(a,V(1,0,0)).invert();}
     this.cur=new Float64Array(NC).fill(0);this.cur.set(STANCE);this.off=new Float64Array(NC);this.offV=new Float64Array(NC);this.tgt=new Float64Array(NC);this.prevT=new Float64Array(NC);this.tmp=new Float64Array(NC);this.tmp2=new Float64Array(NC);
     this.feet={};for(const S of'LR')this.feet[S]={x:0,z:0,yaw:0,lift:0,step:null,init:false,he:0};
-    this.key='';this.time=0;this.blockW=0;this.cl=0;this.move=V();this.imp=V();this.impV=V();this.twist=0;this.twistV=0;this.shake=0;this.phase=0;
+    this.key='';this.time=0;this.blockW=0;this.cl=0;this.move=V();this.imp=V();this.impV=V();this.twist=0;this.twistV=0;this.shake=0;this.phase=0;this.dip=this.dipV=0;this.sw=V();this.swV=V();this.va=[0,0,0,0,0,0];
     const sp=(n,tip,o)=>[n,new Spring(tip,o)];
     this.sp=[];for(const S of'LR'){const sd=r('foot'+S).clone().sub(r('shin'+S)).normalize();this.sp.push(['hem'+S,'shin'+S,new Spring(sd.clone().multiplyScalar(.25),{k:900,d:13,g:3,max:.42})]);const ad=r('hand'+S).clone().sub(r('farm'+S)).normalize();this.sp.push(['cuff'+S,'farm'+S,new Spring(ad.multiplyScalar(.2),{k:900,d:14,g:3,max:.4})]);
       this.sp.push(['belt1'+S,'hips',new Spring(V(.01,-.12,S==='L'?-.02:.02),{k:60,d:3.2,g:22,max:1.5})]);this.sp.push(['belt2'+S,'belt1'+S,new Spring(V(0,-.12,S==='L'?-.01:.01),{k:40,d:3,g:22,max:1.2})])}
@@ -53,7 +53,12 @@ export class Rig{
         const kick=m.front?s:s==='L'?'R':'L';mir=kick==='L';flip=!!m.flip;
         if(A==='feint')p=f.t/f.dur*3;else p=f.t<=f.wind?f.t/f.wind:f.t<=f.wind+f.actv?1+(f.t-f.wind)/f.actv:2+(f.t-f.wind-f.actv)/f.rec;
         p=Math.min(3,p+(o.alpha||0)/60);
-        const canon=m.front?mSTANCE.R:STANCE,end=flip?mSTANCE.R:canon;evalMove(n,p,canon,end,this.tmp);if(mir)mirror(this.tmp,this.tgt);else this.tgt.set(this.tmp);this.kick=kick;this.p=p;this.tech=n0;
+        // Kein Mensch tritt zweimal genau gleich: kleine Unterschiede in Rhythmus, Neigung und Armen
+        if(this.key!==key||p<(this.p1||0)-.5){const r=()=>Math.random()*2-1;this.va=[r(),r(),r(),r(),r(),r()];this.fern=false}this.p1=p;if(p<1)p+=this.va[0]*.05*Math.sin(Math.PI*p);
+        const canon=m.front?mSTANCE.R:STANCE,end=flip?mSTANCE.R:canon;evalMove(n,p,canon,end,this.tmp);{const v=this.va,w=Math.sin(Math.PI*Math.min(1,p/3)),e=this.tmp;e[C.pux]+=v[1]*.035*w;e[C.cux]+=v[1]*.055*w;e[C.cuz]+=v[2]*.05*w;e[C.Lhy]+=v[3]*.04*w;e[C.Rhy]+=v[4]*.05*w;e[C.Rhz]+=v[5]*.04*w;e[C.cyaw]+=v[3]*4*w}
+        if(mir)mirror(this.tmp,this.tgt);else this.tgt.set(this.tmp);this.kick=kick;
+        // Fehltritt: der Schwung reißt den Oberkörper weiter
+        if(A==='attack'&&p>1.95&&!this.fern){this.fern=true;if(!f.landed){this.twistV+=(kick==='L'?1:-1)*(n0==='jirugi'?20:46);this.dipV-=.25}}this.p=p;this.tech=n0;
       }else if(A==='stun'||A==='down'||A==='getup'||A==='lean'){
         const n=A==='stun'?(f.hitHead?(this.by==='naeryo'?'hitTop':'hitHead'):'hitBody'):A==='down'?(this.by==='naeryo'?'downF':this.push?'downS':'down'):A;const m=MOVES[n];p=m.abs?f.t/FPS:f.t/f.dur*3;if(A==='down')p=Math.min(p,3.6);const mm=n==='downS'?this.push<0:f.front==='R';evalMove(n,p,STANCE,STANCE,this.tmp);
         // je härter der Treffer, desto weiter wirft es ihn aus der Kampfstellung
@@ -67,19 +72,26 @@ export class Rig{
     // Wird ein Tritt unterbrochen, behält das Bein seine Haltung und sinkt gleichmäßig zum Boden
     if(!(A==='attack'||A==='feint'||A==='down'||A==='getup'))for(const b of[C.Rk,C.Lk])for(let i=b+1;i<=b+10;i++)this.tgt[i]=this.cur[i];
     // Trägheit: Sprung zwischen zwei Haltungen weich ausklingen lassen
-    if(key!==this.key){for(let i=0;i<NC;i++){let d=this.cur[i]-this.tgt[i];if(YAW.has(i))d=wrap(d);this.off[i]=d}this.key=key;this.blend=0;this.lt=null;this.bd=A==='stun'?.1:A==='attack'?.13:A==='down'?.1:A==='getup'?.4:.2;if(o.show)this.bd=.45}
+    if(key!==this.key){for(let i=0;i<NC;i++){let d=this.cur[i]-this.tgt[i];if(YAW.has(i))d=wrap(d);this.off[i]=d}
+      // Steht das Bein am Boden, zählt seine alte Tritthaltung nicht mehr. Sonst schnellt der Fuß beim nächsten Tritt kurz nach oben
+      for(const b of[C.Rk,C.Lk])if(this.cur[b]<.05)for(let i=b+1;i<=b+10;i++)this.off[i]=0;
+      this.key=key;this.blend=0;this.lt=null;this.bd=A==='stun'?.1:A==='attack'?.13:A==='down'?.1:A==='getup'?.4:.2;if(o.show)this.bd=.45}
     this.blend+=dt;const bw=1-ss(0,this.bd,this.blend),bl=1-ss(0,Math.max(this.bd,A==='stun'?.3:.24),this.blend),c=this.cur;for(let i=0;i<NC;i++)c[i]=this.tgt[i]+this.off[i]*(i>=C.Rk&&i<=C.Lft?bl:bw);
     if(this.fr>.01){const l=IDLE[this.id0??=Math.random()<.5?0:1],u=(this.time*.85+(this.t00??=Math.random()*9))*l.hz%l.n,i=u|0,k=u-i,j=(i+1)%l.n,mi=f.front==='R'?-1:1;for(const[n,v]of l.c){const x=v[i]+(v[j]-v[i])*k,h=n[1]==='h',y=n.endsWith('yaw'),z=n.endsWith('z'),m=mi<0&&h?(n[0]==='L'?'R':'L')+n.slice(1):n;c[C[m]]+=clamp(x,y?-14:-.12,y?14:.12)*(y?.45:h?.6:.5)*(y||z?mi:1)*this.fr*(A==='block'?.35:1)}}
     // Federn für Aufprall und Bewegung
     const n=Math.max(1,Math.ceil(dt*120)),h=dt/n;for(let i=0;i<n;i++){this.impV.addScaledVector(this.imp,-170*h).multiplyScalar(Math.exp(-11*h));this.imp.addScaledVector(this.impV,h);this.twistV+=(-this.twist*200)*h;this.twistV*=Math.exp(-11*h);this.twist+=this.twistV*h}
     const cf=Math.cos(f.face),sf=Math.sin(f.face);const vf=f.vx*cf-f.vz*sf,vl=f.vx*sf+f.vz*cf;this.move.x+=(vf-this.move.x)*Math.min(1,dt*9);this.move.z+=(vl-this.move.z)*Math.min(1,dt*9);
     const free=!o.show&&(A==='idle'||A==='block');this.fr=(this.fr??1)+((free?1:0)-(this.fr??1))*Math.min(1,dt*8);
+    // Gewicht: beim Aufsetzen federt der Körper ein, beim Anlaufen und Bremsen schwingt der Oberkörper nach
+    {const kn=Math.max(c[C.Lk],c[C.Rk]);if((this.kn||0)>.3&&kn<=.3&&A!=='down'&&A!=='getup'&&!o.show)this.dipV-=.62;this.kn=kn;
+     if(!o.show){const a=clamp(vf-(this.v0||0),-1.2,1.2),b=clamp(vl-(this.v1||0),-1.2,1.2);this.swV.x-=a*.62;this.swV.z-=b*.62}this.v0=vf;this.v1=vl;
+     for(let i=0;i<n;i++){this.dipV+=(-150*this.dip-13*this.dipV)*h;this.dip+=this.dipV*h;this.swV.addScaledVector(this.sw,-120*h).multiplyScalar(Math.exp(-10*h));this.sw.addScaledVector(this.swV,h)}this.dip=clamp(this.dip,-.08,.04);this.sw.clampLength(0,.14)}
     // Federndes Tänzeln
     const rate=5.4+(Math.abs(vf)>.4?1.2:0);this.phase+=dt*rate*Math.PI/1.6;const bo=Math.sin(this.phase),bw2=this.fr*(A==='block'?.35:1)*(f.st<30?.55:1);
-    const tired=(1-f.st/100),br=Math.sin(this.time*(2+tired*5));
-    const px=c[C.px]+this.imp.x*.35-this.move.x*.0,py=c[C.py]+bo*.017*bw2,pz=c[C.pz]+this.imp.z*.35;
+    const tired=(1-f.st/100),br=this.br=Math.sin(this.time*(2+tired*5));
+    const px=c[C.px]+this.imp.x*.35-this.move.x*.0,py=c[C.py]+bo*.017*bw2+this.dip,pz=c[C.pz]+this.imp.z*.35;
     const pux=c[C.pux]+this.move.x*.045*this.fr+this.imp.x*.4,puz=c[C.puz]+this.move.z*.04*this.fr+this.imp.z*.4;
-    const cux=c[C.cux]+this.move.x*.03*this.fr+this.imp.x*1.1+tired*.09*this.fr+br*.008*(1+tired*2),cuz=c[C.cuz]+this.imp.z*1.1+Math.cos(this.phase*.5)*.012*bw2;
+    const cux=c[C.cux]+this.move.x*.03*this.fr+this.imp.x*1.1+tired*.09*this.fr+br*.008*(1+tired*2)+this.sw.x-this.dip*.7,cuz=c[C.cuz]+this.imp.z*1.1+Math.cos(this.phase*.5)*.012*bw2+this.sw.z;
     // Wurzel: Kämpferraum -> Welt
     const root=this.root??=Q();root.setFromAxisAngle(UP,f.face);const org=t=>t.applyQuaternion(root).add(this.o);this.o??=V();this.o.set(f.x,0,f.z);
     const I=this.id,PP=this.P,QQ=this.Q,R=this.R,set=(n,p,q)=>{PP[I[n]].copy(p);QQ[I[n]].copy(q)};
@@ -114,11 +126,11 @@ export class Rig{
     // --- Wirbelsäule
     const qSp=qPel.clone().slerp(qCh,.45);const at=(c,p)=>R(c).clone().sub(R(p)).applyQuaternion(QQ[I[p]]).add(PP[I[p]]);
     const pSp=at('spine','hips');set('spine',pSp,qSp);set('chest',at('chest','spine'),qCh);
-    const look=c[C.hyaw],qH=lean(c[C.hux]+this.imp.x*1.6,c[C.huz]+this.imp.z*1.6,look+this.twist*.6,Q()).premultiply(root);
+    this.S[I.chest]=1+.011*br*(.5+tired);const look=c[C.hyaw],qH=lean(c[C.hux]+this.imp.x*1.6+this.sw.x*.55+tired*.05*this.fr,c[C.huz]+this.imp.z*1.6+this.sw.z*.55,look+this.twist*.6,Q()).premultiply(root);
     // Kopf nicht weiter als 80 Grad gegen die Brust drehen
     const rel=qCh.clone().invert().multiply(qH);const an=2*Math.acos(clamp(Math.abs(rel.w),0,1));if(an>1.45)qH.copy(qCh).slerp(qCh.clone().multiply(rel),1.45/an);
     const qN=qCh.clone().slerp(qH,.5);set('neck',at('neck','chest'),qN);set('head',at('head','neck'),qH);
-    for(const S of'LR'){const p=at('eye'+S,'head'),q=qH.clone();if(o.look){const v=o.look.clone().sub(p).applyQuaternion(qH.clone().invert());const y=clamp(Math.atan2(-v.z,v.x),-.45,.45),z=clamp(Math.atan2(v.y,Math.hypot(v.x,v.z)),-.3,.3);(this.gz??=V()).lerp(V(0,y,z),Math.min(1,dt*(S==='L'?14:0)));q.multiply(Q().setFromEuler(new T.Euler(0,this.gz.y,this.gz.z,'YZX')))}set('eye'+S,p,q)}
+    for(const S of'LR'){const p=at('eye'+S,'head'),q=qH.clone();if(o.look){const v=o.look.clone().sub(p).applyQuaternion(qH.clone().invert());const y=clamp(Math.atan2(-v.z,v.x),-.45,.45),z=clamp(Math.atan2(v.y,Math.hypot(v.x,v.z)),-.3,.3);(this.gz??=V()).lerp(V(0,clamp(y+(this.sac?.y||0),-.5,.5),clamp(z+(this.sac?.z||0),-.34,.34)),Math.min(1,dt*(S==='L'?38:0)));q.multiply(Q().setFromEuler(new T.Euler(0,this.gz.y,this.gz.z,'YZX')))}set('eye'+S,p,q)}
     // --- Beine
     for(const S of'LR'){const q=S==='L'?-1:1,w=wf[S],kw=ss(0,1,w.kw),H=hj[S].add(pel),l1=this.len['th'+S],l2=this.len['sh'+S];
       let th=V(),sh=V(),kn=V(),fq=footQ[S];
@@ -145,7 +157,7 @@ export class Rig{
       this.ends??={};this.ends[S]=An.clone().addScaledVector(sh,.06);}
     // --- Arme
     for(const S of'LR'){const q=S==='L'?-1:1,ua=this.len['ua'+S],fa=this.len['fa'+S],Ch=PP[I.chest];
-      const hand=V(c[C[S+'hx']],c[C[S+'hy']],c[C[S+'hz']]);hand.y+=bo*.012*bw2;hand.x+=Math.sin(this.phase+q)*.008*bw2+.055*clamp(1.6-Math.abs(hand.z)*2.2,0,1);const base=V(-.01,R('uarm'+S).y-R('chest').y,0);const tar=hand.multiplyScalar(this.s).add(base).applyQuaternion(qCh).add(Ch);tar.y=Math.max(tar.y,.06);
+      const hand=V(c[C[S+'hx']],c[C[S+'hy']],c[C[S+'hz']]);hand.y+=bo*.012*bw2+this.dip*.5-tired*.07*this.fr*(A==='block'?0:1)+br*.004*(1+tired*2);hand.x+=Math.sin(this.phase+q)*.008*bw2+.055*clamp(1.6-Math.abs(hand.z)*2.2,0,1);const base=V(-.01,R('uarm'+S).y-R('chest').y,0);const tar=hand.multiplyScalar(this.s).add(base).applyQuaternion(qCh).add(Ch);tar.y=Math.max(tar.y,.06);
       if(o.fist&&S===this.kick&&this.tech==='jirugi'&&A==='attack'){const ww=ss(.6,1,this.p)*(1-ss(1.6,2.1,this.p));const e=o.fist.clone().sub(tar);const m=e.length();if(m>.35)e.multiplyScalar(.35/m);tar.addScaledVector(e,ww)}
       const sh0=R('uarm'+S).clone().sub(R('chest')).applyQuaternion(qCh).add(Ch);
       // Schulter geht mit

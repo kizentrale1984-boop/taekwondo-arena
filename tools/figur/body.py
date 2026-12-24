@@ -24,6 +24,11 @@ def build(sex):
     expr('shout',{'mouth-open':1.,'mouth-depression-retraction':.35,'mouth-upward-retraction':.3,**E('eyebrows-*-down',.9),**E('nose-*-elevation',.5),**E('eye-*-slit',.25)})
     expr('pain',{'mouth-retraction':.8,'mouth-open':.22,'mouth-part-later':.3,**E('eye-*-closure',.75),**E('eyebrows-*-down',1.),**E('nose-*-elevation',.6)})
     expr('focus',{**E('eyebrows-*-down',.8),**E('eye-*-slit',.35),'mouth-compression':.35})
+    # Gefühle für Einlauf, Pause, Sieg und Niederlage, dazu Atmen mit offenem Mund und wache Augen
+    expr('freude',{'mouth-corner-puller':1.,'mouth-part-later':.35,**E('eye-*-slit',.30),**E('nose-*-elevation',.12),**E('eyebrows-*-extern-up',.25)})
+    expr('trauer',{'mouth-depression':.75,'mouth-compression':.2,**E('eyebrows-*-inner-up',.9),**E('eye-*-slit',.3)})
+    expr('atem',{'mouth-open':.20,'mouth-protusion':.35,**E('nose-*-dilatation',1.),**E('eyebrows-*-inner-up',.2)})
+    expr('wach',{**E('eyebrows-*-up',.45),**E('eye-*-opened-up',.55)})
     sc=sp['H']/(V[body][:,1].max()-V[body][:,1].min())
     # Pose: Drehungen je Knochen, vom Rumpf nach außen
     P=mh.toGame(V)*sc;ex={k:mh.toGame(x)*sc for k,x in ex.items()}
