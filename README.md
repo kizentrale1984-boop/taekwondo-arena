@@ -37,10 +37,11 @@ Linker Stick bewegen, LT blocken, RB ausweichen, LB Finte. A Dollyo, B Dollyo zu
 - **Zeitlupe:** Starke Kopftreffer, Niederschläge und der letzte Treffer werden wiederholt. Tippen oder eine Taste überspringt sie, abschaltbar in den Einstellungen.
 
 - **Lernende Gegner:** Ab „Mittel“ merken sich Gegner deinen Lieblingstritt und reagieren darauf schneller. Ein Hinweis im Kampf sagt dir, wenn es so weit ist.
+- **Einseitig treten lohnt nicht:** Ab „Mittel“ greift der Gegner öfter an, wenn derselbe gerade Tritt fünfmal hintereinander kommt.
 - **Automatische Stärke:** Im Freien Kampf passt sich der Gegner nach jeder Runde an, von sehr leicht bis schwer. Im Turnier wird ein Gegner nach Niederlagen etwas nachsichtiger.
 - **Tagesaufgabe:** Jeden Tag eine andere, zählt über mehrere Kämpfe und bringt 2 Sterne.
 - **Verein:** Halle und Anzug „TG Nettetal“ sind von Anfang an offen.
-- **Knöpfe anordnen (Handy):** In den Einstellungen Größe wählen und Steuerkreis und Knöpfe verschieben (`js/tasten.js`).
+- **Knöpfe anordnen (Handy):** In den Einstellungen Größe wählen und Steuerkreis und Knöpfe verschieben (`js/tasten.js`). Die Leiste dabei lässt sich wegziehen und einklappen.
 - **Rekorde:** Siegesserie, Punkte in einer Runde, schnellster Sieg und Trefferquote stehen unter „Turnier“, „Dein Kämpfer“.
 - **Anzüge:** 4, 10 und 18 Sterne öffnen neue Farben, der erste Turniersieg den Meisteranzug (unter „Kämpfer & Gesichter“).
 - **Vollbild:** Knopf im Menü und in der Pause, oder F11.
@@ -63,6 +64,7 @@ Vereinfacht für das Spiel: Runde 1 statt 2 Minuten (umstellbar), kurze Pause, G
 
 ## Fotos und Datenschutz
 Fotos liegen nur im Browser des Geräts (IndexedDB). Sie werden nie hochgeladen und gehören nie in dieses Repository.
+Mit Foto bewegen sich die Augen (`findeAugen` in `js/face.js`). Bei Sonnenbrille, starker Spiegelung oder Schwarz-Weiß bleiben sie starr.
 Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browserspeicher.
 
 ## Aufbau
@@ -108,6 +110,8 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - Schoß und Ärmel stoßen an die echte Weite von Hose und Weste (Tabelle aus dem Modell, `weste` in `js/figur.js`)
 - Stürze, Aufstehen, Verbeugung und Jubel geglättet, Aufprall federt nach; Deckung hoch gegen Kopftritte, tief gegen Körpertritte; Schritte drehen Hüfte und Schultern mit
 - Licht mit mehr Tiefe, Bild nachgeschärft (`js/post.js`), feinere Haut und feineres Gewebe, Zuschauer mit Gesichtern und Kleiderfalten, hellere Lichtkegel, Matte mit matten und glänzenden Stellen (`pc` in `js/arena.js`)
+- Bewegungsunschärfe für schnelle Arme und Beine (`js/post.js`, Einstellung „Bewegungsunschärfe“), Umgebungsschatten auf der Matte, ruhige Plattenfugen, Stufenlichter
+- Hände, Unterarme und Trittbein weichen Körper und Gegner aus, Standfuß dreht auf dem Ballen (`js/rig.js`); Schritt ohne Kanten, glatte Säume (`js/stoff.js`)
 - Augen mit Hornhaut-Glanz und feuchtem Lidrand, gefederte Mimik; Einlauf und Siegerehrung mit Lichtbild, Fahnen und Kamerafahrt
 - Prüfen: `FEIN=1 node tests/motion.mjs 8`
 
