@@ -59,9 +59,11 @@ export function clothNet(body,r,fein=false){
   let bg=null;if(fein){const G=new Map(),L=new Set();bg=[];for(let t=0;t<F.length;t+=3)for(let q=0;q<3;q++){const a=F[t+q],b=F[t+(q+1)%3],c=F[t+(q+2)%3],k=a<b?a*65536+b:b*65536+a,o=G.get(k);if(o===undefined)G.set(k,c);else if(o!==c){const j=o<c?o*65536+c:c*65536+o;if(!L.has(j)&&!E.has((o<c?o:c)*65536+(o<c?c:o))){L.add(j);bg.push([Math.min(o,c),Math.max(o,c)])}}}
     // etwas mehr Luft: Saum und Ärmel dürfen weiter ausschwingen
     for(let k=0;k<K;k++)free[k]*=part[vi[k]]===1?.92:1.14}
+  // Säume: Ketten am offenen Rand. Echte Säume sind doppelt genäht und darum steifer, sie dürfen nicht ausfransen
+  let sa=null;if(fein){const G=new Map(),N2=new Map();for(let t=0;t<F.length;t+=3)for(let q=0;q<3;q++){const a=F[t+q],b=F[t+(q+1)%3],k=a<b?a*65536+b:b*65536+a;G.set(k,(G.get(k)||0)+1)}for(const[k,c]of G)if(c===1){const a=Math.floor(k/65536),b=k%65536;(N2.get(a)||N2.set(a,[]).get(a)).push(b);(N2.get(b)||N2.set(b,[]).get(b)).push(a)}sa=[];for(const[k,l]of N2)if(l.length===2&&free[k]>.003)sa.push(k,l[0],l[1])}
   // Der Jackenschoß liegt immer über der Hose: im Tiefenbild etwas nach vorn, damit die Hose nicht durchbricht
   if(fein){const a=new Uint8Array(n);for(let i=0;i<n;i++)if(part[i]===2&&Math.abs(P[i*3+2])<.24*body.s)a[i]=Math.round(255*ss(by+.01,by-.05,P[i*3+1]));g.setAttribute('jk',new T.BufferAttribute(a,1,true))}
-  return body.net={bg,K,vi,e,F,free,part:vi.map(v=>part[v]),r}}
+  return body.net={bg,sa,K,vi,e,F,free,part:vi.map(v=>part[v]),r}}
 // Hintergrund-Rechner: so viele, wie der Prozessor übrig hat. Klappt keiner, rechnet das Hauptprogramm selbst.
 const CL=new Map();let pool=null,nr=0;
 function werker(){if(pool)return pool;pool=[];const p=new URLSearchParams(location.search),h=navigator.hardwareConcurrency||2;if((p.has('test')&&!p.has('werker'))||typeof Worker==='undefined'||h<3&&!p.has('werker'))return pool;
@@ -87,7 +89,7 @@ export class Cloth{
     if(o.fein&&N.bg){if(o.weste){this.d.we=o.weste;this.d.wl=new Uint16Array([...Array(K).keys()].filter(k=>w[k]&&N.part[k]===2&&Math.abs(p[k*3+2])>.20*s))}
       // echte Weite der Hose am Oberschenkel, damit der Jackenschoß darüber liegt
       for(const q of[0,2]){const S=q?'R':'L',a=b.bones[id['thigh'+S]].pos,e=b.bones[id['shin'+S]].pos;let r=0,n=0;for(let k=0;k<K;k++)if(N.part[k]===1&&p[k*3+2]*Math.sign(a[2])>0&&p[k*3+1]<a[1]-.05&&p[k*3+1]>a[1]-.20){r+=Math.hypot(p[k*3]-a[0]-(e[0]-a[0])*.3,p[k*3+2]-a[2]);n++}if(n)caps[q][4]=caps[q][5]=Math.max(caps[q][4],r/n+.016)}
-      const G=N.bg.filter(([a,b])=>w[a]+w[b]>0);this.d.fein=true;this.d.ga=new Uint16Array(G.map(e=>e[0]));this.d.gb=new Uint16Array(G.map(e=>e[1]));this.d.L0=Float32Array.from(E,([a,b])=>Math.hypot(p[a*3]-p[b*3],p[a*3+1]-p[b*3+1],p[a*3+2]-p[b*3+2])||1e-3)}
+      const G=N.bg.filter(([a,b])=>w[a]+w[b]>0);this.d.fein=true;this.d.sa=new Uint16Array(N.sa);this.d.ga=new Uint16Array(G.map(e=>e[0]));this.d.gb=new Uint16Array(G.map(e=>e[1]));this.d.L0=Float32Array.from(E,([a,b])=>Math.hypot(p[a*3]-p[b*3],p[a*3+1]-p[b*3+1],p[a*3+2]-p[b*3+2])||1e-3)}
     const zl=this.d.fein?3:2;this.data=new Float32Array(K*4*zl);this.tex=new T.DataTexture(this.data,K,zl,T.RGBAFormat,T.FloatType);this.tex.needsUpdate=true;this.it=o.it||4;this.hz=o.hz||100;this.takt=!new URLSearchParams(location.search).has('test');
     this.nb=fig.bones.length;this.I=new Float64Array(m.length);this.fresh=true;this.acc=0;this.last=-1e9;this.gen=0;this.zahl=0;this.fern=false;this.id=++nr;CL.set(this.id,this);
     const L=werker();if(L.length){this.wk=L[this.id%L.length];this.wk.postMessage({id:this.id,neu:this.d});this.frei={B:new Float64Array(this.nb*16),D:new Float32Array(K*4*zl)}}else this.selbst()}
