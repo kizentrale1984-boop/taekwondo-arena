@@ -1,4 +1,6 @@
-# Taekwondo Arena
+# KICKTAL
+
+Das Taekwondo-Spiel der TG Nettetal. Kick und Nette**tal** stecken im Namen. Bis zum 24.12.2026 hieß es „Taekwondo Arena“, das Repository und die Adresse heißen weiter so, damit Spielstände und Installationen erhalten bleiben.
 
 3D-Taekwondo-Kampfspiel für den Browser: ein Mensch gegen einen Computergegner.
 Ohne Werbeanzeigen, ohne Tracking, ohne fremde Dienste. Das Spiel stellt den Taekwondo-Verein TG Nettetal vor; zwei Knöpfe öffnen auf Klick dessen Internetseite.
@@ -75,6 +77,9 @@ Mit Foto bewegen sich die Augen (`findeAugen` in `js/face.js`). Eine Brille im F
 Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browserspeicher.
 
 ## Aufbau
+- `js/vorspann.js` Vorspann beim Start mit Vereinslogo. Er läuft, während das Spiel lädt, lässt sich durch Tippen überspringen und kommt nach einem Neuladen nicht noch einmal
+- Den Namen ändern: `js/vorspann.js`, `js/ui.js` (Menü), `index.html` (Titel), `manifest.webmanifest`
+- `icon-verein-*.png` App-Symbole mit dem Logo der TG Nettetal, mit Zustimmung des Vereins
 - `js/combat.js` Kampfregeln, `js/ai.js` Gegner (beides ohne Grafik, testbar mit Node)
 - `js/turnier.js` Gegner, Gürtel, Aufgaben, Hallen
 - `data/verein.webp` Logo der TG Nettetal, mit Zustimmung des Vereins verwendet. Es gehört dem Verein und ist nicht frei nutzbar. `VEREIN` in `js/arena.js` leeren schaltet Logo und Namen in der Halle ab
@@ -110,6 +115,7 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - `node tests/motion.mjs 10` Bewegungssprünge, rutschende Füße
 - `node tests/beine.mjs 16` Beine gegen Beine des Gegners (`FEIN=1` davor für „Ultra“)
 - `node tests/schaerfe.mjs` Auflösung erholt sich und pendelt nicht
+- `python3 tests/vorspann.py` Vorspann, Name und Symbole
 - `node tests/gesicht.mjs` Lage und Form beim Gesichtsscan, `python3 tests/scan.py` Scan mit nachgestellter Kamera (Bilder der eigenen Modellköpfe)
 - `python3 tests/functional.py` Tasten, Touch, Ton, Menüs
 - `python3 tests/soak.py 60` Dauertest

@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><title>Taekwondo Arena</title>
+<html lang="de"><head><meta charset="utf-8"><title>KICKTAL – TG Nettetal Taekwondo</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'none'">
-<meta name="theme-color" content="#070a12"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head>
+<meta name="theme-color" content="#04163f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-verein-192.png" type="image/png"><link rel="apple-touch-icon" href="icon-verein-192.png"><link rel="preload" as="image" href="data/verein.webp"><link rel="stylesheet" href="style.css"></head>
 <body>
 <canvas id="gl"></canvas>
 <div id="fps" class="hide"></div>
@@ -23,6 +23,10 @@
 <div id="ui"></div>
 <div id="flash"></div>
 <div id="rotate"><div>↻</div><p>Bitte das Handy quer halten</p></div>
-<div id="load"><h1>TAEKWONDO<br><em>ARENA</em></h1><div class="lb"><i></i></div><p id="loadT">Lade …</p></div>
+<div id="load"><div class="vl" aria-hidden="true"></div><div class="vg" aria-hidden="true"></div>
+  <div class="vb"><div class="vo" aria-hidden="true"><img class="vs" src="data/verein.webp" alt=""><img src="data/verein.webp" alt=""><img src="data/verein.webp" alt=""><img src="data/verein.webp" alt=""><img src="data/verein.webp" alt=""><b></b></div>
+  <div class="vt"><div class="v1"></div><div class="v2"></div><div class="v3"></div></div></div>
+  <div class="vf"><div class="lb"><i></i></div><p id="loadT">Lade …</p></div></div>
+<script src="js/vorspann.js"></script>
 <script type="module" src="js/main.js"></script>
 </body></html>
