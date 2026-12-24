@@ -1,7 +1,7 @@
 // Rechenkern der Stoffsimulation, ohne Grafik. Läuft im Hintergrund (stoffwerker.js) oder zur Not im Hauptprogramm.
 const clamp=(x,a,b)=>x<a?a:x>b?b:x;
 export class Kern{
-  constructor(d){Object.assign(this,d);const K=this.K,f=()=>new Float32Array(K*3);this.x=f();this.v=f();this.t=f();this.t0=f();this.nx=f();this.nt=f();this.el=new Float32Array(this.ea.length);this.data=new Float32Array(K*8);this.fresh=true}
+  constructor(d){Object.assign(this,d);const K=this.K,f=()=>new Float32Array(K*3);this.x=f();this.v=f();this.t=f();this.t0=f();this.nx=f();this.nt=f();this.el=new Float32Array(this.ea.length);this.data=new Float32Array(K*(this.fein?12:8));this.fresh=true}
   // Zielpunkte: dieselbe Rechnung wie die Grafikkarte, nur für die groben Punkte
   skin(out){const B=this.B,R=this.R,K=this.K,p=this.p,I=this.I,m=this.m;
     for(let k=0;k<K;k++){const i=k*3;let x=p[i],y=p[i+1],z=p[i+2];for(let q=0;q<m.length;q++){const w=I[q];if(w){x+=m[q][i]*w;y+=m[q][i+1]*w;z+=m[q][i+2]*w}}let X=0,Y=0,Z=0;
@@ -42,9 +42,10 @@ export class Kern{
       // Ärmel gegen die Weste: im Raum des Brustkorbs nachsehen und nach außen schieben
       if(fein&&this.we){const W=this.we,e=W.cx*16,rx=this.R[W.cx*3],ry=this.R[W.cx*3+1],rz=this.R[W.cx*3+2];for(let h0=0;h0<this.wl.length;h0++){const i=this.wl[h0]*3,X=x[i]-B[e+12],Y=x[i+1]-B[e+13],Z=x[i+2]-B[e+14],ly=B[e+4]*X+B[e+5]*Y+B[e+6]*Z+ry,v0=(ly-W.y0)/(W.y1-W.y0)*12;if(v0<0||v0>=12)continue;const lx=B[e]*X+B[e+1]*Y+B[e+2]*Z+rx-W.x,lz=B[e+8]*X+B[e+9]*Y+B[e+10]*Z+rz,r=Math.hypot(lx,lz);if(r<.05)continue;const an=(Math.atan2(lz,lx)/6.28319+1)*24,a0=an|0,u=an-a0,b=(v0|0)*24,R=W.t[b+a0%24]*(1-u)+W.t[b+(a0+1)%24]*u+.008;if(r<R){const q=Math.min(.05,R-r)/r,dx=lx*q,dz=lz*q;x[i]+=B[e]*dx+B[e+8]*dz;x[i+1]+=B[e+1]*dx+B[e+9]*dz;x[i+2]+=B[e+2]*dx+B[e+10]*dz}}}
       const ih=1/h;for(let k=0;k<K;k++){const i=k*3;if(x[i+1]<.012)x[i+1]=.012;v[i]=clamp((x[i]-ps[i])*ih,-14,14);v[i+1]=clamp((x[i+1]-ps[i+1])*ih,-14,14);v[i+2]=clamp((x[i+2]-ps[i+2])*ih,-14,14)}}
-    t0.set(t);this.normals(x,this.nx);this.normals(t,this.nt);const D=this.data,o=K*4;for(let k=0;k<K;k++){const i=k*3,j=k*4;for(let c=0;c<3;c++){D[j+c]=x[i+c]-t[i+c];D[o+j+c]=this.nx[i+c]-this.nt[i+c]}}
+    t0.set(t);this.normals(x,this.nx);this.normals(t,this.nt);const D=this.data,o=K*4;if(fein)for(let k=0;k<K;k++)for(let c=0;c<3;c++)D[K*8+k*4+c]=this.nx[k*3+c];for(let k=0;k<K;k++){const i=k*3,j=k*4;for(let c=0;c<3;c++){D[j+c]=x[i+c]-t[i+c];D[o+j+c]=this.nx[i+c]-this.nt[i+c]}}
     // Stauchung gegenüber dem Schnitt, für die Faltentiefe im Bild
     if(fein){const L0=this.L0,q=this.st??=new Float32Array(K*2),c=this.stz??=new Float32Array(K);q.fill(0);for(let e=0;e<M;e++){const a=ea[e],b=eb[e],d=clamp(1-Math.hypot(x[a*3]-x[b*3],x[a*3+1]-x[b*3+1],x[a*3+2]-x[b*3+2])/L0[e],-1,1);q[a*2]+=d;q[a*2+1]++;q[b*2]+=d;q[b*2+1]++}const g=far?1:1-Math.exp(-dt*22);for(let k=0;k<K;k++)c[k]+=((q[k*2+1]?q[k*2]/q[k*2+1]:0)-c[k])*g;{q.fill(0);for(let e=0;e<M;e++){const a=ea[e],b=eb[e];q[a*2]+=c[b];q[a*2+1]++;q[b*2]+=c[a];q[b*2+1]++}for(let k=0;k<K;k++)D[k*4+3]=q[k*2+1]?(c[k]+q[k*2]/q[k*2+1])*.5:c[k]}}
     // Zacken zwischen Nachbarpunkten ausgleichen, damit der Stoff rund fällt
-    const S=this.sm??=new Float32Array(K*4);for(let r=0;r<2;r++){S.fill(0);for(let e=0;e<M;e++){const a=ea[e]*4,b=eb[e]*4;for(let c=0;c<3;c++){S[a+c]+=D[b+c];S[b+c]+=D[a+c]}S[a+3]++;S[b+3]++}for(let k=0;k<K;k++){const j=k*4,q=S[j+3];if(!q||!w[k])continue;let g=.42;if(fein&&!r){const d=Math.hypot(S[j]/q-D[j],S[j+1]/q-D[j+1],S[j+2]/q-D[j+2]);if(d>.012)g=Math.max(g,1-.007/d)}for(let c=0;c<3;c++)D[j+c]+=(S[j+c]/q-D[j+c])*g}}}
+    const S=this.sm??=new Float32Array(K*4);for(let r=0;r<2;r++){S.fill(0);for(let e=0;e<M;e++){const a=ea[e]*4,b=eb[e]*4;for(let c=0;c<3;c++){S[a+c]+=D[b+c];S[b+c]+=D[a+c]}S[a+3]++;S[b+3]++}for(let k=0;k<K;k++){const j=k*4,q=S[j+3];if(!q||!w[k])continue;let g=.42;if(fein&&!r){const d=Math.hypot(S[j]/q-D[j],S[j+1]/q-D[j+1],S[j+2]/q-D[j+2]);if(d>.012)g=Math.max(g,1-.007/d)}for(let c=0;c<3;c++)D[j+c]+=(S[j+c]/q-D[j+c])*g}}
+    if(fein&&this.sa){const sa=this.sa,q=this.sq??=new Float32Array(sa.length);for(let r=0;r<3;r++){for(let e=0;e<sa.length;e+=3){const j=sa[e]*4,a=sa[e+1]*4,b=sa[e+2]*4;for(let c=0;c<3;c++)q[e+c]=((D[a+c]+D[b+c])*.5-D[j+c])*.55}for(let e=0;e<sa.length;e+=3){const j=sa[e]*4;for(let c=0;c<3;c++)D[j+c]+=q[e+c]}}}}
 }
