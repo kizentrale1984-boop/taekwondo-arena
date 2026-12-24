@@ -3,7 +3,7 @@ import * as T from '../lib/three.min.js';
 import {RUHE} from './mimik.js';
 import {straehnen,haarShader} from './haare.js';
 import {BOUNCE,bounceShader} from './ultra.js';
-import {sweatU,sweatShader} from './schweiss.js';
+import {sweatU,sweatShader,lidShader} from './schweiss.js';
 import {clothNet,Cloth,clothShader,faltenShader,FALTENKOPF} from './stoff.js';
 const cache={},base=new URL('../data/',import.meta.url);
 const HEAD=['skin','lash','teeth','tongue'];
@@ -69,8 +69,8 @@ function patch(m,{h,freq=1000,amp=0,color='',pars='',light=''}){
 if(fade>0.){float h0=hgt(vRest);vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);float hx=hgt(vRest+dFdx(vRest))-h0,hy=hgt(vRest+dFdy(vRest))-h0;
 vec3 r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 gr=sign(dt)*(hx*r1+hy*r2);normal=normalize(abs(dt)*normal-gr*${amp.toFixed(6)}*fade);}}`);
     if(light)f=light(f);if(m.userData.cl&&m.userData.fein)f=faltenShader(f,T.ShaderChunk.normal_fragment_maps,T.ShaderChunk.aomap_fragment).replace('//FALTEN','').replace('float hgt(',FALTENKOPF+'\nfloat hgt(');
-    s.fragmentShader=bounceShader(f);s.uniforms.uBn=BOUNCE.uBn;if(m.userData.sw)sweatShader(s,m.userData.sw,m.userData.face)};
-  const key=[h,freq,amp,color,light&&light.name].join('|');m.customProgramCacheKey=()=>key+(m.userData.cl?'|stoff':'')+(m.userData.fein?'|fein':'')+(m.userData.unter?'|unter':'')+(m.userData.hals?'|h'+m.userData.hals.toFixed(3):'')+(m.userData.sw?'|sw'+(m.userData.face?1:0):'');return m}
+    s.fragmentShader=bounceShader(f);s.uniforms.uBn=BOUNCE.uBn;if(m.userData.sw)sweatShader(s,m.userData.sw,m.userData.face);if(m.userData.lid)lidShader(s,m.userData.lid)};
+  const key=[h,freq,amp,color,light&&light.name].join('|');m.customProgramCacheKey=()=>key+(m.userData.cl?'|stoff':'')+(m.userData.fein?'|fein':'')+(m.userData.unter?'|unter':'')+(m.userData.hals?'|h'+m.userData.hals.toFixed(3):'')+(m.userData.sw?'|sw'+(m.userData.face?1:0):'')+(m.userData.lid?'|lid':'');return m}
 // Haut: Licht läuft an der Schattengrenze weich und rötlich aus (wie echtes Unterhautgewebe)
 function skinLight(f){const c=T.ShaderChunk.lights_physical_pars_fragment.replace(/float dotNL = saturate\( dot\( geometryNormal, directLight\.direction \) \);\s*vec3 irradiance = dotNL \* directLight\.color;/,'float nl0=dot(geometryNormal,directLight.direction);float dotNL=saturate(nl0);vec3 wr=vec3(.26,.13,.10);vec3 irradiance=saturate((nl0+wr)/(1.+wr))*directLight.color;').replace(/reflectedLight\.directSpecular \+= irradiance \*/,'reflectedLight.directSpecular += dotNL * directLight.color *');return f.replace('#include <lights_physical_pars_fragment>',c)}
 const haarLicht=f=>f;
@@ -99,10 +99,15 @@ export function makeFigure(body,o){
   m.gear.userData.team={value:new T.Color(TEAM[o.team]??TEAM.blue)};m.gear.userData.belt={value:new T.Color(o.belt??0x0b0c10)};m.gear.userData.kr={value:new T.Color((o.belt??0x0b0c10)===0x0b0c10?0x0b0c10:0xe9e7e0)};
   m.skin=patch(o.fein?new T.MeshPhysicalMaterial({color:0xffffff,...orm('skin'),normalScale:nv(1.12),envMapIntensity:.8,sheen:.22,sheenRoughness:.42,sheenColor:new T.Color(.95,.62,.48)}):S({color:0xffffff,...orm('skin'),normalScale:nv(1),envMapIntensity:.7}),{h:q>1?'return ns(p*900.)+.6*ns(p*2100.);':'',freq:900,amp:o.fein?.00013:.00010,light:q>0?skinLight:''});
   m.limb=patch(S({color:0xd9a583,map:X.limb_a,aoMap:X.limb_o,roughnessMap:X.limb_o,roughness:1,envMapIntensity:.7}),{light:q>0?skinLight:'',color:'diffuseColor.rgb=diffuse*pow(sampledDiffuseColor.rgb*2.,vec3(2.2));'});
-  m.limb.userData.unter=true;const eb=body.bones[body.id.eyeL]?.pos||[0,1.6,0],sw=sweatU(T,[eb[0],eb[1],0],body.lm?.mouth?[body.lm.mouth[0],body.lm.mouth[1],body.lm.corner[0],body.lm.corner[2]]:[.034,-.07,.018,.024]);if(q>0&&o.sim!==false){m.skin.userData.sw=m.limb.userData.sw=sw;m.skin.userData.face=true}
+  m.limb.userData.unter=true;const eb=body.bones[body.id.eyeL]?.pos||[0,1.6,0];if(o.fein&&!ref&&body.geos.eye){const P=body.geos.eye.attributes.position;let r=0;for(let i=0;i<P.count;i++)if(P.getZ(i)*eb[2]>0)r=Math.max(r,Math.abs(P.getY(i)-eb[1]));m.skin.userData.lid={value:new T.Vector4(eb[0],eb[1],Math.abs(eb[2]),r)}}const sw=sweatU(T,[eb[0],eb[1],0],body.lm?.mouth?[body.lm.mouth[0],body.lm.mouth[1],body.lm.corner[0],body.lm.corner[2]]:[.034,-.07,.018,.024]);if(q>0&&o.sim!==false){m.skin.userData.sw=m.limb.userData.sw=sw;m.skin.userData.face=true}
   // Haut am Nacken liegt im Tiefenbild etwas weiter hinten, damit der Kragen sauber darüber sitzt
   m.skin.userData.hals=(body.bones[body.id.head]?.pos[1]||9)-.075;
-  m.eye=S({color:0xffffff,roughness:.09,envMapIntensity:1.1});
+  m.eye=o.fein&&!ref?new T.MeshPhysicalMaterial({color:0xffffff,roughness:.42,envMapIntensity:1.35,clearcoat:1,clearcoatRoughness:.045}):S({color:0xffffff,roughness:.09,envMapIntensity:1.1});
+  // Iris liegt hinter der gewölbten Hornhaut: je nach Blickwinkel verschoben, gegenüber dem Licht heller. Bei eigenem Foto aus (uTief = 0)
+  if(o.fein&&!ref){const tief=m.eye.userData.tief={value:1};m.eye.onBeforeCompile=s=>{s.uniforms.uTief=tief;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uTief;').replace('#include <map_fragment>',`#ifdef USE_MAP
+{vec2 eu=vMapUv,q=eu-.5;float ir=1.-smoothstep(.17,.215,length(q));if(uTief>.5&&ir>0.){vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);vec2 ux=dFdx(vMapUv),uy=dFdy(vMapUv);float dt=ux.x*uy.y-uy.x*ux.y;if(abs(dt)>1e-12){vec3 tu=normalize((sx*uy.y-sy*ux.y)*sign(dt)),tv=normalize((sy*ux.x-sx*uy.x)*sign(dt)),ev=normalize(vViewPosition);eu-=clamp(vec2(dot(ev,tu),dot(ev,tv)),-.8,.8)*.050*ir;}}
+vec4 sampledDiffuseColor=texture2D(map,eu);if(uTief>.5){vec2 p=eu-.5;float r=length(p),ii=smoothstep(.072,.095,r)*(1.-smoothstep(.17,.205,r));sampledDiffuseColor.rgb*=1.+ii*(.05+.5*smoothstep(.06,-.17,p.y));sampledDiffuseColor.rgb*=1.-.35*smoothstep(.14,.19,length(q))*(1.-smoothstep(.19,.235,length(q)));}diffuseColor*=sampledDiffuseColor;}
+#endif`)};m.eye.customProgramCacheKey=()=>'augefein'}
   m.hair=patch(S({color:o.hair||0x1a120d,...orm('hair'),roughness:1,normalScale:nv(.8),envMapIntensity:.28,side:2}),{light:haarLicht,color:AOC+'diffuseColor.rgb*=(.35+.65*aoC)*(.7+.6*ns(vRest*vec3(420.,30.,420.)));'});
   {const h=m.hair.onBeforeCompile;m.hair.onBeforeCompile=s=>{h(s);haarShader(s)}}
   m.belt=S({color:0x101218,roughness:.7});m.lash=S({color:0x120a07,roughness:.7,alphaMap:LT??=lashTex(),transparent:true,alphaTest:.04,depthWrite:false,side:2});m.teeth=S({color:0xded6c6,roughness:.22});m.tongue=S({color:0x8c3f3f,roughness:.35});
@@ -121,7 +126,7 @@ diffuseColor.rgb*=(up>.5?1.:.55)*mix(.25,1.,smoothstep(uZb.z-.030,uZb.z-.004,vRe
   const group=new T.Group(),meshes={},heads=[];let hose=null;
   for(const k in body.geos){const R=k.endsWith('R'),mat=R?k.slice(0,-1):k;if(R&&!ref||ref&&mat==='gear'||(q<1&&(mat==='tongue')))continue;
     let g=body.geos[k];if(mat==='cloth'&&q<1&&g.morphAttributes.position){g=g.clone();g.morphAttributes={}}
-    const x=new T.SkinnedMesh(g,m[mat]);x.bind(skel,new T.Matrix4());x.bindMode='detached';x.frustumCulled=false;x.castShadow=!['eye','lash','teeth','tongue'].includes(mat);x.receiveShadow=true;x.name=k;group.add(x);meshes[k]=x;
+    const x=new T.SkinnedMesh(g,m[mat]);x.bind(skel,new T.Matrix4());x.bindMode='detached';x.frustumCulled=false;x.castShadow=!['eye','lash','teeth','tongue'].includes(mat);x.receiveShadow=!(o.fein&&!ref&&k==='eye');x.name=k;group.add(x);meshes[k]=x;
     if(HEAD.includes(mat)&&x.morphTargetInfluences)heads.push(x);if(k==='cloth'&&x.morphTargetInfluences)hose=x}
   // dunkle Mundhöhle, sonst sieht man bei offenem Mund durch den Kopf
   if(meshes.teeth&&body.lm?.mouth){const g=new T.SphereGeometry(1,14,10);g.scale(.030,.036,.027);g.translate(eb[0]+body.lm.mouth[0]-.036,eb[1]+body.lm.mouth[1]-.012,0);const n=g.attributes.position.count,si=new Uint8Array(n*4),w=new Float32Array(n*4);for(let i=0;i<n;i++){si[i*4]=body.id.head;w[i*4]=1}g.setAttribute('skinIndex',new T.BufferAttribute(si,4));g.setAttribute('skinWeight',new T.BufferAttribute(w,4));const x=new T.SkinnedMesh(g,m.hoehle=new T.MeshBasicMaterial({color:0x120505,side:T.BackSide}));x.bind(skel,new T.Matrix4());x.bindMode='detached';x.frustumCulled=false;x.name='hoehle';group.add(x);meshes.hoehle=x}

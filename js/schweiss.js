@@ -29,3 +29,6 @@ vec2 sw0=vec2(0.);float swF=0.;if(uSw>.02&&inM<.5){swF=1.-smoothstep(.0007,.0022
 roughnessFactor=mix(roughnessFactor,.13,max(sw0.y,.0));roughnessFactor*=1.-.34*uSw*(.6+.4*ns(vRest*60.));`)
   .replace('#include <clearcoat_normal_fragment_begin>',`if(sw0.y>.001){vec2 a=sweat(vRest+dFdx(vRest)),b=sweat(vRest+dFdy(vRest));vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 gr=sign(dt)*((a.x*swF-sw0.x)*r1+(b.x*swF-sw0.x)*r2);normal=normalize(abs(dt)*normal-gr*1.1);}
 #include <clearcoat_normal_fragment_begin>`);}
+// Feuchter Lidrand („Ultra“): schmaler, rosiger, glänzender Saum, wo das Lid am Augapfel liegt. w = Radius des Auges, 0 schaltet ihn aus
+export function lidShader(s,u){s.uniforms.uLid=u;s.fragmentShader=s.fragmentShader.replace('void main() {',`uniform vec4 uLid;float lidR(vec3 p){if(uLid.w<=0.)return 0.;vec3 e=vec3(p.x,p.y,abs(p.z))-uLid.xyz;return e.x<0.?0.:1.-smoothstep(uLid.w+.0003,uLid.w+.0019,length(e));}
+void main() {float lidN=lidR(vRest);`).replace('#include <roughnessmap_fragment>','diffuseColor.rgb*=mix(vec3(1.),vec3(1.12,.74,.70),lidN);\n#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.12,lidN);')}

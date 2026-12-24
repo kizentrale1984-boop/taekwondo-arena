@@ -7,7 +7,8 @@ export function lidschlag(s,dt,fight){s.bl=(s.bl??1+Math.random()*3)-dt;if(s.bl>
 export function blick(s,dt,rig,fight){s.sp=(s.sp??0)-dt;if(s.sp<0){const w=Math.random()<.12&&!fight?.22:fight?.045:.07;s.sp=.25+Math.random()*(fight?.9:1.5);rig.sac={y:(Math.random()*2-1)*w,z:(Math.random()*2-1)*w*.6}}}
 // f: Kämpfer, g: sein Gegner, o: gezeigte Szene
 export function mimik(s,e,f,g,o,m,dt,rig,tech){
-  const to=(k,v,r)=>e[k]+=(v-e[k])*Math.min(1,dt*r),atk=f.act==='attack',ph=atk?f.t/f.wind:0,fight=!!m&&m.phase==='fight',down=f.act==='down',tired=m?1-f.st/100:0,show=o.show;
+  // s.fein („Ultra“): jede Regung läuft weich an und aus (gefedert), statt beim Wechsel sofort mit vollem Tempo loszulaufen
+  const to=(k,v,r)=>{if(!s.fein){e[k]+=(v-e[k])*Math.min(1,dt*r);return}const V=s.v??={},w=r*1.9;let n=Math.max(1,Math.ceil(dt*120)),h=dt/n,x=e[k],q=V[k]||0;while(n--){q+=((v-x)*w*w-2*w*q)*h;x+=q*h}V[k]=q;e[k]=cl(x,0,1.05)},atk=f.act==='attack',ph=atk?f.t/f.wind:0,fight=!!m&&m.phase==='fight',down=f.act==='down',tired=m?1-f.st/100:0,show=o.show;
   if(!atk)s.yell=undefined;const ruf=atk&&ph>.55&&f.t<f.wind+f.actv+9&&(tech.pow>30||(s.yell??=Math.random())<.5);
   const jubel=show==='win'?(o.showT>.3&&o.showT<1.7?.75:.12):0;to('shout',ruf?1:jubel,atk?22:9);
   to('pain',f.act==='stun'||down&&f.t<90?1:down?.35:rig.re&&rig.re.typ!=='block'?.42*rig.re.w*Math.max(0,1-rig.re.t/.9):0,f.act==='stun'?30:7);
@@ -21,5 +22,7 @@ export function mimik(s,e,f,g,o,m,dt,rig,tech){
   // schweres Atmen im Takt des Brustkorbs
   const er=m?ss(.25,.85,Math.max(tired,(m.phase==='rest'||m.phase==='roundEnd')?.55:0)):0;to('atem',er*(.45+.45*(rig.br||0))*(show==='win'?.3:1),10);
   // Lider folgen dem Blick nach unten; wer müde ist, hält sie etwas tiefer
-  e.lid=cl(-(rig.gz?.z||0)*1.1,0,.34)+er*.07;blick(s,dt,rig,fight);
+  e.lid=cl(-(rig.gz?.z||0)*1.1,0,.34)+er*.07;{const a=rig.sac?.y||0;blick(s,dt,rig,fight);
+    // Bei größeren Blicksprüngen blinzelt man oft mit
+    if(s.fein&&!fight&&Math.abs((rig.sac?.y||0)-a)>.11&&s.bl>.3&&Math.random()<.5)s.bl=0}
   e.blink=down&&f.t<150?1:Math.max(e.lid,lidschlag(s,dt,fight))}
