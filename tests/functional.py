@@ -102,4 +102,11 @@ with sync_playwright() as p:
         if soll:
             r=pg.evaluate("()=>{document.getElementById('ui').innerHTML='';G.start('demo',{seed:4,level:'schwer',quick:true});let bad=0,n=0;while(n++<2400&&G.match.phase!=='matchEnd'){G.frame(1/60);for(const g of G.rigs)for(const p of g.P)if(!(Math.abs(p.x)<9&&p.y>-.3&&p.y<4))bad++;for(const f of G.figs)for(let i=0;i<f.cloth.data.length;i+=61)if(!isFinite(f.cloth.data[i])||Math.abs(f.cloth.data[i])>2.01)bad++}G.draw();return[bad,n]}");chk(f'Ultra: Kampf läuft sauber {r}',r[0]==0)
         e=[x for x in pg.errs if 'script-src' not in x];chk(f'Keine Fehler {e[:2]}',not e);b.close()
+with sync_playwright() as p:
+    # Feine Bewegung (nur Ultra): Hände bleiben vor der Weste, neu aufgestellte Kämpfer sacken nicht zusammen, andere Stufen rechnen wie bisher
+    b,pg=open_page(p,'index.html?test=1&q=0',480,270);pg.wait_for_function('window.G&&G.ready',timeout=90000)
+    r=pg.evaluate("""async()=>{const {Rig}=await import('/js/rig.js'),T=await import('/lib/three.min.js'),B=G.figs[0].body,V=(...a)=>new T.Vector3(...a),mk=fein=>new Rig({fein,weich:true,body:B,bones:B.bones.map(()=>({matrixWorld:new T.Matrix4()}))}),z={};
+      for(const fein of[true,false]){const r=mk(fein),f={act:'idle',t:0,x:0,z:0,face:0,vx:0,vz:0,front:'L',st:100,lastAtk:0,wind:20};for(let i=0;i<60;i++)r.update(f,1/60,{});r.reagiere({tech:'ap',pow:34,push:0});f.act='stun';let tief=0;for(let i=0;i<40;i++){f.t=i;r.update(f,1/60,{});const I=r.id;for(const S of'LR'){const h=r.hands[S].clone().sub(r.P[I.chest]).applyQuaternion(r.Q[I.chest].clone().invert());if(h.y>-.2&&h.y<.2)tief=Math.max(tief,1-Math.hypot((h.x-.06)/.152,h.z/.186))}}
+        f.act='idle';f.t=0;for(let i=0;i<60;i++)r.update(f,1/60,{});const y0=r.pos('hips').y;f.x=2;f.z=1;let y1=9;for(let i=0;i<30;i++){r.update(f,1/60,{});y1=Math.min(y1,r.pos('hips').y)}z[fein]={tief,sack:y0-y1,extra:!!r.fo,nan:r.P.some(p=>!isFinite(p.x+p.y+p.z))}}return z}""")
+    chk(f"Ultra: Hände nicht in der Weste ({r['true']['tief']:.2f}), kein Zusammensacken ({r['true']['sack']*100:.0f} cm)",r['true']['tief']<.08 and r['true']['sack']<.06 and not r['true']['nan']);chk('Andere Stufen rechnen ohne diese Zusätze',not r['false']['extra'] and not r['false']['nan']);print(r);b.close()
 print(ok,'ok,',bad,'fehlen')
