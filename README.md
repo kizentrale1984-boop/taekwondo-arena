@@ -32,6 +32,7 @@ Linker Stick bewegen, LT blocken, RB ausweichen, LB Finte. A Dollyo, B Dollyo zu
 ## Spielarten
 - **Turnier:** 6 Gürtel mit je drei Kämpfen (Viertelfinale, Halbfinale, Finale) gegen 18 Gegner mit eigenem Aussehen, eigener Stimme, eigenem Stil und steigender Stärke. Nach einer Niederlage wiederholst du nur diesen Kampf. Den verdienten Gürtel trägt deine Figur. Am Ende wartet der schwarze Gürtel.
 - **Freier Kampf:** Leicht, Mittel oder Schwer gegen den selbst eingestellten Gegner.
+- **Bruchtest:** Bretter zertreten. Ein Zeiger läuft hin und her, der gefragte Tritt muss im grünen Feld kommen. Drei Stufen: „Ein Brett“, „Mehrere Bretter“ (bis fünf auf einmal), „Serie auf Zeit“ (45 Sekunden), mit Medaillen und Rekord. Kampfregeln und Gegner bleiben davon unberührt.
 - **Training mit Trainer:** neun kurze Lektionen, von Abstand bis Kombinationen. Dazu freies Training.
 - **Dein Kämpfer:** Siege im Turnier bringen Punkte für Tempo, Ausdauer und Technik. Die Werte gelten nur im Turnier. Nach einem Turniersieg folgt die Titelverteidigung gegen stärkere Gegner.
 - **Gegner mit Gedächtnis:** Jeder Turniergegner merkt sich deine häufigsten Tritte und hat eine eigene Schwäche oder Stärke. Der Tipp dazu steht im Turnierplan.
@@ -86,6 +87,7 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - Den Namen ändern: `js/vorspann.js`, `js/ui.js` (Menü), `index.html` (Titel), `manifest.webmanifest`
 - `icon-verein-*.png` App-Symbole mit dem Logo der TG Nettetal, mit Zustimmung des Vereins
 - `js/combat.js` Kampfregeln, `js/ai.js` Gegner (beides ohne Grafik, testbar mit Node)
+- `js/bruch.js` Ablauf, Wertung und Stufen des Bruchtests (ohne Grafik), `js/bretter.js` Ständer, brechende Bretter, Splitter
 - `js/turnier.js` Gegner, Gürtel, Aufgaben, Hallen
 - `data/verein.webp` Logo der TG Nettetal, mit Zustimmung des Vereins verwendet. Es gehört dem Verein und ist nicht frei nutzbar. `VEREIN` in `js/arena.js` leeren schaltet Logo und Namen in der Halle ab
 - `js/gamepad.js` Gamepad, `js/lektionen.js` Trainer-Lektionen, `js/karriere.js` Werte des Kämpfers
@@ -108,7 +110,7 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - `js/mocap.js` echte Bewegungsaufnahmen für Ap Chagi, Dollyo Chagi, Yop Chagi, den Fauststoß und das Stehen, gebaut mit `tools/bewegung/bauen.py`. Quelle: CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu, laut Beschreibung frei nutzbar für Forschung und kommerzielle Projekte. „The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.“
 - `js/figur.js` lädt die Kämpfer, `js/face.js` legt Hautton oder Foto auf den Kopf
 - `data/publikum.*` Zuschauer, gebaut mit `tools/figur/publikum.py` (acht Staturen)
-- `ton/` echte, frei nutzbare Aufnahmen (CC0), Herkunft in `ton/QUELLEN.md`, gemischt mit `tools/klang/mischen.py`, `tools/klang/neu.py` und `tools/klang/schrei.py` (Kampfschreie der Männer)
+- `ton/` echte, frei nutzbare Aufnahmen (CC0), Herkunft in `ton/QUELLEN.md`, gemischt mit `tools/klang/mischen.py`, `tools/klang/neu.py` und `tools/klang/schrei.py` (Kampfschreie der Männer) und `tools/klang/holz.py` (Bretter)
 - `lib/three.min.js` Three.js 0.188 (MIT-Lizenz, lokal)
 - `tests/` Prüfprogramme, z. B. `node tests/balance.mjs 200`
 
@@ -123,6 +125,7 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - `python3 tests/vorspann.py` Vorspann, Name und Symbole
 - `python3 tests/klang.py` Hörprobe, neue Klänge, Hauptmenü, Anzeigen im Kampf, Ergebnis
 - `node tests/gesicht.mjs` Lage und Form beim Gesichtsscan, `python3 tests/scan.py` Scan mit nachgestellter Kamera (Bilder der eigenen Modellköpfe)
+- `node tests/bruch.mjs` Bruchtest: Wertung und Schwierigkeit, `python3 tests/bruch.py` im Browser
 - `python3 tests/functional.py` Tasten, Touch, Ton, Menüs
 - `python3 tests/soak.py 60` Dauertest
 

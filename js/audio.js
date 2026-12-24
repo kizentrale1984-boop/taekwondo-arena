@@ -19,7 +19,7 @@ export const crowdLevel=(v,t=.8)=>{crowdT=v;if(ac)crowdG.gain.setTargetAtTime(v*
 // Ort und Tempo des nächsten Klangs: x von links (-1) nach rechts (1), rate <1 in der Zeitlupe
 let px=0,rate=1;export const at=(x,r=1)=>{px=Math.max(-1,Math.min(1,x));rate=r};
 // Klangsätze: „alt“ steckt in klang.mp3, „knackig“ und „wuchtig“ sind neue Mischungen, „kurz“ und „lang“ neue Kampfschreie der Männer. Je Gruppe wählbar, Voreinstellung in js/hoerprobe.js, geladen wird nur, was gebraucht wird
-const GRUPPE={weste:'treffer',leicht:'treffer',kopf:'treffer',block:'treffer',zug:'luft',schwer:'luft',schritt:'matte',sturz:'matte',km0_:'schrei',km1_:'schrei',km2_:'schrei'},wahl={treffer:'alt',luft:'alt',matte:'alt',schrei:'alt'},SATZ={};
+const GRUPPE={weste:'treffer',leicht:'treffer',kopf:'treffer',block:'treffer',zug:'luft',schwer:'luft',schritt:'matte',sturz:'matte',km0_:'schrei',km1_:'schrei',km2_:'schrei',holz:'holz',klopf:'holz'},wahl={holz:'alt',treffer:'alt',luft:'alt',matte:'alt',schrei:'alt'},SATZ={};
 const hole=n=>SATZ[n]??=Promise.all([fetch(new URL(`klang_${n}.json`,base)).then(r=>r.json()),fetch(new URL(`klang_${n}.mp3`,base)).then(r=>r.arrayBuffer())]).then(([p,b])=>({p,b})).catch(e=>{delete SATZ[n];throw e});
 const offen=async n=>{const q=await hole(n);if(!ac||q.d)return q;q.d=await ac.decodeAudioData(q.b.slice(0));const x=q.d.getChannelData(0);let i=0;while(i<9e3&&Math.abs(x[i])<.12)i++;q.v=Math.max(0,i/q.d.sampleRate-Object.values(q.p)[0][0]-.0015);SATZ[n].da=q;return q};
 export function setKlang(g,n){if(!(g in wahl))return Promise.resolve();wahl[g]=n;return n==='alt'?Promise.resolve():offen(n).catch(()=>{})}
@@ -52,6 +52,8 @@ export const S={
   atem(p=.5,female){if(!ac)return;const f=female?1.25:1;rausch(now(),.30,650*f,1500*f,.018+.035*p,.09)},
   block(){if(!ac)return;play(any('block',4),.62,{r:.95+R()*.12,wet:.25})},
   whoosh(p=.5){if(!ac)return;p>.55?play(any('schwer',3),.3+.3*p,{r:.95+R()*.15,wet:.12}):play(any('zug',5),.28+.4*p,{r:.9+R()*.25,wet:.1})},
+  // Bruchtest: n Bretter brechen kurz nacheinander; n=0 heißt, das Brett hält
+  bruch(n=1){if(!ac)return;if(!n){play(any('klopf',3),.8,{wet:.3});return}for(let i=0;i<Math.min(3,n);i++)play(any('holz',5),i?.55:.95,{r:1.04-.07*i+R()*.06,wet:.38,when:i*.028});if(n>1)tone(now(),'sine',120,46,.18,.3,.003,.1);duck()},
   whiff(){if(!ac)return;play(any('zug',5),.3,{r:.8+R()*.15,wet:.1})},
   step(){if(!ac)return;play(any('schritt',6),(neu('matte')?.15:.07)+R()*.05,{r:.85+R()*.3,wet:.12})},
   // tiefer Druck unter harten Treffern, den man eher spürt als hört

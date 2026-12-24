@@ -23,6 +23,10 @@ Gemischt mit `tools/klang/mischen.py`.
 
 Gemischt mit `tools/klang/schrei.py` aus [Male Grunt/Yelling sounds](https://opengameart.org/content/male-gruntyelling-sounds) von HaelDB (CC0). Bezogen über die Kopie [zuujis-cc0/opengameart-sound-effect-11](https://github.com/zuujis-cc0/opengameart-sound-effect-11).
 
+## Bretter im Bruchtest (`klang_bruch`)
+
+Gemischt mit `tools/klang/holz.py` aus [Impact Sounds](https://kenney.nl/assets/impact-sounds) von Kenney und Holzgeräuschen von [OpenGameArt](https://opengameart.org), beide CC0, bezogen über die Sammlung [game-sound-effects](https://www.npmjs.com/package/game-sound-effects).
+
 ## Neue Klänge zur Auswahl (`klang_knackig`, `klang_wuchtig`, `vorspann`)
 
 Gemischt mit `tools/klang/neu.py`. Ein Teil ist selbst berechnet (Klatschen, Körper der Weste, kleine Halle), der Rest sind Aufnahmen mit CC0:
