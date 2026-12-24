@@ -13,6 +13,8 @@ export const STYLES={
   konter:{name:'Konterkämpfer',a:.68,c:1.35,d:.12,w:{yop:1.4,dwit:1.6}},
   technik:{name:'Techniker',a:.95,c:1,d:.06,w:{dollyoH:1.6,naeryo:1.6,huryeo:2,dwit:1.2,ap:.6}},
 };
+// Antwort auf denselben geraden Tritt immer wieder: ab dem wievielten in Folge, wie oft er nachsetzt, Anteil Naeryo Chagi (durchbricht den Block)
+const SERIE={ab:5,ap:[.8,.22],yop:[.35,.02]};
 export class AI{
   constructor(i,level='mittel',seed=1,style,o={}){this.i=i;this.L={...(typeof level==='string'?LEVELS[level]:level)};{const k=Object.keys(STYLES);this.st=STYLES[style]||STYLES[k[Math.floor(rng(seed*31+7)()*k.length)]];this.L.aggr*=this.st.a;this.L.counter*=this.st.c}// Lernfähigkeit 0–1: „Leicht“ lernt fast nichts, „Schwer“ schnell
     this.kl=Math.max(0,Math.min(1,(this.L.defend-.2)/.55));this.r=rng(seed*7919+13);this.mem=[];this.think=0;this.plan=null;this.hold=0;this.mx=0;this.mz=0;this.seen=null;this.resp=null;this.habits={...o.habits};this.tr=o.trait||'';if(this.tr==='finten')this.L.feint=Math.min(.6,this.L.feint*2.6+.12);if(this.tr==='kopf')this.st={...this.st,w:{...this.st.w,dollyoH:(this.st.w.dollyoH||1)*2.2,naeryo:(this.st.w.naeryo||1)*1.8}};if(this.tr==='dreh')this.L.spin*=1.9;if(this.tr==='schnell')this.L.think*=.8;this.style={dist:1.85+this.r()*.15+this.st.d};this.style2=this.r()}
@@ -35,6 +37,8 @@ export class AI{
       // Wer weiß, was kommt, reagiert schneller: Bei einem Lieblingstritt sinkt die Reaktionszeit, aber nie unter 12 Bilder (0,2 s)
       if(this.kl>.2){const h=this.read();if(h&&h.p>.42)this.delay=Math.max(12,this.delay*(1-0.42*Math.min(1,.4+this.kl)*(h.p-.25)))}
       const T=TECH[v.look];
+      // Wie oft kam derselbe Tritt direkt hintereinander? Schon ein anderer Tritt dazwischen setzt das zurück
+      if(T&&this.zid!==v.id){this.zid=v.id;this.serie=v.look===this.zuletzt?(this.serie||0)+1:1;this.zuletzt=v.look;this.warte=false}
       if(T&&this.answered!==v.id&&d<T.max+.55){this.answered=v.id;{const u=this.uhr-(this.uhr0??this.uhr-70);this.uhr0=this.uhr;if(u<240)this.takt=(this.takt||70)*.7+u*.3}for(const k in this.habits)this.habits[k]*=1-.10*this.kl;this.habits[v.look]=(this.habits[v.look]||0)+1;
         const p=L.defend+Math.min(.32,.05*Math.max(0,(this.habits[v.look]||0)-2));if(r()<p){const x=r();let a;
           if(r()<L.err)a=x<.5?'block':'lean';else if(T.breaks)a=x<.55?'hop':x<.85?'side':'lean';else if(T.level==='head')a=x<.4?'lean':x<.75?'block':'hop';else if(T.spin)a=x<.45?'side':x<.8?'hop':'block';else if(this.gewohnt(v.look))a=this.antwort(v.look,x);else a=x<.45?'block':x<.7?'hop':'side';this.resp={a,t:0}}}
@@ -54,6 +58,9 @@ export class AI{
     if(me.act==='attack'&&me.clean&&me.t===me.wind+me.actv+Math.round(me.rec*.6)&&me.st>40&&d<1.7&&r()<L.combo){let k=this.pick(me,d,false);if(k!==me.tech){inp.tech=k;return inp}}
     // Eigenheiten: Sperrer stoppen Angreifer mit dem Seitwärtstritt
     if(this.tr==='sperre'&&!this.plan&&!this.calm&&m.can(me)&&me.st>30&&d>1.15&&d<1.62&&(v.vx*(me.x-v.x)+v.vz*(me.z-v.z))>.9&&r()<.05+.10*L.defend)this.plan={k:'yop'};
+    // Derselbe gerade Tritt (Ap, Yop) immer wieder, ohne etwas dazwischen: Der Gegner setzt in der Pause danach öfter selbst nach
+    if(this.kl>.2&&this.serie>=SERIE.ab&&!this.warte&&!this.resp&&!this.plan&&m.can(me)&&me.st>30&&SERIE[this.zuletzt]){const T=TECH[this.zuletzt],[p,n]=SERIE[this.zuletzt];
+      if(d<T.max+T.lunge+.35){this.warte=true;if(r()<p*Math.min(1,this.kl/.345)){this.lesen=this.zuletzt;this.plan={k:r()<n?'naeryo':this.pick(me,d,true)}}}}
     // Wer immer dasselbe tritt, wird erwartet: Er merkt sich den Rhythmus und nutzt die Pause danach
     if(this.kl>.2&&m.can(me)&&!inp.block){const h=this.read();if(h&&h.p>.5){const T=TECH[h.k],w=(this.uhr-(this.uhr0??0))/(this.takt||70);
       // kurz nach seinem Tritt ist er offen: selbst angreifen
