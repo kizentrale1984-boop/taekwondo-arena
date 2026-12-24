@@ -34,11 +34,13 @@ export class Kern{
       for(const[i0,i1,r0,r1,R0,R1,li]of this.caps){const a=i0*16,b=i1*16,ax=B[a+12],ay=B[a+13],az=B[a+14],bx=B[b+12]-ax,by=B[b+13]-ay,bz=B[b+14]-az,bb=1/(bx*bx+by*by+bz*bz);
         for(let h0=0;h0<li.length;h0++){const k=li[h0],i=k*3,px=x[i]-ax,py=x[i+1]-ay,pz=x[i+2]-az;let u=(px*bx+py*by+pz*bz)*bb;if(u<-.1||u>1.1)continue;u=u<0?0:u>1?1:u;const dx=px-bx*u,dy=py-by*u,dz=pz-bz*u,d2=dx*dx+dy*dy+dz*dz,j=part[k]===2,R0u=j?R0+(R1-R0)*u:r0+(r1-r0)*u;if(d2>.09||d2<1e-6)continue;{
           // nur wegschieben, wenn die Schnittform selbst außerhalb liegt
-          const q0=t[i]-ax-bx*u,q1=t[i+1]-ay-by*u,q2=t[i+2]-az-bz*u,Tl=Math.sqrt(q0*q0+q1*q1+q2*q2),T2=j?Math.min(Tl,Math.max(R0u,Tl-.035)):Math.max(R0u,Tl-.040),d=Math.sqrt(d2);
+          const q0=t[i]-ax-bx*u,q1=t[i+1]-ay-by*u,q2=t[i+2]-az-bz*u,Tl=Math.sqrt(q0*q0+q1*q1+q2*q2),T2=j?(fein&&Tl<R0u&&R0?Math.min(Tl+.045,R0u):Math.min(Tl,Math.max(R0u,Tl-.035))):Math.max(R0u,Tl-.040),d=Math.sqrt(d2);
           // durch das Bein gerutscht? Dann zurück auf die richtige Seite
           if(dx*q0+dy*q1+dz*q2<.25*d*Tl){x[i]=t[i];x[i+1]=t[i+1];x[i+2]=t[i+2];if(!j&&Tl<R0u){const q=R0u/(Tl+1e-6)-1;x[i]+=q0*q;x[i+1]+=q1*q;x[i+2]+=q2*q}continue}if(d<T2){const q=T2/d-1;x[i]+=dx*q;x[i+1]+=dy*q;x[i+2]+=dz*q;
             // Reibung: Wo der Stoff aufliegt, nimmt ihn der Körper ein Stück mit
             if(fein){const mx=(x[i]-ps[i])-(t[i]-t0[i])/n,my=(x[i+1]-ps[i+1])-(t[i+1]-t0[i+1])/n,mz=(x[i+2]-ps[i+2])-(t[i+2]-t0[i+2])/n,nn=(mx*dx+my*dy+mz*dz)/d2,g=.22;x[i]-=(mx-dx*nn)*g;x[i+1]-=(my-dy*nn)*g;x[i+2]-=(mz-dz*nn)*g}}}}}
+      // Ärmel gegen die Weste: im Raum des Brustkorbs nachsehen und nach außen schieben
+      if(fein&&this.we){const W=this.we,e=W.cx*16,rx=this.R[W.cx*3],ry=this.R[W.cx*3+1],rz=this.R[W.cx*3+2];for(let h0=0;h0<this.wl.length;h0++){const i=this.wl[h0]*3,X=x[i]-B[e+12],Y=x[i+1]-B[e+13],Z=x[i+2]-B[e+14],ly=B[e+4]*X+B[e+5]*Y+B[e+6]*Z+ry,v0=(ly-W.y0)/(W.y1-W.y0)*12;if(v0<0||v0>=12)continue;const lx=B[e]*X+B[e+1]*Y+B[e+2]*Z+rx-W.x,lz=B[e+8]*X+B[e+9]*Y+B[e+10]*Z+rz,r=Math.hypot(lx,lz);if(r<.05)continue;const an=(Math.atan2(lz,lx)/6.28319+1)*24,a0=an|0,u=an-a0,b=(v0|0)*24,R=W.t[b+a0%24]*(1-u)+W.t[b+(a0+1)%24]*u+.008;if(r<R){const q=Math.min(.05,R-r)/r,dx=lx*q,dz=lz*q;x[i]+=B[e]*dx+B[e+8]*dz;x[i+1]+=B[e+1]*dx+B[e+9]*dz;x[i+2]+=B[e+2]*dx+B[e+10]*dz}}}
       const ih=1/h;for(let k=0;k<K;k++){const i=k*3;if(x[i+1]<.012)x[i+1]=.012;v[i]=clamp((x[i]-ps[i])*ih,-14,14);v[i+1]=clamp((x[i+1]-ps[i+1])*ih,-14,14);v[i+2]=clamp((x[i+2]-ps[i+2])*ih,-14,14)}}
     t0.set(t);this.normals(x,this.nx);this.normals(t,this.nt);const D=this.data,o=K*4;for(let k=0;k<K;k++){const i=k*3,j=k*4;for(let c=0;c<3;c++){D[j+c]=x[i+c]-t[i+c];D[o+j+c]=this.nx[i+c]-this.nt[i+c]}}
     // Stauchung gegenüber dem Schnitt, für die Faltentiefe im Bild

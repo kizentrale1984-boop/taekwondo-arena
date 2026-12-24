@@ -56,7 +56,10 @@ export class Cloth{
     // Rumpf mit Weste: Ärmel sinken nicht in sie hinein
     caps.push([id.hips,id.neck,0,0,.165*s,.150*s,new Uint16Array([...Array(K).keys()].filter(k=>w[k]&&N.part[k]===2&&Math.abs(p[k*3+2])>.24*s))]);
     this.d={K,w,p,m,si,sw,free:N.free,part:N.part,F:N.F,R:Float64Array.from(b.bones.flatMap(q=>q.pos)),ea:new Uint16Array(E.map(e=>e[0])),eb:new Uint16Array(E.map(e=>e[1])),caps};
-    if(o.fein&&N.bg){const G=N.bg.filter(([a,b])=>w[a]+w[b]>0);this.d.fein=true;this.d.ga=new Uint16Array(G.map(e=>e[0]));this.d.gb=new Uint16Array(G.map(e=>e[1]));this.d.L0=Float32Array.from(E,([a,b])=>Math.hypot(p[a*3]-p[b*3],p[a*3+1]-p[b*3+1],p[a*3+2]-p[b*3+2])||1e-3)}
+    if(o.fein&&N.bg){if(o.weste){this.d.we=o.weste;this.d.wl=new Uint16Array([...Array(K).keys()].filter(k=>w[k]&&N.part[k]===2&&Math.abs(p[k*3+2])>.20*s))}
+      // echte Weite der Hose am Oberschenkel, damit der Jackenschoß darüber liegt
+      for(const q of[0,2]){const S=q?'R':'L',a=b.bones[id['thigh'+S]].pos,e=b.bones[id['shin'+S]].pos;let r=0,n=0;for(let k=0;k<K;k++)if(N.part[k]===1&&p[k*3+2]*Math.sign(a[2])>0&&p[k*3+1]<a[1]-.05&&p[k*3+1]>a[1]-.20){r+=Math.hypot(p[k*3]-a[0]-(e[0]-a[0])*.3,p[k*3+2]-a[2]);n++}if(n)caps[q][4]=caps[q][5]=Math.max(caps[q][4],r/n+.016)}
+      const G=N.bg.filter(([a,b])=>w[a]+w[b]>0);this.d.fein=true;this.d.ga=new Uint16Array(G.map(e=>e[0]));this.d.gb=new Uint16Array(G.map(e=>e[1]));this.d.L0=Float32Array.from(E,([a,b])=>Math.hypot(p[a*3]-p[b*3],p[a*3+1]-p[b*3+1],p[a*3+2]-p[b*3+2])||1e-3)}
     this.data=new Float32Array(K*8);this.tex=new T.DataTexture(this.data,K,2,T.RGBAFormat,T.FloatType);this.tex.needsUpdate=true;this.it=o.it||4;this.hz=o.hz||100;this.takt=!new URLSearchParams(location.search).has('test');
     this.nb=fig.bones.length;this.I=new Float64Array(m.length);this.fresh=true;this.acc=0;this.last=-1e9;this.gen=0;this.zahl=0;this.fern=false;this.id=++nr;CL.set(this.id,this);
     const L=werker();if(L.length){this.wk=L[this.id%L.length];this.wk.postMessage({id:this.id,neu:this.d});this.frei={B:new Float64Array(this.nb*16),D:new Float32Array(K*8)}}else this.selbst()}

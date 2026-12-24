@@ -2,7 +2,7 @@
 import * as T from '../lib/three.min.js';
 const VS='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
 export class Post{
-  constructor(R,ultra,mob){this.R=R;this.u=ultra;
+  constructor(R,ultra,mob,pc){this.pc=pc;this.R=R;this.u=ultra;
     // Handy: gleiche Bildschritte, aber sparsam mit dem Speicherverkehr. Der bremst Handy-Grafikchips am meisten.
     this.mob=mob=mob&&!!R.getContext().getExtension('EXT_color_buffer_float');const klein=mob?{format:T.RGBFormat,type:T.UnsignedInt101111Type}:{};
     const o={type:T.HalfFloatType,minFilter:T.LinearFilter,magFilter:T.LinearFilter};this.main=new T.WebGLRenderTarget(4,4,{...o,...klein,samples:ultra?8:mob?2:4,storeMultisampledColorBuffer:false,storeMultisampledDepthBuffer:false,depthTexture:new T.DepthTexture(4,4,T.UnsignedIntType)});this.d=[0,1].map(()=>new T.WebGLRenderTarget(4,4,{...o,depthBuffer:false}));this.b=[0,1,2,3].map(()=>[0,1].map(()=>new T.WebGLRenderTarget(4,4,{...o,...klein,depthBuffer:false})));
@@ -35,6 +35,7 @@ export class Post{
       void main(){vec2 p=vUv-.5;float r=dot(p,p);vec2 ca=p*r*(.004+kick*.014);vec3 c=vec3(texture2D(t,vUv-ca).r,texture2D(t,vUv).g,texture2D(t,vUv+ca).b);
       vec4 bg=texture2D(bd,vUv);if(isnan(c.r+c.g+c.b)||isinf(c.r+c.g+c.b))c=bg.a>.02?bg.rgb/bg.a:vec3(.02);
       {float o=texture2D(ao,vUv).r;float lu=dot(c,vec3(.3,.6,.1));o=mix(o,1.,smoothstep(.9,2.2,lu));c*=mix(vec3(.05,.06,.10),vec3(1.),o)*o*.35+vec3(o)*.65;}
+      ${pc?`{vec2 e=1.15/vec2(textureSize(t,0));vec3 a=texture2D(t,vUv+vec2(e.x,0.)).rgb,b2=texture2D(t,vUv-vec2(e.x,0.)).rgb,d=texture2D(t,vUv+vec2(0.,e.y)).rgb,g=texture2D(t,vUv-vec2(0.,e.y)).rgb,m=(a+b2+d+g)*.25;vec3 lo=min(min(a,b2),min(d,g)),hi=max(max(a,b2),max(d,g));vec3 w=c+(c-m)*.62;if(!isnan(m.r+m.g+m.b))c=clamp(w,min(lo,c)*.94,max(hi,c)*1.05);}`:''}
       float coc=smoothstep(fo+1.6,fo+5.5,lin(texture2D(dt,vUv).r))*ds;if(bg.a>.02)c=mix(c,bg.rgb/bg.a,coc);
       c+=texture2D(b0,vUv).rgb*.34;
       c*=1.-smoothstep(.12,.62,r)*.62;float l=dot(c,vec3(.25,.65,.1));c=mix(vec3(l),c,1.10);c*=mix(.74,1.04,smoothstep(0.,.5,l))*mix(1.,.9,smoothstep(.75,1.6,l));c*=mix(vec3(.93,.98,1.09),vec3(1.05,1.,.95),smoothstep(.02,.7,l));

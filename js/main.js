@@ -3,7 +3,7 @@ import {loadBody,makeFigure} from './figur.js';
 import {Rig} from './rig.js';
 import {Match,TECH,TECHS,FPS,noInput} from './combat.js';
 import {AI,LEVELS} from './ai.js';
-import {BELTS,opponent,pickTasks,ARENAS} from './turnier.js';
+import {BELTS,opponent,pickTasks,ARENAS,ANZUEGE,offen,rekorde} from './turnier.js';
 import {buildArena,loadCrowd,Effects,Confetti} from './arena.js';
 import {faceTexture,fitHead,eyeTexture,SKINS,loadFace} from './face.js';
 import {initAudio,S,at,cheer,crowdLevel,music,setVolume,suspend} from './audio.js';
@@ -16,10 +16,10 @@ import {Post} from './post.js';
 import {mimik,lidschlag,blick,RUHE} from './mimik.js';
 import {softShadows} from './ultra.js';
 const $=i=>document.getElementById(i),q=new URLSearchParams(location.search),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),clamp=(x,a,b)=>x<a?a:x>b?b:x;
-const DEF={kar:{...NEU},mem:{},lek:{},tour:{belt:0,stage:0,stars:0,best:{}},arena:'klassik',level:'leicht',roundTime:60,vol:.8,aid:true,keys:true,rec:{},music:true,quality:'auto',shake:true,p:[{name:'Du',sex:'m',skin:1},{name:'Gegner',sex:'f',skin:0}]};
+const DEF={rek:{},kar:{...NEU},mem:{},lek:{},tour:{belt:0,stage:0,stars:0,best:{}},arena:'klassik',level:'leicht',roundTime:60,vol:.8,aid:true,keys:true,rec:{},music:true,quality:'auto',shake:true,p:[{name:'Du',sex:'m',skin:1},{name:'Gegner',sex:'f',skin:0}]};
 export const G=window.G={cfg:DEF,mode:'menu',figs:[],rigs:[],faces:[null,null],scale:1,stop:0,shake:0,time:0};
 try{const s=JSON.parse(localStorage.getItem('tkd-cfg')||'{}');G.cfg={...DEF,...s,p:[{...DEF.p[0],...s.p?.[0]},{...DEF.p[1],...s.p?.[1]}]}}catch{}
-G.cfg.tour={...DEF.tour,...G.cfg.tour};G.cfg.kar={...NEU,...G.cfg.kar,tritte:{...G.cfg.kar?.tritte}};G.cfg.mem={...G.cfg.mem};G.cfg.lek={...G.cfg.lek};
+G.cfg.tour={...DEF.tour,...G.cfg.tour};G.cfg.kar={...NEU,...G.cfg.kar,tritte:{...G.cfg.kar?.tritte}};G.cfg.mem={...G.cfg.mem};G.cfg.rek={...G.cfg.rek};G.cfg.lek={...G.cfg.lek};
 // Wer steht auf der Matte? Im Turnier ersetzt der Turniergegner den eingestellten Gegner
 G.P=i=>i&&G.opp?G.opp:G.cfg.p[i];
 G.save=()=>{try{localStorage.setItem('tkd-cfg',JSON.stringify(G.cfg))}catch{}};
@@ -36,11 +36,11 @@ async function setup(){
   R.shadowMap.enabled=true;R.shadowMap.type=G.q>2&&softShadows()?T.BasicShadowMap:T.PCFShadowMap;
   {const g=R.getContext(),x=g.getExtension('WEBGL_debug_renderer_info');let n=x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER);n=String(n||'').replace(/ ?\((TM|R)\)/gi,'');G.gpu=(/ANGLE \([^,]*, ?([^,]*?)( Direct3D| \(0x|,|\))/.exec(n)?.[1]||n).replace(/\/PCIe.*|\(TM\)|\(R\)/g,'').trim();G.weakGpu=/intel|uhd|iris|swiftshader|llvmpipe|basic render/i.test(n)&&!/arc/i.test(n)}R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.02;
   scene=G.scene=new T.Scene();cam=G.cam=new T.PerspectiveCamera(30,1,.1,60);
-  load(20,'Baue die Halle …');await tick();await loadCrowd();arena=G.arena=buildArena(scene,R,G.q,G.cfg.arena);fx=G.fx=new Effects(scene);G.conf=new Confetti(scene,G.q>0?260:120);
+  load(20,'Baue die Halle …');await tick();await loadCrowd();arena=G.arena=buildArena(scene,R,G.q,G.cfg.arena,G.fein);fx=G.fx=new Effects(scene);G.conf=new Confetti(scene,G.q>0?260:120);
   load(50,'Kämpfer ziehen den Dobok an …');await tick();for(const i of[0,1])try{G.faces[i]=await loadFace('p'+i)||null}catch{}
   await Promise.all([G.setFighter(0),G.setFighter(1)]);
   if(G.q>0){const fein=G.q>2||(G.q>1&&!touchDev()),b=fein?await body('m'):await loadBody('m',1),f=makeFigure(b,{skin:SKINS[1],hair:0x2a2320,referee:true,q:fein?G.q:Math.min(1,G.q)});if(fein)G.coach=await coaches(b);const r=faceTexture({skin:SKINS[1],body:b});f.mats.skin.map=r.tex;f.mats.limb.color.set(r.tone);f.mats.eye.map=eyeTexture();scene.add(f.group);ref=G.ref={fig:f,rig:new Rig(f),x:0,z:-2.3,face:-Math.PI/2,front:'L',vx:0,vz:0,st:100,act:'idle',t:0,dur:0,lastAtk:0,show:null,showT:0}}
-  if(G.q>1)post=G.post=new Post(R,G.q>2,G.q===2&&matchMedia('(pointer:coarse)').matches);
+  if(G.q>1)post=G.post=new Post(R,G.q>2,G.q===2&&matchMedia('(pointer:coarse)').matches,G.fein);
   size();addEventListener('resize',size);
 }
 // Betreuer: stehen als ganze Figuren am Mattenrand und fiebern mit
@@ -53,7 +53,7 @@ G.resize=size;G.draw=()=>{arena.mirror&&post&&G.aus!=='spiegel'&&arena.mirror(R,
 // „Ultra“ lädt die feinsten Figuren; klappt das nicht, geht es mit denen von „Hoch“ weiter
 const body=async s=>{if(G.q>2)try{return await loadBody(s,2)}catch(e){console.warn(e)}return loadBody(s,G.q>1?0:1)};
 G.setFighter=async i=>{const c=G.P(i),b=await body(c.sex);const old=G.figs[i];if(old){scene.remove(old.group);old.dispose()}
-  const f=G.figs[i]=makeFigure(b,{team:i?'red':'blue',skin:SKINS[c.skin],hair:c.hair,belt:BELTS[c.belt??(i?6:G.myBelt())].c,q:G.q,fein:G.fein,cloth:!G.noCloth});scene.add(f.group);if(post?.mob)f.group.traverse(o=>{if(o.isMesh&&!o.material.transparent)o.renderOrder=-3});G.rigs[i]=new Rig(f);G.applyFace(i);G.rigs[i].update(G.match?.f[i]||G.pose[i],1/60,{show:G.mode==='menu'?'att':null});return f};
+  const f=G.figs[i]=makeFigure(b,{team:i?'red':'blue',skin:SKINS[c.skin],hair:c.hair,belt:BELTS[c.belt??(i?6:G.myBelt())].c,anzug:!i&&offen(c.anzug,G.cfg.tour)?ANZUEGE[c.anzug].c:null,q:G.q,fein:G.fein,cloth:!G.noCloth});scene.add(f.group);if(post?.mob)f.group.traverse(o=>{if(o.isMesh&&!o.material.transparent)o.renderOrder=-3});G.rigs[i]=new Rig(f);G.applyFace(i);G.rigs[i].update(G.match?.f[i]||G.pose[i],1/60,{show:G.mode==='menu'?'att':null});return f};
 G.applyFace=i=>{const f=G.figs[i],c=G.P(i),F=i&&G.opp?null:G.faces[i],B=f.body;const r=faceTexture({skin:SKINS[c.skin],body:B,...(F?{photo:F.canvas||(F.canvas=toCanvas(F)),pts:F.pts}:{})});const m=f.mats;m.skin.map?.dispose();m.skin.map=r.tex;m.skin.needsUpdate=true;if(m.eye.map&&m.eye.map!==r.tex)m.eye.map.dispose();m.eye.map=F?r.tex:eyeTexture(['#5b7fa0','#5a3a22','#4a2c18','#3a2214','#2a180e'][c.skin]);m.eye.roughness=F?.22:.09;m.eye.needsUpdate=true;m.limb.color.set(r.tone);f.photo=!!F;
   for(const k of['skin','eye','lash','teeth','tongue']){const h=f.meshes[k];if(!h)continue;if(h.geometry!==B.geos[k])h.geometry.dispose();h.geometry=fitHead(B.geos[k],B.lm,r.fit||(c.face?shape(B.lm,c.face):null),!!F&&k==='eye')}if(f.meshes.lash)f.meshes.lash.visible=!F};
 const shape=(lm,F)=>{const[w,no,mo]=F.map(x=>1+(x-1)*2);const e=lm.eye[1],n0=e-lm.nose[1],m0=e-lm.corner[1];return{w,no:n0*no,mo:m0*mo,n0,m0,h0:e-lm.chin[1]}};
@@ -66,7 +66,7 @@ G.startTour=async()=>{const t=G.cfg.tour;G.opp=opponent(t.belt,t.stage);await Pr
 G.clearOpp=async()=>{if(!G.opp)return;G.opp=null;await Promise.all([G.setFighter(0),G.setFighter(1)])};
 // Aufgaben erst nach dem Kampf fertig rechnen; Sterne gibt es nur für Siege
 G.settle=()=>{const m=G.match,me=m.winner===0,t=G.cfg.tour;for(const q of G.tasks)if((q.k==='sauber'&&me&&!G.gjN)||(q.k==='glatt'&&me&&m.log.every(l=>l.w===0)))q.done=true;{const a=G.ai[1],h={};if(G.opp&&a){let s=0;for(const k in a.habits)s+=a.habits[k];for(const k in a.habits)h[k]=+(a.habits[k]*Math.min(1,14/s)*.7).toFixed(2);G.cfg.mem[G.opp.name]=h}const K=G.cfg.kar,b=m.f[0].stats.by;for(const k in b)K.tritte[k]=(K.tritte[k]||0)+b[k].hit;me?K.siege++:K.niederlagen++;K.ko+=m.f[1].downs}
-  const n=me?G.tasks.filter(q=>q.done).length:0,before=t.stars;t.stars+=n;const r={stars:n,unlock:Object.values(ARENAS).filter(a=>a.stars>before&&a.stars<=t.stars).map(a=>a.name),belt:null,champ:false,punkte:0};if(G.opp){r.punkte=gewinn(me,t.stage===2,t.stage===2&&t.belt>=5);G.cfg.kar.punkte+=r.punkte}
+  const n=me?G.tasks.filter(q=>q.done).length:0,before=t.stars;t.stars+=n;const r={stars:n,unlock:Object.values(ARENAS).filter(a=>a.stars>before&&a.stars<=t.stars).map(a=>a.name),anzug:Object.values(ANZUEGE).filter(a=>a.stars>before&&a.stars<=t.stars).map(a=>a.name),rekord:rekorde(G.cfg.rek,m),belt:null,champ:false,punkte:0};if(G.opp){r.punkte=gewinn(me,t.stage===2,t.stage===2&&t.belt>=5);G.cfg.kar.punkte+=r.punkte}
   if(G.opp&&me){if(++t.stage>2){t.stage=0;if(t.belt>=5){r.champ=true;t.champ=(t.champ||0)+1;t.black=true;t.belt=0}else t.belt++;r.belt=BELTS[r.champ?6:t.belt]}}G.save();return r};
 G.myBelt=()=>G.cfg.tour.black?6:G.cfg.tour.belt;
 G.start=(mode,o={})=>{G.mode=mode;G.paused=false;G.over=false;G.match=new Match({seed:o.seed??(Date.now()&0xffffff),roundTime:G.cfg.roundTime,training:mode==='training',introT:mode==='training'?1:o.quick?190:G.opp?540:360,rest:8,mods:G.opp?[G.cfg.kar,gegnerWerte(G.cfg.tour.champ)]:[null,null]});G.lesson=null;G.cere=null;G.ai=[mode==='demo'?new AI(0,o.level||G.cfg.level,(o.seed||Date.now())+1):null,mode==='training'?null:new AI(1,o.level||G.opp?.level||G.cfg.level,(o.seed||Date.now())+2,G.opp?.style,{trait:G.opp?.trait,habits:G.opp?G.cfg.mem[G.opp.name]:null})];G.trainMode='steht';G.trainAI=null;G.rec=[];G.replay=null;G.repN=0;G.repWait=null;G.gjN=0;G.sw=[0,0];G.work=[0,0];G.figs.forEach(f=>f.clean?.());$('hud').classList.remove('rep');UI.replay(null);G.tasks=mode==='fight'?(o.tasks||pickTasks(G.opp?Math.min(2,G.opp.n/6|0):['leicht','mittel','schwer'].indexOf(G.cfg.level),Date.now()%9999)):[];
@@ -88,7 +88,9 @@ G.startLesson=i=>{const L=LESSONS[i];G.start('training');G.lesson={i,L,n:0,t:0};
 function lesson(e,m){const l=G.lesson;if(!l||l.done||!l.L.ok(e,m))return;l.n++;S.point(1);if(l.n>=l.L.n){l.done=true;G.cfg.lek[l.L.id]=1;G.save();UI.toast('★ Geschafft: '+l.L.name);cheer(.6);arena.excite=1}UI.lesson()}
 function events(m){for(const e of m.takeEvents()){lesson(e,m);const w=e.on??e.who;at(w===0||w===1?vx(w):0,G.slow>0?.8:1);switch(e.type){
   case'phase':if(e.phase==='ready'){G.show=[null,null];$('hud').className='';G.cut=9;if(m.round>1)G.snap=true;if(m.o.training)break;refDo('refReady');msg('Joon-bi',m.round>1&&m.pt<2&&m.time>=m.o.roundTime*FPS-1?`Runde ${m.round}`:'')}if(e.phase==='fight'){if(!m.o.training){msg('Shi-jak!');refDo('refStart');S.gong();cheer(.4);if(m.pt<3&&m.time>=m.o.roundTime*FPS-2)G.sag(`Runde ${m.round}`)}}if(e.phase==='count'){msg('Kal-yeo!','Der Schiedsrichter zählt');refDo('refCount');G.count=0}if(e.phase==='break'){}if(e.phase==='rest'){G.cut=-1;G.show=[null,null];UI.rest()}if(e.phase==='matchEnd'){const t=G.cfg.tour;if(G.mode==='fight'&&G.opp&&m.winner===0&&t.stage===2&&!m.counted)startCere(BELTS[t.belt>=5?6:t.belt+1]);else UI.result()}break;
-  case'attack':{const T0=TECH[e.tech];S.stoff(.35+T0.pow/90);if(e.counter)pop(G.rigs[e.who].pos('head').clone().add(V(0,.45,0)),'<span>KONTER</span>','#ffcf5a');if(e.weak)pop(G.rigs[e.who].pos('head').clone().add(V(0,.4,0)),'<span>MÜDE</span>','#ff9d5c');if(T0.pow>30||Math.random()<.3)S.kihap(female(e.who),T0.pow>30?.75:.4,voice(e.who));UI.tech(e);break}
+  case'attack':{const T0=TECH[e.tech];S.stoff(.35+T0.pow/90);if(e.counter)pop(G.rigs[e.who].pos('head').clone().add(V(0,.45,0)),'<span>KONTER</span>','#ffcf5a');if(e.weak)pop(G.rigs[e.who].pos('head').clone().add(V(0,.4,0)),'<span>MÜDE</span>','#ff9d5c');if(T0.pow>30||Math.random()<.3)S.kihap(female(e.who),T0.pow>30?.75:.4,voice(e.who));UI.tech(e);
+      // Hinweis, wenn der Gegner den eigenen Lieblingstritt durchschaut hat
+      if(!e.who&&G.mode==='fight'&&G.ai[1]?.gewohnt?.(e.tech)&&G.time-(G.hinw??-99)>14){G.hinw=G.time;UI.toast('Er kennt deinen '+T0.name+'. Wechsle den Tritt!')}break}
   case'swing':S.whoosh(e.tech==='feint'?.1:TECH[e.tech].pow/60);if(e.tech!=='feint'&&e.tech!=='jirugi')S.schnalzen(TECH[e.tech].pow/60);break;
   case'whiff':S.whiff();if(!m.o.training&&TECH[e.tech].level==='head'&&m.dist()<1.9)S.ooh(.38);break;
   case'evade':task('aus',e.who);pop(G.rigs[e.who].pos('head').clone().add(V(0,.35,0)),'<span>AUSGEWICHEN</span>','#8df0c0');break;
@@ -135,7 +137,7 @@ G.frame=(dt)=>{ // dt in Sekunden
       if(!m)o.show='att';else if(G.cere){const c=G.cere;o.show=c.t<.3?'att':c.t<2.1?'bow':i?'att':c.done?'win':'att';o.showT=c.t<2.1?c.t-.3:Math.max(0,c.t-2.7)}else if(walk>0){}else if(m.phase==='intro'){const t=(m.pt-(m.o.introT-190))/60-.5;o.show=t<0?'att':t<1.7?'bow':null;o.showT=t}else if(m.phase==='rest'){if(!f.moving&&m.pt>60&&f.act==='idle')o.show='att'}else if(G.show[i]&&f.act!=='down'){G.showT[i]+=gdt;if(G.showT[i]>0){o.show=G.show[i];o.showT=G.showT[i];o.side=i?-1:1}}
       if(!o.show&&f.act==='attack'){const T0=TECH[f.tech],t=G.rigs[1-i],d=Math.hypot(F[1-i].x-f.x,F[1-i].z-f.z);if(d<T0.max+.22&&F[1-i].act!=='down'&&!(F[1-i].act==='lean'&&T0.level==='head'&&!f.landed)){(T0.level==='head'?t.headPoint(r.pos('chest'),tp[i]).setY(tp[i].y+(f.tech==='naeryo'?.06:0)):t.trunkPoint(r.pos('chest'),tp[i]));if(f.tech==='jirugi')o.fist=tp[i];else o.target=tp[i]}
         const p=f.t/f.wind;if(f.tech!=='jirugi'&&r.ends){fx.trail(i,r.ends[r.kick],p>.62&&f.t<f.wind+f.actv+3,i?[1,.55,.5]:[.5,.72,1])}}else fx.trail(i,r.pos('hips'),false,i?[1,.55,.5]:[.5,.72,1]);
-      {const g=G.figs[i];mimik(g.mi??={},g.ex,f,m?F[1-i]:null,o,m,gdt,r,f.act==='attack'?TECH[f.tech]:null);g.face(g.ex);if(!g.photo)o.look=m?G.rigs[1-i].pos('head'):G.view?cam.position:G.rigs[1-i].pos('head')}r.update(f,Math.max(gdt,1e-4),o);
+      {const g=G.figs[i];mimik(g.mi??={},g.ex,f,m?F[1-i]:null,o,m,gdt,r,f.act==='attack'?TECH[f.tech]:null);g.face(g.ex);if(!g.photo)o.look=m?G.rigs[1-i].pos('head'):G.view?cam.position:G.rigs[1-i].pos('head')}if(G.fein&&m){const g=F[1-i];o.abwehr=g.act==='attack'&&g.t<=g.wind+g.actv?TECH[g.tech].level==='head'?'kopf':'rumpf':null}r.update(f,Math.max(gdt,1e-4),o);
       for(const s of'LR'){const u=r.feet[s],l=u.lift>.012||(r.cur&&u.air);if(m&&r.auf){at(vx(i));S.landen(r.auf);r.auf=0}if(u.was&&!l&&m){at(vx(i));S.step();if(Math.random()<.4)fx.dust(u.x,u.z)}u.was=l}}
   {let n=0;const put=(r)=>{for(const s of'LR'){const a=r.pos('foot'+s),b=r.pos('toe'+s);arena.blob(n++,(a.x+b.x)/2,(a.z+b.z)/2,Math.atan2(-(b.z-a.z),b.x-a.x),Math.max(0,Math.min(a.y-.08,b.y-.02)),.2,.36,.62)}};put(G.rigs[0]);put(G.rigs[1]);for(const i of[0,1]){const h=G.rigs[i].pos('hips');arena.blob(n++,h.x,h.z,0,0,.95,.95,h.y<.5?.5:.26)}if(ref&&ref.fig.group.visible)put({pos:x=>ref.rig.pos(x)});else for(;n<8;)arena.blob(n++,0,0,0,9,.1,.1,0)}
   if(m&&gdt>0&&!m.o.training&&(G.recT=(G.recT||0)+gdt)>=.0155){G.recT=0;G.rec.push({t:G.time,s:[G.rigs[0].snap(),G.rigs[1].snap()],e:[{...G.figs[0].ex},{...G.figs[1].ex}]});if(G.rec.length>260)G.rec.shift()}

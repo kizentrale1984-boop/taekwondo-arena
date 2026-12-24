@@ -44,7 +44,7 @@ export class Match{
   }
   fight(inp){
     const [a,b]=this.f;
-    if(!this.o.training){this.time--}
+    if(!this.o.training){this.time--;this.kampf=(this.kampf||0)+1}
     // Reihenfolge abwechselnd, damit niemand bevorzugt wird
     const ord=this.frame&1?[a,b]:[b,a];
     for(const f of ord)this.advance(f,inp[f.i]||noInput(),this.f[1-f.i]);

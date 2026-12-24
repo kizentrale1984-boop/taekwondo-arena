@@ -36,6 +36,11 @@ Linker Stick bewegen, LT blocken, RB ausweichen, LB Finte. A Dollyo, B Dollyo zu
 - **Aufgaben:** Jeder Kampf hat drei kleine Aufgaben. Gelöste Aufgaben bringen bei einem Sieg Sterne. 6, 14 und 24 Sterne öffnen neue Hallen (Freier Kampf, „Halle“).
 - **Zeitlupe:** Starke Kopftreffer, Niederschläge und der letzte Treffer werden wiederholt. Tippen oder eine Taste überspringt sie, abschaltbar in den Einstellungen.
 
+- **Lernende Gegner:** Ab „Mittel“ merken sich Gegner deinen Lieblingstritt und reagieren darauf schneller. Ein Hinweis im Kampf sagt dir, wenn es so weit ist.
+- **Rekorde:** Siegesserie, Punkte in einer Runde, schnellster Sieg und Trefferquote stehen unter „Turnier“, „Dein Kämpfer“.
+- **Anzüge:** 4, 10 und 18 Sterne öffnen neue Farben, der erste Turniersieg den Meisteranzug (unter „Kämpfer & Gesichter“).
+- **Vollbild:** Knopf im Menü und in der Pause, oder F11.
+
 Der Spielstand liegt nur im Browser. Wer die Browserdaten löscht, löscht auch Gürtel und Sterne.
 
 ## Tipps
@@ -95,6 +100,9 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 **Nur „Ultra“ am PC** (`G.fein`, am Handy auch bei „Ultra“ aus, alle anderen Stufen rechnen unverändert):
 - Bewegung: Tempo-Rucke der Tritte geglättet, Hüfte läuft dem Bein voraus, Arme folgen; der Fuß setzt weich über den Ballen auf; das Knie kippt nicht mehr um; beim Abwärtstritt führt das Knie; Treffer federn in den Tretenden zurück (`js/rig.js`, `evalFein` in `js/moves.js`)
 - Stoff: feineres Netz, Biegesteife, Reibung am Körper, Jackenschoß liegt über der Hose, Falten treten hervor, wo der Stoff gestaucht wird (`js/stoffkern.js`, `js/stoff.js`)
+- Schoß und Ärmel stoßen an die echte Weite von Hose und Weste (Tabelle aus dem Modell, `weste` in `js/figur.js`)
+- Stürze, Aufstehen, Verbeugung und Jubel geglättet, Aufprall federt nach; Deckung hoch gegen Kopftritte, tief gegen Körpertritte; Schritte drehen Hüfte und Schultern mit
+- Licht mit mehr Tiefe, Bild nachgeschärft (`js/post.js`), feinere Haut und feineres Gewebe, Zuschauer mit Gesichtern und Kleiderfalten, hellere Lichtkegel, Matte mit matten und glänzenden Stellen (`pc` in `js/arena.js`)
 - Prüfen: `FEIN=1 node tests/motion.mjs 8`
 
 ## Bekannte Schwächen

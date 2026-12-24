@@ -108,21 +108,21 @@ export const MOVES={
  hitTop:{keys:[K(0,{}),K(.4,{pel:[-.05,-.19],pu:[.10],cu:[.34],hu:[.62],hyaw:4,rh:[.26,-.28,.14],lh:[.3,-.22,-.2]}),K(1.4,{pel:[-.05,-.15],cu:[.22],hu:[.32]})]},
  hitHead:{keys:[K(0,{}),K(.45,{pel:[-.08,-.11],pu:[-.1,.05],cu:[-.3,.26],hu:[-.42,.62],hyaw:-55,cyaw:16,rh:[.26,-.3,.2],lh:[.3,-.28,-.26]}),K(1.4,{pel:[-.05,-.13],cu:[-.12,.2],hu:[-.1,.4],hyaw:-28,rh:[.24,-.28,.14],lh:[.3,-.25,-.24]})]},
  // Niederschlag und Aufstehen: Zeit in Sekunden
- down:{abs:true,keys:[
+ down:{abs:true,hold:true,keys:[
   K(0,{kw:0,Lk:0}),K(.14,{kw:.2,Lk:.2,pel:[-.12,-.12],pu:[-.3,.1],cu:[-.4,.2],hu:[-.5,.3],lh:[.3,.1,-.4],rh:[.3,.1,.4]}),
   K(.36,{kw:1,Lk:1,pel:[-.42,-.56],pu:[-.66,.06],cu:[-.6,.1],hu:[-.3,.1],th:[.86,.42,.1],sh:[.35,-.9,.05],kn:[-.3,.9,0],lth:[.8,.1,-.16],lsh:[.6,-.78,-.05],lkn:[-.2,.9,0],lh:[-.02,-.35,-.42],rh:[-.02,-.35,.42]}),
   K(.56,{pel:[-.56,-.79],pu:[-.93,.02],cu:[-.94,.05],hu:[-.86,.1],th:[.8,.72,.1],sh:[.85,.2,.05],lth:[.9,.42,-.18],lsh:[.96,.0,-.1],pyaw:14,cyaw:10,hyaw:0}),
   K(.8,{pel:[-.6,-.8],pu:[-.985,.0],cu:[-.985,.03],hu:[-.975,.12],th:[.82,.56,.14],sh:[.72,-.69,.05],lth:[.97,.12,-.2],lsh:[.98,-.13,-.1],lh:[-.09,-.36,-.46],rh:[-.09,-.26,.5]}),
   K(3.6,{pel:[-.6,-.8],pu:[-.985,.0],cu:[-.98,.03],hu:[-.96,.2]})]},
  // Sturz zur Seite (nach Tritten von der Seite an den Kopf)
- downS:{abs:true,keys:[
+ downS:{abs:true,hold:true,keys:[
   K(0,{kw:0,Lk:0}),K(.14,{kw:.2,Lk:.15,pel:[-.05,-.12,.05],pu:[-.04,.30],cu:[-.08,.5],hu:[-.1,.75],rh:[.2,-.1,.45],lh:[.3,.05,-.35]}),
   K(.38,{kw:1,Lk:.9,pel:[-.08,-.52,.24],pu:[-.08,.74],cu:[-.06,.84],hu:[-.05,.88],th:[.62,-.62,-.42],sh:[-.35,-.72,-.6],kn:[1,.2,0],lth:[.35,-.72,-.6],lsh:[-.1,-.6,-.8],lkn:[1,.2,0],rh:[.16,.1,.4],lh:[.34,-.05,-.2],pyaw:30,cyaw:26,hyaw:10}),
   K(.58,{pel:[-.1,-.80,.40],pu:[-.05,.975],cu:[.02,.975],hu:[.05,.95],th:[.62,-.02,-.78],sh:[-.42,-.04,-.9],lth:[.38,.10,-.92],lsh:[-.12,-.05,-.99],rh:[.2,.34,.12],lh:[.36,-.10,.02],pyaw:22,cyaw:16,hyaw:4}),
   K(.8,{pel:[-.1,-.82,.42],pu:[-.05,.985],cu:[.02,.985],hu:[.03,.97],th:[.66,-.06,-.74],sh:[-.42,-.05,-.9],lth:[.42,.06,-.90],lsh:[-.15,-.10,-.98],rh:[.18,.36,.10],lh:[.34,-.16,.04]}),
   K(3.6,{pel:[-.1,-.82,.42],hu:[.03,.985]})]},
  // Zusammensacken auf die Knie und nach vorn (nach dem Abwärtstritt)
- downF:{abs:true,keys:[
+ downF:{abs:true,hold:true,keys:[
   K(0,{kw:0,Lk:0}),K(.12,{kw:.1,Lk:.1,pel:[-.03,-.16],pu:[.12],cu:[.42],hu:[.75],rh:[.2,-.35,.2],lh:[.2,-.35,-.2]}),
   K(.40,{kw:1,Lk:1,pel:[.02,-.50],pu:[.18],cu:[.45],hu:[.6],th:[.34,-.92,.18],sh:[-.94,-.30,.05],kn:[1,.2,0],lth:[.30,-.94,-.18],lsh:[-.95,-.28,-.05],lkn:[1,.2,0],rh:[.26,-.36,.2],lh:[.26,-.36,-.22]}),
   K(.72,{pel:[.12,-.70],pu:[.80],cu:[.90],hu:[.80],th:[-.20,-.96,.2],sh:[-.98,-.10,.05],lth:[-.26,-.95,-.2],lsh:[-.98,-.10,-.05],rh:[.36,.26,.3],lh:[.36,.26,-.3],hyaw:30}),
@@ -183,3 +183,5 @@ const VOR=new Float64Array(NC);for(const n of['pyaw','px','py','pz'])VOR[C[n]]=1
 const G5=[[-1.6,.0625],[-.8,.25],[0,.375],[.8,.25],[1.6,.0625]],gr=[...new Set(VOR)],gi=gr.map(v=>[...VOR.keys()].filter(i=>VOR[i]===v)),bf=new Float64Array(NC);
 export function evalFein(name,p,d,start,end,out){const zeit=p<=1?p*d[0]:p<=2?d[0]+(p-1)*d[1]:d[0]+d[1]+(p-2)*d[2],P=t=>t<=0?0:t<=d[0]?t/d[0]:t<=d[0]+d[1]?1+(t-d[0])/d[1]:Math.min(3,2+(t-d[0]-d[1])/d[2]);out.fill(0);
   gr.forEach((v,g)=>{for(const[o,w]of G5){evalMove(name,P(zeit+v+o),start,end,bf);for(const i of gi[g])out[i]+=bf[i]*w}});return out}
+// Dasselbe für Bewegungen, deren Zeit in Sekunden läuft (Sturz, Aufstehen, Verbeugung, Jubel, Handzeichen)
+export function evalGlatt(name,t,start,end,out){out.fill(0);const m=MOVES[name].end;gr.forEach((v,g)=>{for(const[o,w]of G5){evalMove(name,Math.max(0,Math.min(m,t+(v+o*1.35)/60)),start,end,bf);for(const i of gi[g])out[i]+=bf[i]*w}});return out}

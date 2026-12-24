@@ -26,3 +26,10 @@ export const ARENAS={klassik:{name:'Klassik',stars:0,inn:'#12458f',out:'#861620'
   tiger:{name:'Tigerhalle',stars:6,inn:'#1d5a3c',out:'#8a4a10',led:['#0b3a22','#167a42','#8a4305','#e07a12','#0b3a22'],beam:[0xffc887,0xfff4e4],strip:0xff9a3d},
   nacht:{name:'Nachtkampf',stars:14,inn:'#232842',out:'#4a1658',led:['#1b0b45','#4a1fd0','#0b7f9c','#c01f8c','#1b0b45'],beam:[0xb48cff,0x6fe6ff],strip:0xc05cff},
   gold:{name:'Goldfinale',stars:24,inn:'#1a1c22',out:'#7a5a14',led:['#1a1408','#6d5214','#c4952a','#6d5214','#1a1408'],beam:[0xffd98a,0xfff4e4],strip:0xffc23d}};
+// Anzüge für den eigenen Kämpfer: mit Sternen freispielen, der Meisteranzug kommt mit dem ersten Turniersieg
+export const ANZUEGE={weiss:{name:'Weiß',stars:0,c:null},schwarz:{name:'Schwarz',stars:4,c:0x1b1d23},nacht:{name:'Nachtblau',stars:10,c:0x1c2c58},gruen:{name:'Tannengrün',stars:18,c:0x1d4634},meister:{name:'Meister',champ:true,c:0xd9b866}};
+export const offen=(k,t)=>{const a=ANZUEGE[k];return !!a&&(a.champ?(t.champ||0)>0||!!t.black:t.stars>=a.stars)};
+// Rekorde aus Kämpfen gegen den Computer. Gibt zurück, was in diesem Kampf neu ist
+export const REKORDE={serie:{name:'Längste Siegesserie',e:v=>v+(v===1?' Sieg':' Siege')},punkte:{name:'Meiste Punkte in einer Runde',e:v=>v+' Punkte'},blitz:{name:'Schnellster Sieg',klein:true,e:v=>`${v/60|0}:${String(Math.round(v%60)).padStart(2,'0')} Minuten`},quote:{name:'Beste Trefferquote (ab 10 Tritten)',e:v=>v+' %'}};
+export function rekorde(R,m){const neu=[],me=m.winner===0,s=m.f[0].stats,set=(k,v)=>{const a=R[k];if(v>0&&(a===undefined||(REKORDE[k].klein?v<a:v>a))){if(a!==undefined||k!=='serie'||v>1)neu.push(k);R[k]=v}};
+  R.lauf=me?(R.lauf||0)+1:0;set('serie',R.lauf);set('punkte',Math.max(...m.log.map(l=>l.score[0])));if(me)set('blitz',Math.round((m.kampf||0)/60));if(me&&s.thrown>=10)set('quote',Math.round(s.landed/s.thrown*100));return neu}
