@@ -64,7 +64,7 @@ Vereinfacht für das Spiel: Runde 1 statt 2 Minuten (umstellbar), kurze Pause, G
 
 ## Fotos und Datenschutz
 Fotos liegen nur im Browser des Geräts (IndexedDB). Sie werden nie hochgeladen und gehören nie in dieses Repository.
-Mit Foto bewegen sich die Augen (`findeAugen` in `js/face.js`). Bei Sonnenbrille, starker Spiegelung oder Schwarz-Weiß bleiben sie starr.
+Mit Foto bewegen sich die Augen (`findeAugen` in `js/face.js`). Eine Brille im Foto wird herausgerechnet und als 3D-Brille aufgesetzt (`js/brille.js`), im Foto-Editor umstellbar: „Automatisch“, „Keine“, „3D-Brille“. Schatten, Glanz und Zähne im Foto werden gemildert (`js/foto.js`). Am besten wirkt ein Foto von vorn, mit geschlossenem Mund und gleichmäßigem Licht.
 Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browserspeicher.
 
 ## Aufbau
@@ -83,6 +83,7 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - Falten, Säume und Nähte in die Stoffbilder backen (einmal nach jedem vollen Bau, sonst werden sie doppelt aufgetragen): `python3 tools/figur/falten.py m f`
 - Nur die Köpfe neu bauen: `NUR=1 LODS=0,1,2 python3 tools/figur/build.py m` (und `f`)
 - `tools/figur/` erzeugt die Kämpfer in `data/fig_*` (Python und Blender, nur zum Bauen nötig, nicht zum Spielen). Körperform, Gesicht und Mimik stammen aus MakeHuman (CC0, also frei nutzbar). Anzug, Ausrüstung, Haut und Texturen sind selbst berechnet, der Faltenwurf mit einer eigenen Stoffsimulation (`cloth.c`)
+- `js/guertel.js` ersetzt den zu weiten Gürtel des Modells beim Laden durch ein anliegendes Band
 - `js/stoff.js` echte Stoffsimulation für Jacke und Hose (ab Grafik „Mittel“). Gerechnet wird in `js/stoffkern.js`, normalerweise im Hintergrund auf einem anderen Prozessorkern (`js/stoffwerker.js`). Klappt das nicht, rechnet das Hauptprogramm selbst.
 - `js/schweiss.js` Schweiß, gerötete Haut und Trefferspuren (Grafik „Mittel“ und „Hoch“)
 - `js/mocap.js` echte Bewegungsaufnahmen für Ap Chagi, Dollyo Chagi, Yop Chagi, den Fauststoß und das Stehen, gebaut mit `tools/bewegung/bauen.py`. Quelle: CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu, laut Beschreibung frei nutzbar für Forschung und kommerzielle Projekte. „The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.“
