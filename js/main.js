@@ -27,15 +27,17 @@ G.q=q.has('q')?+q.get('q'):G.cfg.quality==='auto'?auto:+G.cfg.quality;
 const load=(p,t)=>{document.querySelector('.lb i').style.width=p+'%';$('loadT').textContent=t};
 let R,scene,cam,arena,fx,post,ref;
 async function setup(){
-  R=G.R=new T.WebGLRenderer({canvas:$('gl'),antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:q.has('test')});
+  // Ab „Hoch“ glättet die Nachbearbeitung die Kanten selbst. Eine zweite Glättung der Leinwand wäre unsichtbar und kostet nur Zeit
+  const direkt=G.q<2||(G.cfg.quality==='auto'&&!q.has('q'));
+  R=G.R=new T.WebGLRenderer({canvas:$('gl'),antialias:direkt,depth:direkt,powerPreference:'high-performance',preserveDrawingBuffer:q.has('test')});
   R.shadowMap.enabled=true;R.shadowMap.type=G.q>2&&softShadows()?T.BasicShadowMap:T.PCFShadowMap;
-  {const g=R.getContext(),x=g.getExtension('WEBGL_debug_renderer_info');let n=x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER);n=String(n||'');G.gpu=(/ANGLE \([^,]*, ?([^,]*?)( Direct3D| \(0x|,|\))/.exec(n)?.[1]||n).replace(/\/PCIe.*|\(TM\)|\(R\)/g,'').trim();G.weakGpu=/intel|uhd|iris|swiftshader|llvmpipe|basic render/i.test(n)&&!/arc/i.test(n)}R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.02;
+  {const g=R.getContext(),x=g.getExtension('WEBGL_debug_renderer_info');let n=x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER);n=String(n||'').replace(/ ?\((TM|R)\)/gi,'');G.gpu=(/ANGLE \([^,]*, ?([^,]*?)( Direct3D| \(0x|,|\))/.exec(n)?.[1]||n).replace(/\/PCIe.*|\(TM\)|\(R\)/g,'').trim();G.weakGpu=/intel|uhd|iris|swiftshader|llvmpipe|basic render/i.test(n)&&!/arc/i.test(n)}R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.02;
   scene=G.scene=new T.Scene();cam=G.cam=new T.PerspectiveCamera(30,1,.1,60);
   load(20,'Baue die Halle …');await tick();await loadCrowd();arena=G.arena=buildArena(scene,R,G.q,G.cfg.arena);fx=G.fx=new Effects(scene);G.conf=new Confetti(scene,G.q>0?260:120);
   load(50,'Kämpfer ziehen den Dobok an …');await tick();for(const i of[0,1])try{G.faces[i]=await loadFace('p'+i)||null}catch{}
   await Promise.all([G.setFighter(0),G.setFighter(1)]);
   if(G.q>0){const fein=G.q>2||(G.q>1&&!touchDev()),b=fein?await body('m'):await loadBody('m',1),f=makeFigure(b,{skin:SKINS[1],hair:0x2a2320,referee:true,q:fein?G.q:Math.min(1,G.q)});if(fein)G.coach=await coaches(b);const r=faceTexture({skin:SKINS[1],body:b});f.mats.skin.map=r.tex;f.mats.limb.color.set(r.tone);f.mats.eye.map=eyeTexture();scene.add(f.group);ref=G.ref={fig:f,rig:new Rig(f),x:0,z:-2.3,face:-Math.PI/2,front:'L',vx:0,vz:0,st:100,act:'idle',t:0,dur:0,lastAtk:0,show:null,showT:0}}
-  if(G.q>1)post=G.post=new Post(R,G.q>2);
+  if(G.q>1)post=G.post=new Post(R,G.q>2,G.q===2&&matchMedia('(pointer:coarse)').matches);
   size();addEventListener('resize',size);
 }
 // Betreuer: stehen als ganze Figuren am Mattenrand und fiebern mit
@@ -44,7 +46,7 @@ function coachStep(dt,m){for(const[i,c]of(G.coach||[]).entries()){const p=c.fig.
 const tick=()=>new Promise(r=>setTimeout(r));
 G.dpr=()=>(G.q>2?Math.min(3,Math.max(1.5,(devicePixelRatio||1)*1.25)):Math.min(devicePixelRatio||1,G.q>1?2:G.q>0?1.6:1.2))*(G.res||1);
 function size(){R.setPixelRatio(G.dpr());R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();if(post)post.size(R.domElement.width,R.domElement.height);fx.pts.material.uniforms.h.value=innerHeight*R.getPixelRatio()/(2*Math.tan(cam.fov*Math.PI/360))}
-G.resize=size;G.draw=()=>{arena.mirror&&post&&arena.mirror(R,cam);post?post.render(scene,cam,clamp(G.shake,0,1)*(G.stop>0?1:.4),G.time,G.focus||5,G.dof??.5):R.render(scene,cam)};
+G.resize=size;G.draw=()=>{arena.mirror&&post&&G.aus!=='spiegel'&&arena.mirror(R,cam);post?post.render(scene,cam,clamp(G.shake,0,1)*(G.stop>0?1:.4),G.time,G.focus||5,G.dof??.5):R.render(scene,cam)};
 // „Ultra“ lädt die feinsten Figuren; klappt das nicht, geht es mit denen von „Hoch“ weiter
 const body=async s=>{if(G.q>2)try{return await loadBody(s,2)}catch(e){console.warn(e)}return loadBody(s,G.q>1?0:1)};
 G.setFighter=async i=>{const c=G.P(i),b=await body(c.sex);const old=G.figs[i];if(old){scene.remove(old.group);old.dispose()}
@@ -174,7 +176,15 @@ const TD=touchDev();let last=0,ft=16,fc=0;
 // Gamepad: im Kampf Steuerung, sonst Menü
 const padMenu={move:moveFocus,ok(){const e=document.activeElement;if(e&&e!==document.body&&$('ui').contains(e))e.click();else if($('ui').children.length)moveFocus(0,1);else skip()},back(){if(G.paused)G.pause(false);else if(!G.match)UI.back?.()},start(){if(G.paused)G.pause(false)}};
 G.padStep=dt=>{const p=G.input.pad;p.onstart??=()=>G.pause(true);p.onpress??=()=>{skip();wake()};p.onchange??=()=>{UI.keys?.();$('kh').classList.toggle('hide',(touchDev()&&!p.active)||G.mode!=='fight'||!G.cfg.keys);if(G.mode==='training')UI.trainPanel();$('touch').classList.toggle('hide',!touchDev()||p.active||!G.match)};p.rumbleOn=G.cfg.rumble!==false;p.poll($('ui').children.length?padMenu:null,dt);if(p.active&&$('ui').children.length&&p.pad?.buttons.some(b=>b.pressed))wake()};
-function loop(t){requestAnimationFrame(loop);const raw=t-last,dt=Math.min(.05,raw/1000||.016);last=t;if(document.hidden)return;G.padStep(dt);G.frame(dt);G.draw();
+// Bildrate in der Ecke: Bilder in der letzten Sekunde, dazu der langsamste Augenblick der letzten fünf
+const bz=[];let bn=0;function bilder(t){const e=$('fps'),an=!!G.cfg.fps;e.classList.toggle('hide',!an);if(!an){bz.length=0;return}bz.push(t);while(bz.length&&t-bz[0]>5000)bz.shift();if(t-bn<500||bz.length<8)return;bn=t;let n=0,m=0;for(let i=1;i<bz.length;i++){if(t-bz[i]<1000)n++;if(i>=4)m=Math.max(m,(bz[i]-bz[i-4])/4)}const s=Math.min(1000,t-bz[0]);n=Math.round(n*1000/s);e.innerHTML=`<b>${n}</b> Bilder/s<br><span>min ${Math.min(n,Math.round(1000/m))} · ${['Niedrig','Mittel','Hoch','Ultra'][G.q]}</span>`;e.dataset.g=n>=50?2:n>=35?1:0}
+// Messung: lässt je einen Grafikschritt kurz weg und zeigt, wie viele Bilder das bringt
+G.messen=async()=>{UI.close();const P=post,L=[],w=()=>new Promise(r=>requestAnimationFrame(r)),box=$('fps'),an=G.cfg.fps,res=G.res||1;G.cfg.fps=false;await w();await w();const S=[['Alles an']];
+  if(P)S.push(['ohne Spiegelung','spiegel'],['ohne Raumschatten','ao'],['ohne Unschärfe','dof'],['ohne Leuchten','bloom']);S.push(['ohne Schatten',()=>{R.shadowMap.autoUpdate=false},()=>{R.shadowMap.autoUpdate=true}],['ohne Publikum',()=>arena.crowd.forEach(c=>c.scale.setScalar(0)),()=>arena.crowd.forEach(c=>c.scale.setScalar(1))]);
+  if(P)S.push(['Kanten 2-fach statt 4-fach',()=>{P.main.samples=2;P.main.dispose()},()=>{P.main.samples=P.u?8:4;P.main.dispose()}]);S.push(['Auflösung 80 %',()=>{G.res=res*.8;size()},()=>{G.res=res;size()}]);
+  try{for(const[n,a,z]of S){box.classList.remove('hide');box.textContent=`Messung ${L.length+1}/${S.length} …`;if(typeof a==='string')G.aus=a;else a?.();if(P)P.aus=G.aus;try{let t=performance.now();while(performance.now()-t<700)await w();t=performance.now();let k=0;while(performance.now()-t<2200){await w();k++}L.push([n,k*1000/(performance.now()-t)])}finally{G.aus=null;if(P)P.aus=null;z?.()}}}finally{G.cfg.fps=an;box.classList.add('hide')}
+  G.messung=L;UI.messung(L,`${R.domElement.width} × ${R.domElement.height}`)};
+function loop(t){requestAnimationFrame(loop);const raw=t-last,dt=Math.min(.05,raw/1000||.016);last=t;if(document.hidden)return;G.padStep(dt);G.frame(dt);G.draw();bilder(t);
   // Auflösung automatisch anpassen, wenn das Gerät nicht mitkommt
   if(raw>90||!document.hasFocus()){fc=0;ft=16;return}ft+=(raw-ft)*.04;if(++fc>120){fc=0;if(G.q>2&&G.cfg.quality!=='auto'){const r=G.res||1;if(ft>19&&r>.6){G.res=r*.9;size()}else if(ft<11&&r<1){G.res=Math.min(1,r*1.05);size()}}else if(G.cfg.quality==='auto'){const r=G.res||1;if(ft>21&&r>.55){G.res=r*.85;size()}else if(ft>24&&post){post=G.post=null}else if(ft>24&&!G.noCloth){G.noCloth=true;G.figs.forEach(f=>f.cloth?.off())}else if(ft<14&&r<1){G.res=Math.min(1,r*1.08);size()}}G.fps=Math.round(1000/ft)}}
 G.pause=b=>{if(!G.match||G.match.phase==='matchEnd')return;G.paused=b;G.input.on=!b;G.input.clear();if(b)UI.pause();else UI.close()};
