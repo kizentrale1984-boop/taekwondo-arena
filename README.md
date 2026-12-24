@@ -83,6 +83,8 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - Falten, Säume und Nähte in die Stoffbilder backen (einmal nach jedem vollen Bau, sonst werden sie doppelt aufgetragen): `python3 tools/figur/falten.py m f`
 - Nur die Köpfe neu bauen: `NUR=1 LODS=0,1,2 python3 tools/figur/build.py m` (und `f`)
 - `tools/figur/` erzeugt die Kämpfer in `data/fig_*` (Python und Blender, nur zum Bauen nötig, nicht zum Spielen). Körperform, Gesicht und Mimik stammen aus MakeHuman (CC0, also frei nutzbar). Anzug, Ausrüstung, Haut und Texturen sind selbst berechnet, der Faltenwurf mit einer eigenen Stoffsimulation (`cloth.c`)
+- `js/schaerfe.js` passt die Auflösung an: bei Ruckeln runter, nach einer ruhigen Zeit in der nächsten Kampfpause wieder hoch
+- Nahkampf (`beinFrei` und `PLATZ` in `js/rig.js`, alle Geräte mit „Weiche Bewegungen“): Beine in der Luft weichen den Beinen des Gegners aus, ganz nah stehen die Figuren sichtbar etwas weiter auseinander als in den Regeln. Unterbrochene hohe Tritte sinken im Bogen vor dem Körper ab. Die Kampfregeln bleiben davon unberührt
 - `js/guertel.js` ersetzt den zu weiten Gürtel des Modells beim Laden durch ein anliegendes Band
 - `js/stoff.js` echte Stoffsimulation für Jacke und Hose (ab Grafik „Mittel“). Gerechnet wird in `js/stoffkern.js`, normalerweise im Hintergrund auf einem anderen Prozessorkern (`js/stoffwerker.js`). Klappt das nicht, rechnet das Hauptprogramm selbst.
 - `js/schweiss.js` Schweiß, gerötete Haut und Trefferspuren (Grafik „Mittel“ und „Hoch“)
@@ -99,6 +101,8 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - `node tests/turnier.mjs` Schwierigkeitskurve des Turniers
 - `node tests/human.mjs` menschenähnliche Testspieler gegen die drei Stufen
 - `node tests/motion.mjs 10` Bewegungssprünge, rutschende Füße
+- `node tests/beine.mjs 16` Beine gegen Beine des Gegners (`FEIN=1` davor für „Ultra“)
+- `node tests/schaerfe.mjs` Auflösung erholt sich und pendelt nicht
 - `python3 tests/functional.py` Tasten, Touch, Ton, Menüs
 - `python3 tests/soak.py 60` Dauertest
 
@@ -117,13 +121,13 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - Prüfen: `FEIN=1 node tests/motion.mjs 8`
 
 ## Bekannte Schwächen
-- Einstellungen, „Bildrate anzeigen“: Bilder pro Sekunde in der Ecke, auch im Kampf („min“ ist der langsamste Moment der letzten 5 Sekunden). „Grafik messen“ lässt rund 30 Sekunden lang je einen Grafikschritt weg und zeigt, welcher das Gerät bremst.
+- Einstellungen, „Bildrate anzeigen“: Bilder pro Sekunde in der Ecke, auch im Kampf („min“ ist der langsamste Moment der letzten 5 Sekunden). „Grafik messen“ lässt rund 30 Sekunden lang je einen Grafikschritt weg und zeigt, welcher das Gerät bremst. Auf „Ultra“ prüft sie zusätzlich 130 und 160 % Auflösung, um freie Leistung zu erkennen. Die Anzeige in der Ecke nennt auch die gerade benutzte Auflösung.
 - „Hoch“ rechnet am Handy sparsamer als am PC (kleinere Zwischenbilder, Spiegelbild nur jedes zweite Bild, Kanten 2-fach statt 4-fach geglättet). Ruckelt es länger, sinkt die Auflösung auf höchstens 85 %. Gemessen auf einem Adreno 660: vorher 28, nach dem ersten Schritt 47 Bilder/s.
 - „Ultra“, Gamepad, Vibration und Ansager wurden nur nachgestellt geprüft, nicht mit echter Grafikkarte, echtem Gamepad oder mit Ohren.
 - Der Ansager nutzt nur Stimmen, die auf dem Gerät liegen. Gibt es dort keine deutsche Stimme, bleibt er stumm.
 - Ein einziges Frontfoto zeigt keine Kopfseiten, Ohren oder Nasentiefe. Im vollen Profil ist die Ähnlichkeit nur ungefähr. Ein Lächeln auf dem Foto bleibt im Gesicht stehen, darum am besten mit geschlossenem Mund fotografieren.
 - Bei Dwit Chagi, Dwit Huryeo Chagi und Naeryo Chagi ist die Bewegung der Beine gezeichnet. Rumpf, Höhe und Arme kommen zu einem kleineren Teil aus echten Aufnahmen ähnlicher Tritte, denn passende freie Aufnahmen dieser Tritte gab es nicht.
-- Arme, Beine und Stoff können sich in engen Situationen kurz durchdringen.
+- Arme, Beine und Stoff können sich in engen Situationen kurz durchdringen. Beine nur noch selten (rund 0,1 % der Kampfbilder), meist wenn beide gleichzeitig treten.
 - Die Geräusche wurden nur gemessen (Pegel, Aufbau), nicht mit Ohren geprüft.
 - Halle, Publikum und Spiegelungen sind auf echten Grafikkarten und Handys noch nicht getestet. Ruckelt es, senkt „Auto“ zuerst die Auflösung, dann die Effekte. Beim ersten Start werden am Handy etwa 7 MB geladen, am PC und auf Grafik „Hoch“ etwa 15 MB, auf „Ultra“ etwa 25 MB.
 - Gam-jeom gibt es nur für das Verlassen der Matte und für Passivität, nicht für alle Regelverstöße.
