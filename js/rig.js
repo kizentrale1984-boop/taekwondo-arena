@@ -32,12 +32,16 @@ const inWeste=(p,pos,q,s,rad,vor,out)=>{ // schiebt p aus der Weste, bevorzugt n
   const l=c1.copy(p).sub(pos).applyQuaternion(qi.copy(q).invert()),y=l.y/s,w=ss(-.27,-.20,y)*(1-ss(.20,.27,y));if(w<=0)return 0;const A=WA*s+rad,B=WB*s+rad,u=(l.x-WX*s)/A,v=l.z/B,r2=u*u+v*v;if(r2>=1)return 0;
   let du=u+vor,dv=v;const n=Math.hypot(du,dv)||1;du/=n;dv/=n;const b=u*du+v*dv,t=(-b+Math.sqrt(Math.max(0,b*b+1-r2)))*w;out.set(du*A*t,0,dv*B*t).applyQuaternion(q);return out.length()};
 const inKapsel=(p,a,b,R,bias,out)=>{const d=c1.copy(b).sub(a),L=d.lengthSq()||1,t=clamp(c2.copy(p).sub(a).dot(d)/L,0,1),n=c2.copy(p).sub(a).addScaledVector(d,-t),m=n.length();if(m>=R)return 0;const e=c3.copy(n).divideScalar(R).add(bias);e.addScaledVector(d,-e.dot(d)/L);const el=e.length();if(el<1e-5)return 0;e.divideScalar(el);const k=n.dot(e),x=-k+Math.sqrt(Math.max(0,k*k+R*R-m*m));out.copy(e).multiplyScalar(x);return x};
+// wie inWeste, aber der Weg hinaus geht in eine feste Richtung dir (waagerecht, Länge 1)
+const ausWeste=(p,pos,q,s,rad,dir,out)=>{qi.copy(q).invert();const l=c1.copy(p).sub(pos).applyQuaternion(qi),y=l.y/s,w=ss(-.27,-.20,y)*(1-ss(.20,.27,y));if(w<=0)return 0;const A=WA*s+rad,B=WB*s+rad,u=(l.x-WX*s)/A,v=l.z/B,r2=u*u+v*v;if(r2>=1)return 0;const e=c2.copy(dir).applyQuaternion(qi),du=e.x/A,dv=e.z/B,a=du*du+dv*dv,b=u*du+v*dv;if(a<1e-6)return 0;const t=(-b+Math.sqrt(Math.max(0,b*b-a*(r2-1))))/a*w;out.copy(dir).multiplyScalar(t);return t};
 // kürzeste Verbindung zweier Strecken (von der zweiten zur ersten), s = Stelle auf der ersten
 const AB={s:0};function abstand(p1,q1,p2,q2,out,r){const d=c1.copy(q1).sub(p1),e=c2.copy(q2).sub(p2),w=c3.copy(p1).sub(p2),a=d.dot(d),g=e.dot(e),f=e.dot(w),c=d.dot(w),b=d.dot(e),n=a*g-b*b;let s=n>1e-9?clamp((b*f-c*g)/n,0,1):0,t=(b*s+f)/g;if(t<0){t=0;s=clamp(-c/a,0,1)}else if(t>1){t=1;s=clamp((b-c)/a,0,1)}r.s=s;return out.copy(w).addScaledVector(d,s).addScaledVector(e,-t)}
 // Platz im Nahkampf: ab diesem Abstand rücken die Figuren sichtbar auseinander; RAND Luft zwischen Beinen, TEILE Anteil jedes Kämpfers, LA Vorausschau in s, F1/F2 Tempo hin/zurück, SA/SB ab wann ein Treffer die Bahn freigibt
 const PLATZ_AB=1.16,PLATZ=.3,RAND=.03,TEILE=.8,BZ=.4,F1=80,F2=18,EY=.3,ME=4,CA=.36,LA=.05,SA=1.15,SB=1.6;
 // Bogen für unterbrochene hohe Tritte: ab welchem Winkel (rad), wie weit nach vorn, wie stark das Knie beugt, zusätzliche Zeit in s
 const GR=.135,BG0=1.3,BG1=2.1,BGV=.65,BGF=.35,BGT=.12;
+// Naeryo: ab wann der Fuß ausweicht (Bewegungsphase), wie weit höchstens, Tempo hin/zurück; Prüfpunkte an Schienbein, Knöchel, Fuß und Zehen
+const NA0=.85,NA1=1.0,NA2=1.2,NTOL=.015,NMAX=.55,NARM=.05,NVOR=.28,NV=11,NF2=20,NPKT=[[.45,0,.045],[.75,0,.045],[1,0,.045],[1,.5,.035],[1,1,.03]];
 const NULL=V(),feder=(o,z,w,dt)=>{let r=dt;while(r>1e-5){const h=Math.min(r,1/240);r-=h;o.v.addScaledVector(c1.copy(z).sub(o.p),w*w*h).multiplyScalar(Math.exp(-2*w*h));o.p.addScaledVector(o.v,h)}return o.p};
 export class Rig{
   constructor(fig){
@@ -87,9 +91,22 @@ export class Rig{
         if(mx<.002)break;need.addScaledVector(this.g8,Math.min(mx,.2))}
       const L=need.length();if(L>CA)need.multiplyScalar(CA/L);need.multiplyScalar(w*Math.min(1,kw*3))}}
     return feder(o,need,need.lengthSq()>o.p.lengthSq()?F1:F2,dt)}
+  // Naeryo Chagi im Nahkampf: Nach dem Auftreffen gleitet das Bein vor dem Gegner herunter, statt durch Kopf und Brust zu fallen.
+  // Ohne Berührung bleibt die Bewegung unverändert. Liefert die Verschiebung des Knöchels
+  absetzen(o,g,S,H,K,F,kw,dt,an){const need=(this.n1??=V()).set(0,0,0);if(an&&kw>.02&&!g.liegt){const J=g.id,G=g.P,s=this.s,p=this.p,zur=(this.n2??=V()).copy(H).sub(G[J.chest]).setY(0).normalize(),bias=(this.n3??=V()).copy(zur).multiplyScalar(2.6),
+      zeh=(this.n4??=V()).copy(this.P[this.id['toe'+S]]).sub(this.P[this.id['foot'+S]]),x=this.n5??=V(),out=this.n6??=V(),weich=NTOL*(1-ss(NA1,NA2,p)),kv=(this.n7??=V()).set(0,0,0);if(o.k)kv.copy(G[J.head]).sub(o.k).clampLength(0,.12);(o.k??=V()).copy(G[J.head]); // der Kopf nickt nach dem Treffer nach vorn: ein Bild vorausschauen
+      for(let it=0;it<5;it++){let mx=0;for(const[t,z,rad]of NPKT){x.copy(K).lerp(F,t).addScaledVector(need,Math.min(1,t)).addScaledVector(zeh,z);const R=rad*s-weich;
+          let l=ausWeste(x,G[J.chest],g.Q[J.chest],g.s,R,zur,out);(this.n8??=V()).copy(x).sub(kv);const k=inKapsel(this.n8,G[J.head],G[J.neck],.105*g.s+R,bias,c5);if(k>l)l=k;
+          if(g.hands&&need.length()<NARM)for(const U of'LR'){const q=Math.max(inKapsel(x,G[J['farm'+U]],g.hands[U],.040*g.s+R,bias,c5),inKapsel(x,G[J['uarm'+U]],G[J['farm'+U]],.045*g.s+R,bias,c5));if(q*.8>l)l=q*.8}
+          if(l/t>mx)mx=l/t}
+        if(mx<.002)break;need.addScaledVector(zur,Math.min(mx,.25))}
+      // nicht so weit, dass das Bein unter der eigenen Hüfte zusammenklappt: sonst schlägt das Knie um
+      const vor=x.copy(F).sub(H).dot(zur)*-1,frei=Math.min(NMAX,Math.max(0,vor-NVOR*s));if(need.length()>frei)need.setLength(frei);need.multiplyScalar(ss(NA0,NA1,p)*Math.min(1,kw*3))}
+    // hinein in die Berührung folgt der Fuß sofort, danach kehrt er weich auf seine Bahn zurück
+    if(need.lengthSq()>=o.p.lengthSq()){const d=(this.n9??=V()).copy(need).sub(o.p);d.clampLength(0,NV*dt);o.p.add(d);o.v.set(0,0,0);return o.p}return feder(o,need,NF2,dt)}
   // Sichtbare Reaktion auslösen; ein neuer Treffer ersetzt den alten
   reagiere(o){if(this.weich&&this.re){const r=this.r0??=new Float64Array(NC);for(let i=0;i<NC;i++)r[i]=this.rl[i];this.rw=1}this.re=treffer(o)}
-  reset(){this.ma=this.pk=this.ab=null;this.fo=this.bo=this.fq=this.go=null;this.hr=undefined;this.rw=0;this.re=null;this.rl.fill(0);this.vel.fill(0);this.hs.L.p=this.hs.R.p=null;this.qk=null;this.fig.cloth?.reset();for(const S of'LR')this.feet[S].init=false;this.sp.forEach(s=>s[2].p=null);this.key='';this.imp.set(0,0,0);this.impV.set(0,0,0)}
+  reset(){this.ma=this.pk=this.ab=null;this.nz=null;this.fo=this.bo=this.fq=this.go=null;this.hr=undefined;this.rw=0;this.re=null;this.rl.fill(0);this.vel.fill(0);this.hs.L.p=this.hs.R.p=null;this.qk=null;this.fig.cloth?.reset();for(const S of'LR')this.feet[S].init=false;this.sp.forEach(s=>s[2].p=null);this.key='';this.imp.set(0,0,0);this.impV.set(0,0,0)}
   // Treffer-Impuls (Richtung im Kämpferraum)
   hit(x,z,s,tech,pow){this.pw=pow?clamp(.62+pow/52,.7,1.7):.8;this.by=tech;this.impV.x+=x*s;this.impV.z+=z*s;this.push=Math.abs(z)>.3?Math.sign(z):0;this.twistV+=(z?Math.sign(z):1)*s*34;this.shake=1}
   // f: Kämpfer aus der Kampflogik; o: {target:V3|null, show:'bow'|'win'|'lose'|'att'|null, showT}
@@ -233,6 +250,7 @@ export class Rig{
         const z=feder(o,(this.b5??=V()).copy(lat).multiplyScalar(Math.min(m,.2)*Math.min(1,kw*4)),m?55:24,dt);if(z.lengthSq()>1e-6)solve(a0.copy(H).addScaledVector(th,l1).addScaledVector(sh,l2).add(z),kn.clone())}
       // Beine des Gegners: Ein Bein in der Luft weicht ihnen aus. Wer gerade trifft, behält seine Bahn, dann weicht der andere ganz
       if(geg&&dt>0&&A!=='down'&&A!=='getup'){const o=(this.go??={L:{p:V(),v:V()},R:{p:V(),v:V()}})[S],z=this.beinFrei(o,geg,H,V().copy(H).addScaledVector(th,l1),V().copy(H).addScaledVector(th,l1).addScaledVector(sh,l2),kw,dt,q,qPel,A==='attack'&&S===this.kick);if(z.lengthSq()>4e-6)solve(V().copy(H).addScaledVector(th,l1).addScaledVector(sh,l2).add(z),kn.clone().addScaledVector(z,3))}
+      if(geg&&dt>0&&S===this.kick&&(this.tech==='naeryo'||this.nz)){const an=A==='attack'&&this.tech==='naeryo'&&this.p>NA0;if(an||this.nz){const o=this.nz??={p:V(),v:V()},K1=V().copy(H).addScaledVector(th,l1),z=this.absetzen(o,geg,S,H,K1,K1.clone().addScaledVector(sh,l2),kw,dt,an);if(z.lengthSq()>4e-6)solve(K1.addScaledVector(sh,l2).add(z),kn.clone().addScaledVector(UP,3*z.length()).addScaledVector(pf,2*z.length()));else if(!an&&o.v.lengthSq()<1e-4)this.nz=null}}
       // Weiche Bewegungen: Der Fuß hat Masse. Außer im Tritt selbst folgt er seiner Bahn weich, ohne in einem Bild zu springen
       if(this.weich&&dt>0){kn.copy(knie(th,sh,kn));this.masse(S,H.clone().addScaledVector(th,l1).addScaledVector(sh,l2),dt,A==='attack'&&S===this.kick&&this.p<2.02,A,w.kw>.02,z=>{const P=(this.pk??={L:kn.clone(),R:kn.clone()})[S];const e=.40*this.s,v=z.clone().sub(H),m=v.length();if(m<e){v.addScaledVector(pf,(e-m)*1.6).normalize();z.copy(H).addScaledVector(v,e)}const d=z.clone().sub(H).normalize(),u=P.clone().addScaledVector(d,-P.dot(d)),g=kn.clone().addScaledVector(d,-kn.dot(d));if(u.lengthSq()<1e-4)u.copy(g);u.normalize();let w=Math.atan2(V().crossVectors(u,g).dot(d),u.dot(g));w=clamp(w*Math.min(1,dt*18),-dt*10,dt*10);P.copy(u.applyAxisAngle(d,w));solve(z,P.clone())},()=>(this.pk??={L:kn.clone(),R:kn.clone()})[S].copy(kn))}
       const hinge=t1.crossVectors(sh,th).clone();const bend=hinge.length();const hk=V().crossVectors(kn,th.clone().negate()).normalize();if(bend>.02)hinge.normalize();if(hinge.dot(hk)<0)hinge.negate();const bk=ss(.05,.35,bend);hinge.multiplyScalar(bk).addScaledVector(hk,1-bk).normalize();

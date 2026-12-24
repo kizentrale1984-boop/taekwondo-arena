@@ -107,6 +107,7 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - `tools/figur/` erzeugt die Kämpfer in `data/fig_*` (Python und Blender, nur zum Bauen nötig, nicht zum Spielen). Körperform, Gesicht und Mimik stammen aus MakeHuman (CC0, also frei nutzbar). Anzug, Ausrüstung, Haut und Texturen sind selbst berechnet, der Faltenwurf mit einer eigenen Stoffsimulation (`cloth.c`)
 - `js/schaerfe.js` passt die Auflösung an: bei Ruckeln runter, nach einer ruhigen Zeit in der nächsten Kampfpause wieder hoch
 - Nahkampf (`beinFrei` und `PLATZ` in `js/rig.js`, alle Geräte mit „Weiche Bewegungen“): Beine in der Luft weichen den Beinen des Gegners aus, ganz nah stehen die Figuren sichtbar etwas weiter auseinander als in den Regeln. Unterbrochene hohe Tritte sinken im Bogen vor dem Körper ab. Die Kampfregeln bleiben davon unberührt
+- Naeryo Chagi im Nahkampf (`absetzen` in `js/rig.js`): Nach dem Treffer gleitet das Bein vor Kopf und Brust des Gegners herunter. Ohne Berührung bleibt die Grundbewegung genau gleich
 - `js/guertel.js` ersetzt den zu weiten Gürtel des Modells beim Laden durch ein anliegendes Band
 - `js/stoff.js` echte Stoffsimulation für Jacke und Hose (ab Grafik „Mittel“). Gerechnet wird in `js/stoffkern.js`, normalerweise im Hintergrund auf einem anderen Prozessorkern (`js/stoffwerker.js`). Klappt das nicht, rechnet das Hauptprogramm selbst.
 - `js/schweiss.js` Schweiß, gerötete Haut und Trefferspuren (Grafik „Mittel“ und „Hoch“)
@@ -124,6 +125,7 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - `node tests/human.mjs` menschenähnliche Testspieler gegen die drei Stufen
 - `node tests/motion.mjs 10` Bewegungssprünge, rutschende Füße
 - `node tests/beine.mjs 16` Beine gegen Beine des Gegners (`FEIN=1` davor für „Ultra“)
+- `node tests/naeryo.mjs` Naeryo Chagi im Nahkampf (`FEIN=1` davor für „Ultra“)
 - `node tests/schaerfe.mjs` Auflösung erholt sich und pendelt nicht
 - `python3 tests/vorspann.py` Vorspann, Name und Symbole
 - `python3 tests/klang.py` Hörprobe, neue Klänge, Hauptmenü, Anzeigen im Kampf, Ergebnis
@@ -169,5 +171,6 @@ Verlauf der Verbesserungen: siehe `PROTOKOLL.md`.
 3. Kämpfer & Gesichter: Foto laden, Punkte setzen, speichern, Seite neu laden. Ist das Gesicht noch da?
 4. „Alle Fotos löschen“ drücken, neu laden. Ist es weg?
 5. Handy quer: Turnier starten. Ist der Turnierplan lesbar, kommt nach einem starken Kopftreffer die Zeitlupe, lässt sie sich durch Tippen überspringen? Sind alle Knöpfe gut erreichbar, ruckelt etwas? Sonst Einstellungen, Grafik „Niedrig“.
-6. Handy: „Kämpfer & Gesichter“, „Gesicht scannen“. Kommt die Frage nach der Kamera, löst der Scan dreimal aus, sieht der Kopf dir ähnlich?
-7. Handy: „Zum Startbildschirm hinzufügen“, Flugmodus an, Spiel starten.
+6. Handy: „Bruchtest“, „Ein Brett“. Läuft der Zeiger flüssig, fühlt sich der grüne Bereich fair an? Danach „Ergebnis teilen“: Öffnet sich das Teilen-Menü?
+7. Handy: „Kämpfer & Gesichter“, „Gesicht scannen“. Kommt die Frage nach der Kamera, löst der Scan dreimal aus, sieht der Kopf dir ähnlich?
+8. Handy: „Zum Startbildschirm hinzufügen“, Flugmodus an, Spiel starten.
