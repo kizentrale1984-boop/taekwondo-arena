@@ -18,3 +18,13 @@ Gemischt mit `tools/klang/mischen.py`.
 | Raunen | [Crowd Oooh](https://freesound.org/s/324890/) | Adam_N |
 | Gong | [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx) | rubberduck |
 | Trommeln in der Musik | [VCSL](https://github.com/sgossner/VCSL) | Versilian Studios |
+
+## Neue Klänge zur Auswahl (`klang_knackig`, `klang_wuchtig`, `vorspann`)
+
+Gemischt mit `tools/klang/neu.py`. Ein Teil ist selbst berechnet (Klatschen, Körper der Weste, kleine Halle), der Rest sind Aufnahmen mit CC0:
+
+| Klang | Sammlung | Urheber |
+| --- | --- | --- |
+| Luftzug, Bass, Schimmer, Vorspann | [SFX Kit](https://github.com/wyzowl/sfx-kit) | Wyzowl |
+| Aufprall, Schritte | [Impact Sounds](https://kenney.nl/assets/impact-sounds) | Kenney |
+| Klatschen, Peitsche, Aufprall am Boden, Holz | Sammlung [game-sound-effects](https://www.npmjs.com/package/game-sound-effects), Aufnahmen von [OpenGameArt](https://opengameart.org) | siehe dort |

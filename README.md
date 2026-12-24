@@ -46,6 +46,11 @@ Linker Stick bewegen, LT blocken, RB ausweichen, LB Finte. A Dollyo, B Dollyo zu
 - **Knöpfe anordnen (Handy):** In den Einstellungen Größe wählen und Steuerkreis und Knöpfe verschieben (`js/tasten.js`). Die Leiste dabei lässt sich wegziehen und einklappen.
 - **Rekorde:** Siegesserie, Punkte in einer Runde, schnellster Sieg und Trefferquote stehen unter „Turnier“, „Dein Kämpfer“.
 - **Anzüge:** 4, 10 und 18 Sterne öffnen neue Farben, der erste Turniersieg den Meisteranzug (unter „Kämpfer & Gesichter“).
+- **Weiterspielen:** Der goldene Knopf im Menü startet direkt deinen nächsten Turnierkampf.
+- **Knöpfe zeigen, was geht:** Grün = der Tritt reicht, Gold = jetzt kontern, blass = zu müde. Am PC in der Tastenleiste, am Handy auf den Knöpfen.
+- **Serie und Endspurt:** Ab drei Treffern ohne Gegentreffer erscheint die Serie. In den letzten 10 Sekunden glüht der Rand. Beides ist nur Anzeige und ändert keine Regel.
+- **Dein Trainer:** Nach dem Kampf steht dort, was nicht geklappt hat, mit einem Knopf zur passenden Lektion.
+- **Hörprobe:** Einstellungen, „Klänge vergleichen“. Alte und neue Klänge anhören und auswählen. Voreingestellt sind die alten. Die Wahl gilt nur auf diesem Gerät.
 - **Vollbild:** Knopf im Menü und in der Pause, oder F11.
 
 Der Spielstand liegt nur im Browser. Wer die Browserdaten löscht, löscht auch Gürtel und Sterne.
@@ -91,7 +96,7 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - `js/treffer.js` Trefferreaktionen: vorn, Seite, Kopf, von oben, Block, gestreift; abhängig von Wucht, Richtung und Müdigkeit, nur sichtbar, ohne Einfluss auf die Regeln
 - `js/haare.js` einzelne Haarsträhnen und Haarglanz
 - `js/mimik.js` Mimik und Blick: Anspannung, Schrei, Schmerz, Freude, Enttäuschung, schweres Atmen, Lidschlag, kleine Augensprünge
-- `js/face.js` Gesichter, `js/arena.js` Halle, `js/audio.js` Töne, `js/ui.js` Menüs
+- `js/face.js` Gesichter, `js/arena.js` Halle, `js/audio.js` Töne, `js/hoerprobe.js` Klangauswahl, `js/ui.js` Menüs
 - Falten, Säume und Nähte in die Stoffbilder backen (einmal nach jedem vollen Bau, sonst werden sie doppelt aufgetragen): `python3 tools/figur/falten.py m f`
 - Nur die Köpfe neu bauen: `NUR=1 LODS=0,1,2 python3 tools/figur/build.py m` (und `f`)
 - `tools/figur/` erzeugt die Kämpfer in `data/fig_*` (Python und Blender, nur zum Bauen nötig, nicht zum Spielen). Körperform, Gesicht und Mimik stammen aus MakeHuman (CC0, also frei nutzbar). Anzug, Ausrüstung, Haut und Texturen sind selbst berechnet, der Faltenwurf mit einer eigenen Stoffsimulation (`cloth.c`)
@@ -103,7 +108,7 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - `js/mocap.js` echte Bewegungsaufnahmen für Ap Chagi, Dollyo Chagi, Yop Chagi, den Fauststoß und das Stehen, gebaut mit `tools/bewegung/bauen.py`. Quelle: CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu, laut Beschreibung frei nutzbar für Forschung und kommerzielle Projekte. „The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.“
 - `js/figur.js` lädt die Kämpfer, `js/face.js` legt Hautton oder Foto auf den Kopf
 - `data/publikum.*` Zuschauer, gebaut mit `tools/figur/publikum.py` (acht Staturen)
-- `ton/` echte, frei nutzbare Aufnahmen (CC0), Herkunft in `ton/QUELLEN.md`, gemischt mit `tools/klang/mischen.py`
+- `ton/` echte, frei nutzbare Aufnahmen (CC0), Herkunft in `ton/QUELLEN.md`, gemischt mit `tools/klang/mischen.py` und `tools/klang/neu.py`
 - `lib/three.min.js` Three.js 0.188 (MIT-Lizenz, lokal)
 - `tests/` Prüfprogramme, z. B. `node tests/balance.mjs 200`
 
@@ -116,6 +121,7 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - `node tests/beine.mjs 16` Beine gegen Beine des Gegners (`FEIN=1` davor für „Ultra“)
 - `node tests/schaerfe.mjs` Auflösung erholt sich und pendelt nicht
 - `python3 tests/vorspann.py` Vorspann, Name und Symbole
+- `python3 tests/klang.py` Hörprobe, neue Klänge, Hauptmenü, Anzeigen im Kampf, Ergebnis
 - `node tests/gesicht.mjs` Lage und Form beim Gesichtsscan, `python3 tests/scan.py` Scan mit nachgestellter Kamera (Bilder der eigenen Modellköpfe)
 - `python3 tests/functional.py` Tasten, Touch, Ton, Menüs
 - `python3 tests/soak.py 60` Dauertest
