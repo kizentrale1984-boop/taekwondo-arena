@@ -40,7 +40,7 @@ async function setup(){
   R.shadowMap.enabled=true;R.shadowMap.type=G.q>2&&softShadows()?T.BasicShadowMap:T.PCFShadowMap;
   {const g=R.getContext(),x=g.getExtension('WEBGL_debug_renderer_info');let n=x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER);n=String(n||'').replace(/ ?\((TM|R)\)/gi,'');G.gpu=(/ANGLE \([^,]*, ?([^,]*?)( Direct3D| \(0x|,|\))/.exec(n)?.[1]||n).replace(/\/PCIe.*|\(TM\)|\(R\)/g,'').trim();G.weakGpu=/intel|uhd|iris|swiftshader|llvmpipe|basic render/i.test(n)&&!/arc/i.test(n)}R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.02;
   scene=G.scene=new T.Scene();cam=G.cam=new T.PerspectiveCamera(30,1,.1,60);
-  load(20,'Baue die Halle …');await tick();await loadCrowd();arena=G.arena=buildArena(scene,R,G.q,G.cfg.arena,G.fein);fx=G.fx=new Effects(scene);G.conf=new Confetti(scene,G.fein?900:G.q>0?260:120,G.fein);
+  load(20,'Baue die Halle …');await tick();await loadCrowd();arena=G.arena=buildArena(scene,R,G.q,G.cfg.arena,G.fein);fx=G.fx=new Effects(scene,G.fein);G.conf=new Confetti(scene,G.fein?900:G.q>0?260:120,G.fein);
   load(50,'Kämpfer ziehen den Dobok an …');await tick();for(const i of[0,1])try{G.faces[i]=await loadFace('p'+i)||null}catch{}
   await Promise.all([G.setFighter(0),G.setFighter(1)]);
   if(G.q>0){const fein=G.q>2||(G.q>1&&!touchDev()),b=fein?await body('m'):await loadBody('m',1),f=makeFigure(b,{skin:SKINS[1],hair:0x2a2320,referee:true,q:fein?G.q:Math.min(1,G.q)});if(fein)G.coach=await coaches(b);const r=faceTexture({skin:SKINS[1],body:b});f.mats.skin.map=r.tex;f.mats.limb.color.set(r.tone);f.mats.eye.map=eyeTexture();scene.add(f.group);ref=G.ref={fig:f,rig:neuRig(f),x:0,z:-2.3,face:-Math.PI/2,front:'L',vx:0,vz:0,st:100,act:'idle',t:0,dur:0,lastAtk:0,show:null,showT:0}}
@@ -55,7 +55,8 @@ G.dpr=()=>(G.q>2?Math.min(3,Math.max(1.5,(devicePixelRatio||1)*1.25)):Math.min(d
 function size(){R.setPixelRatio(G.dpr());R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();if(post)post.size(R.domElement.width,R.domElement.height);fx.pts.material.uniforms.h.value=innerHeight*R.getPixelRatio()/(2*Math.tan(cam.fov*Math.PI/360))}
 // Augen, Wimpern und Mund sieht man im verschwommenen Spiegelbild der Matte nicht: am Handy dort weglassen
 const kleinteile=()=>[...G.figs,ref?.fig].flatMap(f=>f?['eye','lash','teeth','tongue','hoehle'].map(k=>f.meshes[k]).filter(Boolean):[]);
-G.resize=size;G.draw=()=>{arena.mirror&&post&&G.aus!=='spiegel'&&arena.mirror(R,cam,post.mob?kleinteile():undefined);post?post.render(scene,cam,clamp(G.shake,0,1)*(G.stop>0?1:.4),G.time,G.focus||5,G.dof??.5):R.render(scene,cam)};
+G.resize=size;G.draw=()=>{if(G.fein){arena.glied(G.rigs,ref);if(post)post.glieder=G.rigs}
+  arena.mirror&&post&&G.aus!=='spiegel'&&arena.mirror(R,cam,post.mob?kleinteile():undefined);post?post.render(scene,cam,clamp(G.shake,0,1)*(G.stop>0?1:.4),G.time,G.focus||5,G.dof??.5):R.render(scene,cam)};
 // „Ultra“ lädt die feinsten Figuren; klappt das nicht, geht es mit denen von „Hoch“ weiter
 const body=async s=>{if(G.q>2)try{return await loadBody(s,2)}catch(e){console.warn(e)}return loadBody(s,G.q>1?0:1)};
 G.setFighter=async i=>{const c=G.P(i),b=await body(c.sex);const old=G.figs[i];if(old){scene.remove(old.group);old.dispose()}

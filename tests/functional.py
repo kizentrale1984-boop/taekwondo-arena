@@ -102,4 +102,12 @@ with sync_playwright() as p:
         if soll:
             r=pg.evaluate("()=>{document.getElementById('ui').innerHTML='';G.start('demo',{seed:4,level:'schwer',quick:true});let bad=0,n=0;while(n++<2400&&G.match.phase!=='matchEnd'){G.frame(1/60);for(const g of G.rigs)for(const p of g.P)if(!(Math.abs(p.x)<9&&p.y>-.3&&p.y<4))bad++;for(const f of G.figs)for(let i=0;i<f.cloth.data.length;i+=61)if(!isFinite(f.cloth.data[i])||Math.abs(f.cloth.data[i])>2.01)bad++}G.draw();return[bad,n]}");chk(f'Ultra: Kampf läuft sauber {r}',r[0]==0)
         e=[x for x in pg.errs if 'script-src' not in x];chk(f'Keine Fehler {e[:2]}',not e);b.close()
+    # Halle auf „Ultra“: Bewegungsunschärfe nur bei schnellen Gliedern, nur am PC
+    for q,mob in[(3,False),(2,False),(3,True)]:
+        b,pg=open_page(p,f'index.html?test=1&q={q}',480,270,**({'has_touch':True,'is_mobile':True} if mob else {}));pg.wait_for_function('window.G&&G.ready',timeout=240000)
+        if q==3 and not mob:
+            r=pg.evaluate("""()=>{document.getElementById('ui').innerHTML='';G.start('training');for(let i=0;i<60;i++)G.frame(1/60);const P=G.post,Z=P.wi.Z.texture;let n=0;const w=P.wisch;P.wisch=function(...a){const t=w.apply(this,a);if(t===Z)n++;return t};const f=G.match.f;f[1].x=5;f[0].x=-1;for(let i=0;i<40;i++)G.frame(1/60);G.draw();G.draw();const ruhe=n;G.input.q={tech:'dollyo'};for(let i=0;i<40;i++){G.frame(1/60);G.draw()}const tritt=n;for(let i=0;i<60;i++)G.frame(1/60);G.draw();G.draw();return[ruhe,tritt>ruhe,G.R.getContext().getError(),G.arena.ku.value.filter(v=>v.w>0).length>=18,!!G.arena.stufen]}""")
+            chk(f'Halle Ultra: Tritt verwischt, Stand scharf, Beinschatten {r}',r[0]==0 and r[1] and r[2]==0 and r[3] and r[4])
+        else:chk(f'Halle Stufe {q}{" Handy" if mob else ""}: ohne Ultra-Zusätze',pg.evaluate("G.draw(),!G.post.wi&&!G.arena.stufen&&!G.arena.ku"))
+        e=[x for x in pg.errs if 'script-src' not in x];chk(f'Keine Fehler {e[:2]}',not e);b.close()
 print(ok,'ok,',bad,'fehlen')
