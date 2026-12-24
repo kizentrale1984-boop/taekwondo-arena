@@ -1,6 +1,7 @@
 // Lädt die Kämpfermodelle (gebaut mit tools/figur) und setzt daraus bewegliche 3D-Figuren zusammen.
 import * as T from '../lib/three.min.js';
 import {RUHE} from './mimik.js';
+import {mundInnen} from './face.js';
 import {straehnen,haarShader} from './haare.js';
 import {BOUNCE,bounceShader} from './ultra.js';
 import {sweatU,sweatShader,lidShader} from './schweiss.js';
@@ -37,6 +38,7 @@ export async function loadBody(sex,lod=0){
         // Schiedsrichter und Betreuer tragen keine Handschuhe. Deren Form dient ihnen in Hautfarbe als ganze Hand
         {let q0=0;const L=[];for(const p of ps){if(p.name.startsWith('glove'))L.push(...I.subarray(q0,q0+p.ni));q0+=p.ni}if(L.length){const h=g.clone();h.setIndex(new T.BufferAttribute(new I.constructor(L),1));h.boundingSphere=g.boundingSphere;geos.faustR=h}}
         let q0=0;for(const p of ps){if(p.name==='belt'){const h=g.clone();h.setIndex(new T.BufferAttribute(I.slice(q0,q0+p.ni),1));h.boundingSphere=g.boundingSphere;geos.beltR=h}q0+=p.ni}}}
+    if(geos.skin)mundInnen(geos.skin,meta.lm);
     // Frau ohne Helm (Betreuerin): Oberkopf aus der Kopfhaut ableiten und mit Strähnen bedecken
     if(sex==='f'&&geos.hair&&!geos.hairR){const S=geos.skin,P=S.attributes.position.array,N=S.attributes.normal.array,I=S.index.array,[ex,ey]=bp3('eyeL'),sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},on=i=>{const x=P[i*3]-ex,y=P[i*3+1]-ey,z=Math.abs(P[i*3+2]);return y-(.058-sm(-.035,-.075,x)*.070-sm(-.10,-.15,x)*.065-sm(.045,.068,z)*.020*sm(-.06,-.03,x))},map=new Map(),V=[],F=[];
       for(let i=0;i<I.length;i+=3){const t=[I[i],I[i+1],I[i+2]];if(t.some(v=>on(v)<0||P[v*3+1]<ey-.09))continue;for(const v of t){if(!map.has(v)){map.set(v,V.length);V.push(v)}F.push(map.get(v))}}
@@ -133,11 +135,12 @@ diffuseColor.rgb*=(up>.5?1.:.55)*mix(.25,1.,smoothstep(uZb.z-.030,uZb.z-.004,vRe
     const x=new T.SkinnedMesh(g,m[mat]);x.bind(skel,new T.Matrix4());x.bindMode='detached';x.frustumCulled=false;x.castShadow=!['eye','lash','teeth','tongue'].includes(mat);x.receiveShadow=!(o.fein&&!ref&&k==='eye');x.name=k;group.add(x);meshes[k]=x;
     if(HEAD.includes(mat)&&x.morphTargetInfluences)heads.push(x);if(k==='cloth'&&x.morphTargetInfluences)hose=x}
   // dunkle Mundhöhle, sonst sieht man bei offenem Mund durch den Kopf
-  if(meshes.teeth&&body.lm?.mouth){const g=new T.SphereGeometry(1,14,10);g.scale(.030,.036,.027);g.translate(eb[0]+body.lm.mouth[0]-.036,eb[1]+body.lm.mouth[1]-.012,0);const n=g.attributes.position.count,si=new Uint8Array(n*4),w=new Float32Array(n*4);for(let i=0;i<n;i++){si[i*4]=body.id.head;w[i*4]=1}g.setAttribute('skinIndex',new T.BufferAttribute(si,4));g.setAttribute('skinWeight',new T.BufferAttribute(w,4));const x=new T.SkinnedMesh(g,m.hoehle=new T.MeshBasicMaterial({color:0x120505,side:T.BackSide}));x.bind(skel,new T.Matrix4());x.bindMode='detached';x.frustumCulled=false;x.name='hoehle';group.add(x);meshes.hoehle=x}
+  if(meshes.teeth&&body.lm?.mouth){const g=new T.SphereGeometry(1,14,10);g.scale(.030,.036,.027);g.translate(eb[0]+body.lm.mouth[0]-.036,eb[1]+body.lm.mouth[1]-.012,0);{const k=g.clone(),c=[eb[0]+body.lm.mouth[0]-.036,eb[1]+body.lm.mouth[1]-.012];k.translate(-c[0],-c[1],0);k.scale(.022/.030,.034/.036,.0205/.027);k.translate(c[0]-.005,c[1],0);g.morphAttributes.position=[k.attributes.position]} // beim Schrei schmaler, sonst ragt sie aus der Wange
+    const n=g.attributes.position.count,si=new Uint8Array(n*4),w=new Float32Array(n*4);for(let i=0;i<n;i++){si[i*4]=body.id.head;w[i*4]=1}g.setAttribute('skinIndex',new T.BufferAttribute(si,4));g.setAttribute('skinWeight',new T.BufferAttribute(w,4));const x=new T.SkinnedMesh(g,m.hoehle=new T.MeshBasicMaterial({color:0x120505,side:T.BackSide}));x.bind(skel,new T.Matrix4());x.bindMode='detached';x.frustumCulled=false;x.name='hoehle';group.add(x);meshes.hoehle=x}
   body.bones.forEach((b,i)=>bones[i].matrixWorld.makeTranslation(...b.pos));
   const fig={fein:!!o.fein,group,mats:m,bones,skel,meshes,body,hose,ex:RUHE(),
     sweat(v,hot=v,t=0){sw.uSw.value=v;sw.uHot.value=hot;sw.uTm.value=t},mark(side,v){const k=side<0?'x':'y';sw.uMk.value[k]=Math.min(1,sw.uMk.value[k]+v)},clean(){sw.uMk.value.set(0,0)},
-    face(e){const op=e.shout>.03||e.pain>.12||(e.freude||0)>.25||(e.atem||0)>.3;for(const k of['teeth','tongue','hoehle'])if(meshes[k])meshes[k].visible=op;for(const h of heads){const I=h.morphTargetInfluences;I[0]=e.blink*(1-.75*e.pain);I[1]=e.shout*.82;I[2]=e.pain*(1-e.shout);I[3]=e.focus*(1-e.pain)*(1-e.shout);if(I.length>4){const k=(1-e.pain)*(1-e.shout*.8);I[4]=(e.freude||0)*k;I[5]=(e.trauer||0)*k;I[6]=(e.atem||0)*k*(1-.5*(e.freude||0));I[7]=(e.wach||0)*k*(1-e.blink)}}
+    face(e){const op=e.shout>.03||e.pain>.12||(e.freude||0)>.25||(e.atem||0)>.3;for(const k of['teeth','tongue','hoehle'])if(meshes[k])meshes[k].visible=op;if(meshes.hoehle)meshes.hoehle.morphTargetInfluences[0]=Math.min(1,Math.max(0,e.shout,.6*e.pain,.55*(e.freude||0),.35*(e.atem||0)));for(const h of heads){const I=h.morphTargetInfluences;I[0]=e.blink*(1-.75*e.pain);I[1]=e.shout*.82;I[2]=e.pain*(1-e.shout);I[3]=e.focus*(1-e.pain)*(1-e.shout);if(I.length>4){const k=(1-e.pain)*(1-e.shout*.8);I[4]=(e.freude||0)*k;I[5]=(e.trauer||0)*k;I[6]=(e.atem||0)*k*(1-.5*(e.freude||0));I[7]=(e.wach||0)*k*(1-e.blink)}}
       const f=e.freude||0;sw.uEx.value.set(Math.min(1,Math.max(e.focus*.55,e.shout*.8,e.pain)),Math.min(1,f*.8+e.pain+e.shout*.35),Math.min(1,f*.9+e.shout*.75+e.pain*.7),Math.min(1,(e.trauer||0)+(e.wach||0)*.7))},
     legs(bl,br,cl,cr){if(hose){const I=hose.morphTargetInfluences;I[0]=bl;I[1]=br;I[2]=cl;I[3]=cr}},
     dispose(){for(const k in m){if(k==='skin'||k==='eye')m[k].map?.dispose();m[k].dispose()}skel.dispose();meshes.hoehle?.geometry.dispose()}};
