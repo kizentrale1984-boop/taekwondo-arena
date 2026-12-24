@@ -69,10 +69,27 @@ with sync_playwright() as p:
     r=pg.evaluate("()=>{G.cfg.tag={...G.tag(),k:'kopf',need:1,g:0,done:false,serie:0};const s=G.cfg.tour.stars;G.match.phase='fight';G.match.emit('hit',{who:0,on:1,tech:'dollyoH',pts:3,level:'head',power:20});G.frame(1/60);return[G.cfg.tag.done,G.cfg.tour.stars-s,G.cfg.tag.serie]}");chk(f'Tagesaufgabe bringt Sterne {r}',r==[True,2,1])
     pg.evaluate("()=>{G.cfg.tour={belt:0,stage:0,stars:0,best:{},pech:3};G.quit()}");r=pg.evaluate("async()=>{const {opponent}=await import('/js/turnier.js');return opponent(3,1,3).level.react>opponent(3,1).level.react}");chk('Turnier: nach Niederlagen nachsichtiger',r)
     e=[x for x in pg.errs if 'script-src' not in x];chk(f'Keine Fehler {e[:2]}',not e);b.close()
+    # Handy: weiche Bewegungen umschalten, Knöpfe anordnen
+    b,pg=open_page(p,'index.html?test=1&q=1',800,360,has_touch=True,is_mobile=True);pg.wait_for_function('window.G&&G.ready',timeout=90000);pg.wait_for_timeout(400)
+    chk('Weiche Bewegungen von Anfang an',pg.evaluate("G.rigs.every(r=>r.weich)&&G.ref.rig.weich&&!G.fein"));pg.tap('[data-a="s"]');pg.tap('[data-a="wb"][data-v="0"]');chk('Weiche Bewegungen sofort aus und gespeichert',pg.evaluate("G.rigs.every(r=>!r.weich)&&!G.ref.rig.weich&&JSON.parse(localStorage.getItem('tkd-cfg')).weich===false"));pg.tap('[data-a="wb"][data-v="1"]')
+    RC="()=>Object.fromEntries([document.getElementById('stick'),...document.querySelectorAll('#pads button')].map(e=>{const r=e.getBoundingClientRect();return[e.dataset.k,[r.left,r.top,r.right,r.bottom]]}))"
+    def gut(r,w,h):return all(x[0]>=0 and x[1]>=0 and x[2]<=w+.5 and x[3]<=h+.5 and x[2]-x[0]>=43.9 and x[3]-x[1]>=43.9 for x in r.values())
+    def zieh(k,dx,dy):
+        x=pg.evaluate(RC)[k];x0=(x[0]+x[2])/2;y0=(x[1]+x[3])/2;pg.mouse.move(x0,y0);pg.mouse.down();pg.mouse.move(x0+dx/2,y0+dy/2);pg.mouse.move(x0+dx,y0+dy);pg.mouse.up()
+    pg.tap('[data-a="ta"]');pg.wait_for_timeout(150);r0=pg.evaluate(RC);zieh('stick',90,-60);r1=pg.evaluate(RC);chk('Steuerkreis verschoben, Knöpfe bleiben',abs(r1['stick'][0]-r0['stick'][0]-90)<2 and abs(r1['ap'][0]-r0['ap'][0])<1);zieh('ap',-60,-20);r2=pg.evaluate(RC);chk('Ganze Gruppe verschoben',all(abs(r2[k][0]-r1[k][0]+60)<2 for k in r1 if k!='stick'))
+    pg.tap('.anl [data-a="e"][data-v="1"]');zieh('ap',-90,30);r3=pg.evaluate(RC);chk('Einzelner Knopf verschoben',abs(r3['ap'][0]-r2['ap'][0]+90)<2 and abs(r3['dwit'][0]-r2['dwit'][0])<1);zieh('ap',160,-30);r4=pg.evaluate(RC);chk('Kein Knopf auf einem anderen',abs(r4['ap'][0]-r3['ap'][0])<2)
+    zieh('stick',-900,900);chk('Nichts verlässt das Bild',gut(pg.evaluate(RC),800,360));chk('Beim Anordnen wird nicht gekämpft',pg.evaluate("!G.input.q&&G.input.st[0]===0"));pg.tap('.anl [data-a="ok"]');pg.reload();pg.wait_for_function('window.G&&G.ready',timeout=90000);pg.wait_for_timeout(500)
+    pg.tap('[data-a="f"]');pg.tap('[data-a="go"]');pg.evaluate(F,430);pg.evaluate(R);pg.wait_for_timeout(200);r5=pg.evaluate(RC);chk('Anordnung gilt nach Neustart im Kampf',abs(r5['ap'][0]-r4['ap'][0])<2 and gut(r5,800,360));pg.tap('#pads button[data-k="ap"]');pg.evaluate(F,3);chk('Verschobener Knopf tritt',pg.evaluate("G.match.f[0].tech")=='ap');pg.evaluate(R)
+    x=r5['stick'];pg.mouse.move((x[0]+x[2])/2,(x[1]+x[3])/2);pg.mouse.down();pg.mouse.move(x[2]-6,(x[1]+x[3])/2);pg.evaluate(F,3);chk('Verschobener Steuerkreis steuert',pg.evaluate("G.match.f[0].moving")==1);pg.mouse.up()
+    pg.evaluate("document.exitFullscreen?.().catch(()=>{})");pg.wait_for_timeout(400)
+    for w,h in[(640,320),(1000,450),(568,320)]:pg.set_viewport_size({'width':w,'height':h});pg.wait_for_timeout(250);chk(f'Knöpfe passen auf {w}x{h}',gut(pg.evaluate(RC),w,h) and pg.evaluate("async()=>(await import('/js/tasten.js')).frei()"))
+    pg.set_viewport_size({'width':800,'height':360});pg.wait_for_timeout(200)
+    for g in['klein','gross']:pg.evaluate("g=>{G.cfg.tasten={gr:g};dispatchEvent(new Event('resize'))}",g);pg.wait_for_timeout(120);r6=pg.evaluate(RC);chk(f'Größe {g}: im Bild, mindestens 44 px',gut(r6,800,360) and (r6['ap'][2]-r6['ap'][0]<r0['ap'][2]-r0['ap'][0])==(g=='klein'))
+    e=[x for x in pg.errs if 'script-src' not in x];chk(f'Keine Fehler {e[:2]}',not e);b.close()
     # Feine Bewegung und Stoff: nur „Ultra“ am PC, nie am Handy und nie auf anderen Stufen
     for q,mob,soll in[(3,False,True),(2,False,False),(3,True,False)]:
         k={'has_touch':True,'is_mobile':True} if mob else {}
-        b,pg=open_page(p,f'index.html?test=1&q={q}',480,270,**k);pg.wait_for_function('window.G&&G.ready',timeout=240000);r=pg.evaluate("[!!G.fein,G.rigs.every(r=>r.fein===G.fein),G.figs.every(f=>!!f.cloth.kern.fein===G.fein),'jk' in G.figs[0].body.geos.cloth.attributes]");chk(f'Stufe {q} {"Handy" if mob else "PC"}: fein {soll}',r==[soll,True,True,soll])
+        b,pg=open_page(p,f'index.html?test=1&q={q}',480,270,**k);pg.wait_for_function('window.G&&G.ready',timeout=240000);r=pg.evaluate("[!!G.fein,G.rigs.every(r=>r.weich===true),G.figs.every(f=>!!f.cloth.kern.fein===G.fein),'jk' in G.figs[0].body.geos.cloth.attributes]");chk(f'Stufe {q} {"Handy" if mob else "PC"}: fein {soll}',r==[soll,True,True,soll])
         if soll:
             r=pg.evaluate("()=>{document.getElementById('ui').innerHTML='';G.start('demo',{seed:4,level:'schwer',quick:true});let bad=0,n=0;while(n++<2400&&G.match.phase!=='matchEnd'){G.frame(1/60);for(const g of G.rigs)for(const p of g.P)if(!(Math.abs(p.x)<9&&p.y>-.3&&p.y<4))bad++;for(const f of G.figs)for(let i=0;i<f.cloth.data.length;i+=61)if(!isFinite(f.cloth.data[i])||Math.abs(f.cloth.data[i])>2.01)bad++}G.draw();return[bad,n]}");chk(f'Ultra: Kampf läuft sauber {r}',r[0]==0)
         e=[x for x in pg.errs if 'script-src' not in x];chk(f'Keine Fehler {e[:2]}',not e);b.close()

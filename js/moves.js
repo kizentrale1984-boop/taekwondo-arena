@@ -168,20 +168,26 @@ for(const n of['naeryo','naeryo#0','naeryo#1'])if(MOVES[n]){const leg=new Set(['
   const keys=MOVES[n].keys.map(k=>k.p>.6&&k.p<.7?{p:k.p,r:Object.fromEntries(Object.entries(k.r).filter(([c])=>!leg.has(c)))}:k).concat(neu).sort((a,b)=>a.p-b.p);MOVES[n+'~']={...MOVES[n],keys}}
 // Glatte Kurve ohne Überschwingen (PCHIP) je Kanal
 for(const n in MOVES){const m=MOVES[n],tr={};for(const k of m.keys)for(const c in k.r)(tr[C[c]]??=[]).push([k.p,k.r[c]]);m.tr=Object.entries(tr).map(([c,k])=>({c:+c,k}));m.end=m.abs?m.keys.at(-1).p:3}
-function evalK(k,t){const n=k.length;if(t<=k[0][0])return k[0][1];if(t>=k[n-1][0])return k[n-1][1];let i=0;while(t>k[i+1][0])i++;const h=k[i+1][0]-k[i][0],d=(k[i+1][1]-k[i][1])/h;
-  const sl=j=>{if(j<=0||j>=n-1)return 0;const h0=k[j][0]-k[j-1][0],h1=k[j+1][0]-k[j][0],a=(k[j][1]-k[j-1][1])/h0,b=(k[j+1][1]-k[j][1])/h1;if(a*b<=0)return 0;const w1=2*h1+h0,w2=h1+2*h0;return(w1+w2)/(w1/a+w2/b)};
-  const m0=sl(i),m1=sl(i+1),s=(t-k[i][0])/h,s2=s*s,s3=s2*s;return k[i][1]*(2*s3-3*s2+1)+m0*h*(s3-2*s2+s)+k[i+1][1]*(-2*s3+3*s2)+m1*h*(s3-s2)}
-const buf=[];
+const steig=(k,n,j)=>{if(j<=0||j>=n-1)return 0;const h0=k[j][0]-k[j-1][0],h1=k[j+1][0]-k[j][0],a=(k[j][1]-k[j-1][1])/h0,b=(k[j+1][1]-k[j][1])/h1;if(a*b<=0)return 0;const w1=2*h1+h0,w2=h1+2*h0;return(w1+w2)/(w1/a+w2/b)};
+function evalK(k,t){const n=k.length;if(t<=k[0][0])return k[0][1];if(t>=k[n-1][0])return k[n-1][1];let i=0;while(t>k[i+1][0])i++;const h=k[i+1][0]-k[i][0],m0=steig(k,n,i),m1=steig(k,n,i+1),s=(t-k[i][0])/h,s2=s*s,s3=s2*s;return k[i][1]*(2*s3-3*s2+1)+m0*h*(s3-2*s2+s)+k[i+1][1]*(-2*s3+3*s2)+m1*h*(s3-s2)}
+const buf=[],anf=[0,0],enf=[0,0];
+// Wert eines Kanals; fehlende Anfangs- und Endwerte kommen aus der Haltung davor und danach
+function kanal(m,c,k,p,start,end){const L=k[k.length-1],vorn=k[0][0]>0,hint=!m.hold&&L[0]<m.end;if(!vorn&&!hint)return evalK(k,p);buf.length=0;if(vorn){anf[1]=start[c];buf.push(anf)}for(let i=0;i<k.length;i++)buf.push(k[i]);if(hint){let e=end[c];if(YAW.has(c))e+=360*Math.round((L[1]-e)/360);enf[0]=m.end;enf[1]=e;buf.push(enf)}return evalK(buf,p)}
+const uebergang=(m,p)=>{const s=Math.min(1,Math.max(0,(p/m.end-.55)/.4));return s*s*(3-2*s)};
 export function evalMove(name,p,start,end,out){const m=MOVES[name];out.set(p<m.end*.5?start:end);
-  for(const{c,k}of m.tr){let q=k;if(k[0][0]>0||(!m.hold&&k.at(-1)[0]<m.end)){q=buf;q.length=0;if(k[0][0]>0)q.push([0,start[c]]);for(const x of k)q.push(x);if(!m.hold&&k.at(-1)[0]<m.end){let e=end[c];if(YAW.has(c))e+=360*Math.round((k.at(-1)[1]-e)/360);q.push([m.end,e])}}out[c]=evalK(q,p)}
+  for(const{c,k}of m.tr)out[c]=kanal(m,c,k,p,start,end);
   // nicht belegte Kanäle sanft von Start- zu Endhaltung
-  const s=Math.min(1,Math.max(0,(p/m.end-.55)/.4)),e=s*s*(3-2*s);const used=m.used??=new Set(m.tr.map(x=>x.c));for(let i=0;i<NC;i++)if(!used.has(i))out[i]=start[i]+(end[i]-start[i])*e;return out}
+  const e=uebergang(m,p),used=m.used??=new Set(m.tr.map(x=>x.c));for(let i=0;i<NC;i++)if(!used.has(i))out[i]=start[i]+(end[i]-start[i])*e;return out}
 
-// Nur „Ultra“: tastet die Bewegung in echter Zeit rund um den Augenblick ab und mittelt. Weil auch nach vorn geschaut wird, entsteht
+// „Weiche Bewegungen“: tastet die Bewegung in echter Zeit rund um den Augenblick ab und mittelt. Weil auch nach vorn geschaut wird, entsteht
 // keine Verzögerung, aber alle Tempo-Rucke an den Phasengrenzen verschwinden. Hüfte läuft voraus, Arme und Kopf folgen (Bilder zu 1/60 s).
 const VOR=new Float64Array(NC);for(const n of['pyaw','px','py','pz'])VOR[C[n]]=1.3;for(const n of['pux','puz'])VOR[C[n]]=.9;for(const n of['cyaw','cux','cuz'])VOR[C[n]]=.3;for(const S of'RL'){for(const a of'xyz'){VOR[C[S+'t'+a]]=.5;VOR[C[S+'h'+a]]=-1.5}VOR[C[S+'ft']]=-.6;VOR[C[S+'hr']]=-1.5}
-const G5=[[-1.6,.0625],[-.8,.25],[0,.375],[.8,.25],[1.6,.0625]],gr=[...new Set(VOR)],gi=gr.map(v=>[...VOR.keys()].filter(i=>VOR[i]===v)),bf=new Float64Array(NC);
-export function evalFein(name,p,d,start,end,out){const zeit=p<=1?p*d[0]:p<=2?d[0]+(p-1)*d[1]:d[0]+d[1]+(p-2)*d[2],P=t=>t<=0?0:t<=d[0]?t/d[0]:t<=d[0]+d[1]?1+(t-d[0])/d[1]:Math.min(3,2+(t-d[0]-d[1])/d[2]);out.fill(0);
-  gr.forEach((v,g)=>{for(const[o,w]of G5){evalMove(name,P(zeit+v+o),start,end,bf);for(const i of gi[g])out[i]+=bf[i]*w}});return out}
+const G5=[[-1.6,.0625],[-.8,.25],[0,.375],[.8,.25],[1.6,.0625]],gr=[...new Set(VOR)];
+// Je Zeitversatz nur die Kanäle rechnen, die ihn brauchen. teile: einmal je Bewegung vorbereitet
+const teile=m=>m.teile??=gr.map(v=>({tr:m.tr.filter(x=>VOR[x.c]===v),frei:[...VOR.keys()].filter(i=>VOR[i]===v&&!m.tr.some(x=>x.c===i))}));
+function dazu(m,q,p,w,start,end,out){for(let i=0;i<q.tr.length;i++){const x=q.tr[i];out[x.c]+=kanal(m,x.c,x.k,p,start,end)*w}if(q.frei.length){const e=uebergang(m,p);for(let i=0;i<q.frei.length;i++){const c=q.frei[i];out[c]+=(start[c]+(end[c]-start[c])*e)*w}}}
+const phase=(t,d)=>t<=0?0:t<=d[0]?t/d[0]:t<=d[0]+d[1]?1+(t-d[0])/d[1]:Math.min(3,2+(t-d[0]-d[1])/d[2]);
+export function evalFein(name,p,d,start,end,out){const m=MOVES[name],T=teile(m),zeit=p<=1?p*d[0]:p<=2?d[0]+(p-1)*d[1]:d[0]+d[1]+(p-2)*d[2];out.fill(0);
+  for(let g=0;g<gr.length;g++)for(let j=0;j<5;j++)dazu(m,T[g],phase(zeit+gr[g]+G5[j][0],d),G5[j][1],start,end,out);return out}
 // Dasselbe für Bewegungen, deren Zeit in Sekunden läuft (Sturz, Aufstehen, Verbeugung, Jubel, Handzeichen)
-export function evalGlatt(name,t,start,end,out){out.fill(0);const m=MOVES[name].end;gr.forEach((v,g)=>{for(const[o,w]of G5){evalMove(name,Math.max(0,Math.min(m,t+(v+o*1.35)/60)),start,end,bf);for(const i of gi[g])out[i]+=bf[i]*w}});return out}
+export function evalGlatt(name,t,start,end,out){const m=MOVES[name],T=teile(m);out.fill(0);for(let g=0;g<gr.length;g++)for(let j=0;j<5;j++)dazu(m,T[g],Math.max(0,Math.min(m.end,t+(gr[g]+G5[j][0]*1.35)/60)),G5[j][1],start,end,out);return out}
