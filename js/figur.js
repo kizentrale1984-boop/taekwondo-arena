@@ -50,8 +50,9 @@ p.v0=v;
       if(nm){g.morphTargetsRelative=true;g.morphAttributes.position=MP.map(a=>new T.BufferAttribute(a,3));g.morphAttributes.normal=MN.map(a=>new T.BufferAttribute(a,3))}
       g.setIndex(new T.BufferAttribute(I,1));g.boundingSphere=new T.Sphere(new T.Vector3(0,1,0),3);g.userData.names=ps[0].mnames;geos[mat]=mat.startsWith('hair')?straehnen(g,ps,meta.bones,lod):g;
       if(mat==='gear'){
-        // Schiedsrichter und Betreuer tragen keine Handschuhe. Deren Form dient ihnen in Hautfarbe als ganze Hand
-        {let q0=0;const L=[];for(const p of ps){if(p.name.startsWith('glove'))L.push(...I.subarray(q0,q0+p.ni));q0+=p.ni}if(L.length){const h=g.clone();h.setIndex(new T.BufferAttribute(new I.constructor(L),1));h.boundingSphere=g.boundingSphere;geos.faustR=h}}
+        // Schiedsrichter und Betreuer tragen keine Handschuhe. Deren Form dient ihnen in Hautfarbe als ganze Hand.
+        // Barfuß sind sie auch: Unter dem Fußschutz fehlt die Haut, dort klaffte am Knöchel eine Lücke. Die Form des Schutzes schließt sie
+        {let q0=0;const L=[];for(const p of ps){if(p.name.startsWith('glove')||p.name.startsWith('sock'))L.push(...I.subarray(q0,q0+p.ni));q0+=p.ni}if(L.length){const h=g.clone();h.setIndex(new T.BufferAttribute(new I.constructor(L),1));h.boundingSphere=g.boundingSphere;geos.faustR=h}}
         let q0=0;for(const p of ps){if(p.name==='belt'){const h=g.clone();h.setIndex(new T.BufferAttribute(I.slice(q0,q0+p.ni),1));h.boundingSphere=g.boundingSphere;geos.beltR=h}q0+=p.ni}}}
     guertelAnlegen(geos,meta.parts,lod===2);
     if(geos.skin)mundInnen(geos.skin,meta.lm);
