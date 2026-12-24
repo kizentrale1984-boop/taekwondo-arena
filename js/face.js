@@ -4,25 +4,56 @@ const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;r
 const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 export const SKINS=['#eec3a6','#d9a27e','#bb8660','#8f5f40','#6e4833'];
 // Dünnplatten-Abbildung: legt gesetzte Punkte exakt aufeinander und biegt dazwischen weich
-function tps(src,dst){const n=src.length,N=n+3,A=[...Array(N)].map(()=>new Float64Array(N+2));const U=r2=>r2<1e-9?0:r2*Math.log(r2);
+export function tps(src,dst){const n=src.length,N=n+3,A=[...Array(N)].map(()=>new Float64Array(N+2));const U=r2=>r2<1e-9?0:r2*Math.log(r2);
   for(let i=0;i<n;i++){for(let j=0;j<n;j++)A[i][j]=U((src[i][0]-src[j][0])**2+(src[i][1]-src[j][1])**2)+(i===j?.002:0);A[i][n]=A[n][i]=1;A[i][n+1]=A[n+1][i]=src[i][0];A[i][n+2]=A[n+2][i]=src[i][1];A[i][N]=dst[i][0];A[i][N+1]=dst[i][1]}
   for(let c=0;c<N;c++){let p=c;for(let r=c+1;r<N;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;[A[c],A[p]]=[A[p],A[c]];for(let r=0;r<N;r++)if(r!==c){const f=A[r][c]/A[c][c];for(let k=c;k<N+2;k++)A[r][k]-=f*A[c][k]}}
   const w=A.map((r,i)=>[r[N]/r[i],r[N+1]/r[i]]);return(x,y)=>{let u=w[n][0]+w[n+1][0]*x+w[n+2][0]*y,v=w[n][1]+w[n+1][1]*x+w[n+2][1]*y;for(let i=0;i<n;i++){const k=U((x-src[i][0])**2+(y-src[i][1])**2);u+=w[i][0]*k;v+=w[i][1]*k}return[u,v]}}
 const hex=c=>'#'+c.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
 const px=t=>{const i=t.image,c=mk(i.width,i.height),g=c.getContext('2d',{willReadFrequently:true});g.drawImage(i,0,0);return g.getImageData(0,0,i.width,i.height)};
 // Merkpunkte des 3D-Kopfs in der Vorderansicht (z nach rechts, y nach oben, relativ zu den Augen, in Metern)
-const canon=lm=>({eL:[lm.eye[2],lm.eye[1]],eR:[-lm.eye[2],lm.eye[1]],no:[0,lm.nose[1]],mL:[lm.corner[2],lm.corner[1]],mR:[-lm.corner[2],lm.corner[1]],ch:[0,lm.chin[1]]});
+export const canon=lm=>({eL:[lm.eye[2],lm.eye[1]],eR:[-lm.eye[2],lm.eye[1]],no:[0,lm.nose[1]],mL:[lm.corner[2],lm.corner[1]],mR:[-lm.corner[2],lm.corner[1]],ch:[0,lm.chin[1]]});
+// Augen im Foto suchen: Iris (dunkle, runde Scheibe zwischen hellem Augenweiß) und Lidöffnung. samp(z,y) liest das Foto an einer Stelle des Kopfs.
+// Ergebnis je Seite in Metern: z,y Mitte der Iris, r Radius, i/a Augenwinkel innen/außen, o/u Lidrand oben/unten. Ist etwas unsicher (Augen zu, Sonnenbrille, starke Spiegelung), kommt null.
+const med=a=>a.length?a.sort((x,y)=>x-y)[a.length>>1]:0;
+export function findeAugen(samp,ez,ey){const W=77,H=61,S=.0005,R={};
+  for(const s of[1,-1]){const L=new Float32Array(W*H),C=new Float32Array(W*H),rgb=new Float32Array(W*H*3);
+    for(let j=0;j<H;j++)for(let i=0;i<W;i++){const o=samp(s*(ez+(i-38)*S),ey+(j-30)*S),q=j*W+i,l=o[0]*.3+o[1]*.59+o[2]*.11;L[q]=l;C[q]=(o[0]-o[2])/Math.max(6,l);rgb.set(o,q*3)}
+    const at=(A,x,y)=>A[Math.max(0,Math.min(H-1,Math.round(y)))*W+Math.max(0,Math.min(W-1,Math.round(x)))];
+    // Haut unter dem Auge als Vergleich
+    const hl=[],hc=[];for(let j=2;j<9;j++)for(let i=16;i<60;i+=2){hl.push(L[j*W+i]);hc.push(C[j*W+i])}const HL=med(hl),HC=med(hc);if(HL<9||HC<.12)return null;
+    let b=null;const pruef=(x,y,r)=>{let i1=0,o1=0,o2=0,e=0;for(const w of[-.55,-.3,0,.3]){const c=Math.cos(w),d=Math.sin(w);i1+=at(L,x+c*r*.62,y+d*r*.62)+at(L,x-c*r*.62,y+d*r*.62);e+=at(L,x+c*r*.86,y+d*r*.86)+at(L,x-c*r*.86,y+d*r*.86)}
+      for(const w of[-.3,0,.25]){const c=Math.cos(w),d=Math.sin(w);o1+=at(L,x+c*r*1.22,y+d*r*1.22);o2+=at(L,x-c*r*1.22,y+d*r*1.22)}
+      i1/=8;e/=8;o1/=3;o2/=3;const ou=Math.min(o1,o2)*.65+Math.max(o1,o2)*.35,q=((ou-e)+.5*(ou-i1))/HL-.004*Math.hypot(x-38,y-30)-.03*Math.abs(r-12);if(!b||q>b.q)b={q,x,y,r,i1,ou,e}};
+    for(let y=16;y<=44;y+=2)for(let x=24;x<=52;x+=2)for(let r=9;r<=15;r+=2)pruef(x,y,r);{const{x,y,r}=b;for(let v=-2;v<=2;v++)for(let u=-2;u<=2;u++)for(const w of[-1,0,1])pruef(x+u,y+v,r+w)}
+    const th=(b.i1+b.ou)/2;let n=0,k=0;for(let y=-.55;y<=.31;y+=.1)for(let x=-.5;x<=.51;x+=.125){n++;k+=at(L,b.x+x*b.r,b.y+y*b.r)<th}
+    // Augenweiß: wer zur Seite schaut, zeigt es nur auf einer Seite der Iris
+    const wc=[[],[]];for(const w of[-.2,0,.2])for(const g of[0,1])for(const f of[1.2,1.4])wc[g].push(at(C,b.x+(g*2-1)*Math.cos(w)*b.r*f,b.y+Math.sin(w)*b.r*f));const WC=Math.min(med(wc[0]),med(wc[1]))/HC;
+    b.voll=k/n;b.weiss=WC;b.rat=b.i1/b.ou;
+    if(b.rat>.70||b.voll<.78||WC>.68){ // Augen zu? Dann liegt fast überall Haut, wo sonst das Auge ist
+      let h=0,m=0;for(let j=26;j<=42;j+=2)for(let i=24;i<=52;i+=2){m++;h+=at(C,i,j)>HC*.46&&at(L,i,j)>HL*.5}if(h/m<.84||HC<.2)return null;R[s]={zu:1};continue}
+    // Lidöffnung: vom Rand der Iris nach außen, bis Haut kommt
+    const auge=(x,y)=>at(C,x,y)<HC*.72||at(L,x,y)<HL*.42,lauf=(x,y,dx,dy,m)=>{let l=0,z=0;for(let t=0;t<m;t++){if(auge(x+dx*t,y+dy*t)){l=t;z=0}else if(++z>=3)break}return l};
+    const v=[[],[],[],[]];for(let t=-2;t<=2;t++){v[0].push(lauf(b.x-b.r*.8,b.y+t,-1,0,24)+b.r*.8);v[1].push(lauf(b.x+b.r*.8,b.y+t,1,0,24)+b.r*.8);v[2].push(lauf(b.x+t*1.5,b.y,0,1,18));v[3].push(lauf(b.x+t*1.5,b.y,0,-1,18))}
+    const[i,a,o,u]=v.map(x=>med(x)*S);
+    // Irisfarbe: mittlerer Ring, ohne Spiegelpunkte; Augenweiß als Maß für die Farbe des Lichts
+    const ir=[[],[],[]],ws=[[],[],[]];for(let w=0;w<6.28;w+=.2)for(const f of[.55,.68,.8]){const y=b.y+Math.sin(w)*b.r*f,x=b.x+Math.cos(w)*b.r*f;if((y-b.y)*S>o*.8||at(L,x,y)>th)continue;const q=(Math.round(y)*W+Math.round(x))*3;for(let c=0;c<3;c++)ir[c].push(rgb[q+c])}
+    for(const g of[-1,1])for(const f of[1.2,1.35])for(const d of[-2,0,2]){const q=(Math.max(0,Math.min(H-1,Math.round(b.y+d)))*W+Math.max(0,Math.min(W-1,Math.round(b.x+g*b.r*f))))*3;for(let c=0;c<3;c++)ws[c].push(rgb[q+c])}
+    R[s]={z:ez+(b.x-38)*S,y:ey+(b.y-30)*S,r:b.r*S,i,a,o,u,iris:ir.map(med),weiss:ws.map(med),q:b.q}}
+  const A=R[1],B=R[-1];if(A.zu&&B.zu)return R;if(A.zu||B.zu||Math.abs(A.r-B.r)>.0025||Math.abs(A.y-B.y)>.009)return null;return R}
+// Lidöffnung der beiden Kopfmodelle von vorn, vom Augenmittelpunkt aus in Metern: innen, außen, oben, unten
+const LID={m:[.0096,.0132,.0022,.0056],f:[.0116,.0124,.0036,.0052]};
 // photo: Canvas, pts: {eL,eR,no,mL,mR,ch} in Bildpunkten
 export function faceTexture({photo,pts,skin,body}){
   const lm=body.lm,B=body.skinPx??=px(body.tex.skin_a),SZ=B.width,b=B.data,isPhoto=!!photo,C=canon(lm),keys=Object.keys(C);
-  let fit=null,tone,f=null,samp=null;const n=parseInt(skin.slice(1),16);tone=[n>>16,n>>8&255,n&255];const o=[0,0,0];
+  let AU=null,hell=1,fit=null,tone,f=null,samp=null;const n=parseInt(skin.slice(1),16);tone=[n>>16,n>>8&255,n&255];const o=[0,0,0];
   if(isPhoto){const P=pts,mid=[(P.eL[0]+P.eR[0])/2,(P.eL[1]+P.eR[1])/2],H=Math.hypot(P.ch[0]-mid[0],P.ch[1]-mid[1]),ax=[(P.ch[0]-mid[0])/H,(P.ch[1]-mid[1])/H],al=q=>((q[0]-mid[0])*ax[0]+(q[1]-mid[1])*ax[1])/H,cl=(x,a,b)=>Math.min(b,Math.max(a,x));
     const h0=C.eL[1]-C.ch[1],ed=Math.hypot(P.eR[0]-P.eL[0],P.eR[1]-P.eL[1])/H*h0/2,mo=[(P.mL[0]+P.mR[0])/2,(P.mL[1]+P.mR[1])/2],mw=Math.hypot(P.mR[0]-P.mL[0],P.mR[1]-P.mL[1])/H*h0/2,n0=C.eL[1]-C.no[1],m0=C.eL[1]-C.mL[1];
     fit={w:cl(ed/lm.eye[2],.90,1.13),no:cl(al(P.no)*h0,n0*.8,n0*1.25),mo:cl(al(mo)*h0,m0*.86,m0*1.14),mw:cl(mw/lm.corner[2],.8,1.25),n0,m0,h0};
     C.eL[0]*=fit.w;C.eR[0]*=fit.w;C.no[1]=C.eL[1]-fit.no;C.mL=[lm.corner[2]*fit.mw,C.eL[1]-fit.mo];C.mR=[-C.mL[0],C.mL[1]];
     f=tps(keys.map(k=>[-C[k][0]*6,-C[k][1]*6]),keys.map(k=>P[k]));
     const W=photo.width,Hh=photo.height,sd=photo.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,Hh).data;
-    samp=(z,y)=>{let[x,v]=f(-z*6,-y*6);x=Math.max(0,Math.min(W-1.01,x));v=Math.max(0,Math.min(Hh-1.01,v));const X=x|0,Y=v|0,a=x-X,c=v-Y,i=(Y*W+X)*4,j=i+W*4;for(let k=0;k<3;k++)o[k]=(sd[i+k]*(1-a)+sd[i+4+k]*a)*(1-c)+(sd[j+k]*(1-a)+sd[j+4+k]*a)*c;return o};
+    samp=(z,y)=>{let[x,v]=f(-z*6,-y*6);x=Math.max(0,Math.min(W-1.01,x));v=Math.max(0,Math.min(Hh-1.01,v));const X=x|0,Y=v|0,a=x-X,c=v-Y,i=(Y*W+X)*4,j=i+W*4;for(let k=0;k<3;k++)o[k]=(sd[i+k]*(1-a)+sd[i+4+k]*a)*(1-c)+(sd[j+k]*(1-a)+sd[j+4+k]*a)*c;if(hell>1)for(let k=0;k<3;k++)o[k]=Math.min(255,o[k]*hell);return o};
+    AU=augenLage(findeAugen(samp,C.eL[0],C.eL[1]),C,LID[body.sex]||LID.m,fit.w);if(AU?.hell>1)hell=AU.hell;
     const L=[[],[],[]],E=lm.eye[2]*fit.w;for(const s of[-1,1])for(let i=0;i<14;i++)for(let j=0;j<10;j++){samp(s*(E*.82+i*.0013),-.040+j*.0018);for(let k=0;k<3;k++)L[k].push(o[k])}for(let i=0;i<20;i++)for(let j=0;j<6;j++){samp(-.02+i*.002,.034+j*.0014);for(let k=0;k<3;k++)L[k].push(o[k])}
     tone=L.map(a=>a.sort((x,y)=>x-y)[a.length*.55|0])}
   const out=mk(SZ,SZ),g=out.getContext('2d'),im=g.createImageData(SZ,SZ),d=im.data,mask=isPhoto?new Float32Array(SZ*SZ):null;
@@ -31,13 +62,23 @@ export function faceTexture({photo,pts,skin,body}){
   const ph=isPhoto?new Float32Array(SZ*SZ*3):null;
   if(isPhoto)for(let j=0;j<SZ;j++){const v=1-(j+.5)/SZ,y=v*lm.h-lm.low;if(y<-.16||y>.09)continue;for(let i=0;i<SZ;i++){const u=(i+.5)/SZ,th=(.5-u)*lm.w;if(Math.abs(th)>1.45)continue;let z=za(u,v);
       const zz=z/(1+(fit.w-1)*(1-ss(.045,.064,Math.abs(z))*.75)); // Tabelle gilt vor der Formanpassung
-      z=zz*(1+(fit.w-1)*(1-ss(.045,.064,Math.abs(zz))*.75));let yy=y+shiftY(-y,fit);const e=Math.abs(z)/(.0635*Math.sqrt(fit.w)),w=yy>-.02?(yy+.02)/.078:(-.02-yy)/(.02-C.ch[1]+.006),r=Math.pow(e**2.6+w**2.6,1/2.6),a=ss(1,.72,r);if(a<=0)continue;samp(z,yy);const p=j*SZ+i;mask[p]=a;ph[p*3]=o[0];ph[p*3+1]=o[1];ph[p*3+2]=o[2]}}
+      z=zz*(1+(fit.w-1)*(1-ss(.045,.064,Math.abs(zz))*.75));let yy=y+shiftY(-y,fit);const e=Math.abs(z)/(.0635*Math.sqrt(fit.w)),w=yy>-.02?(yy+.02)/.078:(-.02-yy)/(.02-C.ch[1]+.006),r=Math.pow(e**2.6+w**2.6,1/2.6),a=ss(1,.72,r);if(a<=0)continue;if(AU){const q=AU(z,yy);samp(q[0],q[1])}else samp(z,yy);const p=j*SZ+i;mask[p]=a;ph[p*3]=o[0];ph[p*3+1]=o[1];ph[p*3+2]=o[2]}}
   if(isPhoto){ // Beleuchtung des Fotos glätten: grobe Helligkeit an den Hautton angleichen
     const n=48,lo=new Float32Array(n*n*4),st=SZ/n,tl=tone[0]*.3+tone[1]*.59+tone[2]*.11;for(let j=0;j<n;j++)for(let i=0;i<n;i++){let w=0,r=[0,0,0];for(let v=0;v<st;v+=2)for(let u=0;u<st;u+=2){const p=(j*st+v|0)*SZ+(i*st+u|0),m=mask[p];if(m<=0)continue;const l=ph[p*3]*.3+ph[p*3+1]*.59+ph[p*3+2]*.11,ww=m*(l>tl*.45?1:.08);w+=ww;for(let k=0;k<3;k++)r[k]+=ph[p*3+k]*ww}const q=(j*n+i)*4;lo[q+3]=w;for(let k=0;k<3;k++)lo[q+k]=r[k]}
     const bl=new Float32Array(n*n*3),R=5;for(let j=0;j<n;j++)for(let i=0;i<n;i++){let w=1e-3,r=tone.map(t=>t*1e-3);for(let v=-R;v<=R;v++)for(let u=-R;u<=R;u++){const x=i+u,y=j+v;if(x<0||y<0||x>=n||y>=n)continue;const q=(y*n+x)*4,g2=Math.exp(-(u*u+v*v)/12);w+=lo[q+3]*g2;for(let k=0;k<3;k++)r[k]+=lo[q+k]*g2}for(let k=0;k<3;k++)bl[(j*n+i)*3+k]=r[k]/w}
     for(let j=0;j<SZ;j++)for(let i=0;i<SZ;i++){const p=j*SZ+i,m=mask[p];if(m<=0)continue;const u=Math.min(n-1.01,Math.max(0,i/st-.5)),v=Math.min(n-1.01,Math.max(0,j/st-.5)),X=u|0,Y=v|0,a=u-X,c=v-Y,edge=.6+.4*(1-m);for(let k=0;k<3;k++){const q=(Y*n+X)*3+k,l=(bl[q]*(1-a)+bl[q+3]*a)*(1-c)+(bl[q+n*3]*(1-a)+bl[q+n*3+3]*a)*c;ph[p*3+k]*=1+(Math.min(1.9,Math.max(.5,tone[k]/Math.max(12,l)))-1)*edge}}}
-  for(let p=0;p<SZ*SZ;p++){const m=mask?mask[p]:0;for(let k=0;k<3;k++){const s=tone[k]*b[p*4+k]/127.5;d[p*4+k]=m>0?s*(1-m)+ph[p*3+k]*m:s}d[p*4+3]=255}
-  g.putImageData(im,0,0);const t=new T.CanvasTexture(out);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return{tex:t,tone:hex(tone),fit,canvas:out}}
+  for(let p=0;p<SZ*SZ;p++){const m=mask?mask[p]:0,
+    // gemalte Brauen des Modells ausblenden, sonst stehen sie am Rand des Fotos doppelt
+    by=isPhoto?(1-((p/SZ|0)+.5)/SZ)*lm.h-lm.low:0,mn=by>0&&by<.056?118*ss(0,.014,by)*ss(.056,.040,by):0;for(let k=0;k<3;k++){const s=tone[k]*Math.max(mn,b[p*4+k])/127.5;d[p*4+k]=m>0?s*(1-m)+ph[p*3+k]*m:s}d[p*4+3]=255}
+  g.putImageData(im,0,0);const t=new T.CanvasTexture(out);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return{tex:t,tone:hex(tone),fit,canvas:out,augen:!!AU,iris:AU?.iris}}
+// Zieht das Foto rund um jedes Auge so zurecht, dass die Lidränder des Fotos auf denen des Kopfs liegen. Weiter weg bleibt es unverändert.
+function augenLage(R,C,lid,w){if(!R)return null;if(R[1].zu)return(z,y)=>[z,y];const D={},[i,a,o,u]=[lid[0]*w,lid[1]*w,lid[2],lid[3]],E=.0010;
+  for(const s of[1,-1]){const e=R[s],z=e.z-C.eL[0],y=e.y-C.eL[1],d=D[s]=[z-e.i-E+i,z+e.a+E-a,y+e.o+E-o,y-e.u-E+u];if(Math.abs(d[0])>.0075||Math.abs(d[1])>.0075||Math.abs(d[2])>.0085||Math.abs(d[3])>.0065||e.o+e.u<.0045||e.i+e.a<.015)return null}
+  const f=(z,y)=>{const s=z<0?-1:1,m=z*s-C.eL[0],h=y-C.eL[1],q=Math.hypot(m/.0245,h/(h>0?.0165:.0175));if(q>=1)return[z,y];const k=ss(1,.42,q),d=D[s],t=ss(-i,a,m),v=ss(-u,o,h);return[z+s*k*(d[0]*(1-t)+d[1]*t),y+k*(d[3]*(1-v)+d[2]*v)]};
+  // Irisfarbe auf neutrales Licht umrechnen (Augenweiß ist weiß)
+  const c=[0,1,2].map(k=>{let v=0;for(const s of[1,-1])v+=R[s].iris[k]/Math.max(8,R[s].weiss[k])*[212,206,200][k]/2;return Math.max(10,Math.min(170,v*1.18))});c[1]=Math.max(c[1],c[0]*.58);f.iris=hex(c);
+  // sehr dunkles Foto: das Augenweiß verrät, wie stark aufgehellt werden darf, ohne dunkle Haut heller zu machen
+  const wl=[1,-1].reduce((q,s)=>q+(R[s].weiss[0]*.3+R[s].weiss[1]*.59+R[s].weiss[2]*.11)/2,0);f.hell=Math.max(1,Math.min(3,105/Math.max(8,wl)));return f}
 // Verschiebung der Höhe, damit Nase und Mund dort sitzen, wo sie im Foto sind
 function shiftY(e,f){if(e<=0)return 0;const k=[[0,0],[f.n0,f.no-f.n0],[f.m0,f.mo-f.m0],[f.h0,0]];for(let q=0;q<3;q++)if(e>=k[q][0]&&e<=k[q+1][0]){const t=(e-k[q][0])/(k[q+1][0]-k[q][0]);return-(k[q][1]+(k[q+1][1]-k[q][1])*t)}return 0}
 // Kopfform an das Foto anpassen (gilt für Haut, Augen, Wimpern und Mund gleichermaßen)
@@ -53,13 +94,13 @@ export function eyeTexture(col='#5a3a22'){const c=mk(256,256),g=c.getContext('2d
   for(let i=0;i<170;i++){const a=Math.random()*7,r0=R*(.42+Math.random()*.1),r1=R*(.6+Math.random()*.32);g.strokeStyle=Math.random()<.5?rg(2.1,.28):rg(.35,.3);g.lineWidth=.6+Math.random();g.beginPath();g.moveTo(128+Math.cos(a)*r0,128+Math.sin(a)*r0);g.lineTo(128+Math.cos(a+.05)*r1,128+Math.sin(a+.05)*r1);g.stroke()}
   g.fillStyle='#050404';g.beginPath();g.arc(128,128,R*.42,0,7);g.fill();G=g.createLinearGradient(0,60,0,135);G.addColorStop(0,'rgba(20,8,6,.55)');G.addColorStop(1,'rgba(20,8,6,0)');g.fillStyle=G;g.fillRect(0,0,256,135);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
 // Auge für „Ultra“: doppelt so fein, hellere Iris mit Kranz um die Pupille, dunkler Ring am Rand, weicher Übergang ins Weiße
-export function augeFein(col){const N=512,H=N/2,c=mk(N,N),g=c.getContext('2d'),n=parseInt(col.slice(1),16),C=[n>>16,n>>8&255,n&255],hell=C[0]+C[1]+C[2]<300?.95:.72,rg=(m,a=1)=>`rgba(${C.map(v=>Math.min(255,v*m*hell+(m>1.5?14:0))|0).join()},${a})`,R=104;let G=g.createRadialGradient(H,H,60,H,H,H);G.addColorStop(0,'#f1ece7');G.addColorStop(.6,'#e9e0da');G.addColorStop(.85,'#dcc2b8');G.addColorStop(1,'#c58f84');g.fillStyle=G;g.fillRect(0,0,N,N);
+export function augeFein(col){const N=512,H=N/2,c=mk(N,N),g=c.getContext('2d'),n=parseInt(col.slice(1),16),C=[n>>16,n>>8&255,n&255],hell=C[0]+C[1]+C[2]<300?.80:.62,rg=(m,a=1)=>`rgba(${C.map(v=>Math.min(255,v*m*hell+(m>1.5?14:0))|0).join()},${a})`,R=104;let G=g.createRadialGradient(H,H,60,H,H,H);G.addColorStop(0,'#f1ece7');G.addColorStop(.6,'#e9e0da');G.addColorStop(.85,'#dcc2b8');G.addColorStop(1,'#c58f84');g.fillStyle=G;g.fillRect(0,0,N,N);
   g.lineCap='round';for(let i=0;i<44;i++){const a=Math.random()*7;let r=252,b=a;g.lineWidth=.5+Math.random()*1.1;g.strokeStyle=`rgba(178,58,48,${.08+Math.random()*.16})`;g.beginPath();g.moveTo(H+Math.cos(b)*r,H+Math.sin(b)*r);const e=125+Math.random()*70;while(r>e){r-=13;b+=(Math.random()-.5)*.12;g.lineTo(H+Math.cos(b)*r,H+Math.sin(b)*r)}g.stroke()}
-  G=g.createRadialGradient(H,H,R*.36,H,H,R*1.08);G.addColorStop(0,rg(1.9));G.addColorStop(.25,rg(2.0));G.addColorStop(.5,rg(1.5));G.addColorStop(.78,rg(1.05));G.addColorStop(.92,rg(.42));G.addColorStop(1,rg(.3,0));g.fillStyle=G;g.beginPath();g.arc(H,H,R*1.08,0,7);g.fill();
-  for(let i=0;i<520;i++){const a=Math.random()*6.283,r0=R*(.38+Math.random()*.16),r1=R*(.58+Math.random()*.36),w=(Math.random()-.5)*.10;g.strokeStyle=Math.random()<.58?rg(2.9,.10+Math.random()*.20):rg(.4,.10+Math.random()*.18);g.lineWidth=.6+Math.random()*1.5;g.beginPath();g.moveTo(H+Math.cos(a)*r0,H+Math.sin(a)*r0);g.quadraticCurveTo(H+Math.cos(a+w)*(r0+r1)/2,H+Math.sin(a+w)*(r0+r1)/2,H+Math.cos(a+w*.4)*r1,H+Math.sin(a+w*.4)*r1);g.stroke()}
+  G=g.createRadialGradient(H,H,R*.36,H,H,R*1.08);G.addColorStop(0,rg(1.35));G.addColorStop(.25,rg(1.42));G.addColorStop(.5,rg(1.22));G.addColorStop(.78,rg(.92));G.addColorStop(.92,rg(.38));G.addColorStop(1,rg(.3,0));g.fillStyle=G;g.beginPath();g.arc(H,H,R*1.08,0,7);g.fill();
+  for(let i=0;i<520;i++){const a=Math.random()*6.283,r0=R*(.38+Math.random()*.16),r1=R*(.58+Math.random()*.36),w=(Math.random()-.5)*.10;g.strokeStyle=Math.random()<.58?rg(2.3,.10+Math.random()*.18):rg(.4,.10+Math.random()*.18);g.lineWidth=.6+Math.random()*1.5;g.beginPath();g.moveTo(H+Math.cos(a)*r0,H+Math.sin(a)*r0);g.quadraticCurveTo(H+Math.cos(a+w)*(r0+r1)/2,H+Math.sin(a+w)*(r0+r1)/2,H+Math.cos(a+w*.4)*r1,H+Math.sin(a+w*.4)*r1);g.stroke()}
   // Kranz: hellere Zacken rund um die Pupille
-  g.strokeStyle=rg(2.6,.34);g.lineWidth=2;g.beginPath();for(let i=0;i<=90;i++){const a=i/90*6.283,r=R*(.54+.045*Math.sin(i*2.3)+.03*Math.sin(i*5.1));g[i?'lineTo':'moveTo'](H+Math.cos(a)*r,H+Math.sin(a)*r)}g.stroke();
-  G=g.createRadialGradient(H,H,R*.30,H,H,R*.40);G.addColorStop(0,'#040303');G.addColorStop(.75,'#050404');G.addColorStop(1,'rgba(6,4,4,0)');g.fillStyle=G;g.beginPath();g.arc(H,H,R*.40,0,7);g.fill();
+  g.strokeStyle=rg(2.1,.22);g.lineWidth=2;g.beginPath();for(let i=0;i<=90;i++){const a=i/90*6.283,r=R*(.54+.045*Math.sin(i*2.3)+.03*Math.sin(i*5.1));g[i?'lineTo':'moveTo'](H+Math.cos(a)*r,H+Math.sin(a)*r)}g.stroke();
+  G=g.createRadialGradient(H,H,R*.36,H,H,R*.45);G.addColorStop(0,'#040303');G.addColorStop(.75,'#050404');G.addColorStop(1,'rgba(6,4,4,0)');g.fillStyle=G;g.beginPath();g.arc(H,H,R*.45,0,7);g.fill();
   G=g.createLinearGradient(0,N*.22,0,N*.5);G.addColorStop(0,'rgba(24,10,8,.50)');G.addColorStop(1,'rgba(24,10,8,0)');g.fillStyle=G;g.fillRect(0,0,N,N*.5);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=16;return t}
 // --- Lokaler Speicher (IndexedDB)
 const db=()=>new Promise((ok,no)=>{const r=indexedDB.open('taekwondo-arena',1);r.onupgradeneeded=()=>r.result.createObjectStore('faces');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
