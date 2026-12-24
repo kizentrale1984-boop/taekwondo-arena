@@ -2,6 +2,7 @@
 import * as T from '../lib/three.min.js';
 import {RUHE} from './mimik.js';
 import {mundInnen} from './face.js';
+import {guertelAnlegen} from './guertel.js';
 import {straehnen,haarShader} from './haare.js';
 import {BOUNCE,bounceShader} from './ultra.js';
 import {sweatU,sweatShader,lidShader} from './schweiss.js';
@@ -52,6 +53,7 @@ p.v0=v;
         // Schiedsrichter und Betreuer tragen keine Handschuhe. Deren Form dient ihnen in Hautfarbe als ganze Hand
         {let q0=0;const L=[];for(const p of ps){if(p.name.startsWith('glove'))L.push(...I.subarray(q0,q0+p.ni));q0+=p.ni}if(L.length){const h=g.clone();h.setIndex(new T.BufferAttribute(new I.constructor(L),1));h.boundingSphere=g.boundingSphere;geos.faustR=h}}
         let q0=0;for(const p of ps){if(p.name==='belt'){const h=g.clone();h.setIndex(new T.BufferAttribute(I.slice(q0,q0+p.ni),1));h.boundingSphere=g.boundingSphere;geos.beltR=h}q0+=p.ni}}}
+    guertelAnlegen(geos,meta.parts,lod===2);
     if(geos.skin)mundInnen(geos.skin,meta.lm);
     // Frau ohne Helm (Betreuerin): Oberkopf aus der Kopfhaut ableiten und mit Strähnen bedecken
     if(sex==='f'&&geos.hair&&!geos.hairR){const S=geos.skin,P=S.attributes.position.array,N=S.attributes.normal.array,I=S.index.array,[ex,ey]=bp3('eyeL'),sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},on=i=>{const x=P[i*3]-ex,y=P[i*3+1]-ey,z=Math.abs(P[i*3+2]);return y-(.058-sm(-.035,-.075,x)*.070-sm(-.10,-.15,x)*.065-sm(.045,.068,z)*.020*sm(-.06,-.03,x))},map=new Map(),V=[],F=[];
