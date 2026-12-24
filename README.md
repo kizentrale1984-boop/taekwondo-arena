@@ -62,6 +62,8 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - `js/gamepad.js` Gamepad, `js/lektionen.js` Trainer-Lektionen, `js/karriere.js` Werte des Kämpfers
 - `js/ultra.js` weiche Schatten und Rücklicht der Matte
 - `js/moves.js` Bewegungen, `js/rig.js` Skelett und Aufzeichnung für die Zeitlupe, `js/post.js` Licht- und Bildeffekte (nur Grafik „Hoch“)
+- Kamera: weich gefederte Bewegung, Stoß in Trittrichtung, rückt bei Spannung (knapper Stand, letzte Sekunden) näher; Zeitlupe aus drei Blickwinkeln. Die Einstellung „Kamerawackeln“ schaltet Stoß und Wackeln ab
+- Klang: jeder Tritt klingt anders, Anzugstoff und Atem sind im Spiel erzeugtes Rauschen, Publikum und Musik folgen der Spannung
 - `js/treffer.js` Trefferreaktionen: vorn, Seite, Kopf, von oben, Block, gestreift; abhängig von Wucht, Richtung und Müdigkeit, nur sichtbar, ohne Einfluss auf die Regeln
 - `js/haare.js` einzelne Haarsträhnen und Haarglanz
 - `js/mimik.js` Mimik und Blick: Anspannung, Schrei, Schmerz, Freude, Enttäuschung, schweres Atmen, Lidschlag, kleine Augensprünge

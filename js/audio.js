@@ -25,9 +25,24 @@ export function cheer(k=1){if(!ac)return;const t=ac.currentTime,g=crowdG.gain;g.
 // Kurze reine Töne für Menü und Punkte
 function tone(t,type,f0,f1,d,p,a=.003,wet=0){const o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d*.7);const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(p,t+a);g.gain.exponentialRampToValueAtTime(.0008,t+a+d);o.connect(g);g.connect(out);if(wet){const w=ac.createGain();w.gain.value=wet;g.connect(w).connect(rev)}o.start(t);o.stop(t+d+a+.05)}
 const now=()=>ac.currentTime+.001,duck=()=>{const g=crowdG.gain,t=ac.currentTime;g.setTargetAtTime(crowdT*2.6,t,.02);g.setTargetAtTime(crowdT*5,t+.22,.35)};
+let rb;// gefiltertes Rauschen mit weichem Anfang: t Start, d Dauer, f0–f1 Tonlage, g Lautstärke, a Anstieg
+function rausch(t,d,f0,f1,g,a){if(!rb){const n=ac.sampleRate;rb=ac.createBuffer(1,n,n);const x=rb.getChannelData(0);for(let i=0;i<n;i++)x[i]=R()*2-1}const s=ac.createBufferSource(),h=ac.createBiquadFilter(),l=ac.createBiquadFilter(),e=ac.createGain();s.buffer=rb;h.type='highpass';h.frequency.value=f0;l.type='lowpass';l.frequency.setValueAtTime(f1,t);l.frequency.exponentialRampToValueAtTime(f1*.6,t+d+a);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g,t+a);e.gain.exponentialRampToValueAtTime(.0004,t+a+d);let o=e;s.connect(h).connect(l).connect(e);if(ac.createStereoPanner){const q=ac.createStereoPanner();q.pan.value=px*.55;e.connect(q);o=q}o.connect(sfx);s.start(t,R()*.5,a+d+.05)}
 export const S={
-  body(p=.6){if(!ac)return;const h=p>.62;play(h?any('weste',6):any(p>.45?'weste':'leicht',p>.45?6:4),.55+.55*p,{r:1.08-.16*p+R()*.06,wet:.3});if(h)duck()},
-  head(p=.8){if(!ac)return;play(any('kopf',5),.62+.45*p,{r:1.05-.12*p+R()*.06,wet:.42});duck()},
+  // je Tritt eigener Klang: Ap kurz und spitz, Dollyo klatscht, Yop und Dwit dumpf und tief, Faust trocken
+  body(p=.6,tech=''){if(!ac)return;const h=p>.62;
+    if(tech==='ap'){play(any('leicht',4),.62+.4*p,{r:1.10+R()*.08,wet:.28});play(any('block',4),.20,{r:1.35+R()*.1,wet:.2});return}
+    if(tech==='jirugi'){play(any('leicht',4),.70,{r:.86+R()*.06,wet:.14,dur:.16});return}
+    if(tech==='yop'||tech==='dwit'){play(any('weste',6),.62+.5*p,{r:.80-.05*p+R()*.04,wet:.36});play(any('leicht',4),.45,{r:.62,wet:.2,when:.006});tone(now(),'sine',tech==='dwit'?84:98,40,.16,.30*p,.004,.1);if(h)duck();return}
+    if(tech==='dollyo'){play(any('weste',6),.55+.5*p,{r:1.12-.08*p+R()*.06,wet:.34});play(any('block',4),.34,{r:1.55+R()*.15,wet:.35,dur:.12});return}
+    play(h?any('weste',6):any(p>.45?'weste':'leicht',p>.45?6:4),.55+.55*p,{r:1.08-.16*p+R()*.06,wet:.3});if(h)duck()},
+  head(p=.8,tech=''){if(!ac)return;const t=tech==='naeryo'?.84:tech==='huryeo'?.92:1.06;play(any('kopf',5),.62+.45*p,{r:t-.10*p+R()*.05,wet:.42});if(tech==='naeryo')play(any('weste',6),.38,{r:.78,wet:.3,when:.008});if(tech==='huryeo')play(any('block',4),.40,{r:1.3,wet:.5});duck()},
+  // Anzugstoff: Rascheln beim Ansatz, trockenes Schnalzen bei gestrecktem Bein
+  stoff(p=.5){if(!ac)return;rausch(now(),.16+.08*p,900,2600,.030+.028*p,.05)},
+  schnalzen(p=.5){if(!ac)return;rausch(now()+.012,.045,2200,5200,.10+.13*p,.0015);play(any('leicht',4),.07+.08*p,{r:2.3+R()*.4,wet:.3,dur:.05,when:.012})},
+  // Aufsetzen nach dem Tritt
+  landen(){if(!ac)return;play(any('schritt',6),.17+R()*.05,{r:.62+R()*.1,wet:.16})},
+  // hörbares Ausatmen, wenn der Kämpfer müde ist
+  atem(p=.5,female){if(!ac)return;const f=female?1.25:1;rausch(now(),.30,650*f,1500*f,.018+.035*p,.09)},
   block(){if(!ac)return;play(any('block',4),.62,{r:.95+R()*.12,wet:.25})},
   whoosh(p=.5){if(!ac)return;p>.55?play(any('schwer',3),.3+.3*p,{r:.95+R()*.15,wet:.12}):play(any('zug',5),.28+.4*p,{r:.9+R()*.25,wet:.1})},
   whiff(){if(!ac)return;play(any('zug',5),.3,{r:.8+R()*.15,wet:.1})},

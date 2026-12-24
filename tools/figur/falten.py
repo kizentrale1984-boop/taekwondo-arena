@@ -49,7 +49,7 @@ def lauf(sx,lod):
         # Randkanten (nach Verschmelzen gleicher Orte) für die Säume der Jacke
         _,w=np.unique(np.round(P*4000).astype(int),axis=0,return_inverse=True);w=w.ravel();f=w[F];E=np.sort(np.r_[f[:,:2],f[:,1:],f[:,[2,0]]],1);Eo=np.r_[F[:,:2],F[:,1:],F[:,[2,0]]];_,ix,ct=np.unique(E,axis=0,return_index=True,return_counts=True);e=Eo[ix[ct==1]];rp=np.concatenate([P[e[:,0]]*(1-t)+P[e[:,1]]*t for t in np.linspace(0,1,8)]);tr=cKDTree(rp)
         ids,ba=bake.raster(uv,F,S);y,x=np.where(ids>=0);t=ids[y,x];b=ba[y,x].astype(float);b/=b.sum(1)[:,None];X=(P[F[t]]*b[:,:,None]).sum(1)
-        bd=tr.query(X,workers=-1)[0] if p['name']=='jacke' else None;cut=J['footL'][1]*1.12
+        bd=tr.query(X,workers=-1)[0] if p['name']=='jacke' else None;cut=J['footL'][1]*1.5
         H=np.concatenate([hoehe(X[i:i+400000],p['name'],J,cut,None if bd is None else bd[i:i+400000]) for i in range(0,len(X),400000)])
         M=np.zeros((S,S),bool);M[y,x]=1;im=np.zeros((S,S,4),np.float32);im[y,x,0]=H;im[y,x,1:]=X
         def dif(ax):

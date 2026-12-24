@@ -44,3 +44,4 @@ Start (Befehl `date`): 2026-12-23 12:37:23
 | 06:11 | Hoch am Handy: zweite Beschleunigung nach Messung (28 auf 47 Bilder/s) | 67 Prüfungen ok, 2 Kämpfe ohne Fehler; Wirkung der zweiten Stufe auf dem Handy noch nicht gemessen |
 | 06:41 | Bewegungen mit Gewicht und Abwechslung, Drehtritte neu, Mimik, Blick, Zähne, Mimikfalten | 68 Prüfungen ok, 3 Kämpfe ohne Fehler, Rechenzeit gleich (0,9 ms); Bildrate auf dem Handy noch nicht gemessen |
 | 07:09 | Trefferreaktionen nach Tritt, Stelle und Wucht; Haarsträhnen, Falten, Säume, kein Durchstechen der Ferse | 69 Prüfungen ok, Stoff 9 ok, 3 Kämpfe ohne Fehler, Rechenzeit gleich; Bildrate auf dem Handy noch nicht gemessen |
+| 07:48 | Geschmeidigere Bewegungen, Anzug fällt schwer und locker, Kamera mit Schwung, Klang je Tritt und Publikum nach Spannung | 79 Prüfungen ok, Stoff 9 ok, 3 Kämpfe ohne Fehler; Klang nicht mit Ohren geprüft, Bildrate auf dem Handy noch nicht gemessen |

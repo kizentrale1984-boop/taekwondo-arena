@@ -23,10 +23,10 @@ export function clothNet(body,r){
   const vi=seeds.map(o=>V[o]),e=[...E.keys()].map(k=>[k/4096|0,k%4096]);
   g.setAttribute('ci',new T.BufferAttribute(ci,4));g.setAttribute('cw',new T.BufferAttribute(cw,4,true));
   // Wie weit darf sich jeder Punkt lösen?
-  const bp=n=>body.bones[body.id[n]].pos,by=bp('hips')[1]+.012*body.s,el=bp('farmL'),hd=bp('handL'),free=new Float32Array(K);
+  const bp=n=>body.bones[body.id[n]].pos,by=bp('hips')[1]+.012*body.s,el=bp('farmL'),hd=bp('handL'),ua=bp('uarmL'),free=new Float32Array(K);
   const al=Math.hypot(hd[0]-el[0],hd[1]-el[1],hd[2]-el[2]),ax=[(hd[0]-el[0])/al,(hd[1]-el[1])/al,(hd[2]-el[2])/al];
-  vi.forEach((v,k)=>{const x=P[v*3],y=P[v*3+1],z=P[v*3+2];if(part[v]===1)free[k]=.022*ss(by-.10,by-.26,y)+.085*ss(.62*body.s,.12,y);
-    else{const t=(x-el[0])*ax[0]+(y-el[1])*ax[1]+(Math.abs(z)-Math.abs(el[2]))*Math.sign(1)*Math.abs(ax[2]);if(Math.abs(z)>.24*body.s)free[k]=.05*ss(-.12,al*.8,t);else free[k]=.17*ss(by-.02,by-.20,y)}});
+  vi.forEach((v,k)=>{const x=P[v*3],y=P[v*3+1],z=P[v*3+2];if(part[v]===1)free[k]=.045*ss(by-.09,by-.24,y)+.088*ss(.70*body.s,.14,y);
+    else{const t=(x-el[0])*ax[0]+(y-el[1])*ax[1]+(Math.abs(z)-Math.abs(el[2]))*Math.sign(1)*Math.abs(ax[2]);if(Math.abs(z)>.24*body.s){const u=Math.hypot(x-ua[0],y-ua[1],Math.abs(z)-Math.abs(ua[2]));free[k]=.030*ss(.035,.12,u)*ss(-al*1.6,-al*.9,t)+.052*ss(-.12,al*.85,t)}else free[k]=.24*ss(by-.02,by-.20,y)}});
   return body.net={K,vi,e,F,free,part:vi.map(v=>part[v]),r}}
 // Hintergrund-Rechner: so viele, wie der Prozessor übrig hat. Klappt keiner, rechnet das Hauptprogramm selbst.
 const CL=new Map();let pool=null,nr=0;
@@ -41,9 +41,14 @@ export class Cloth{
     const si=new Uint8Array(K*4),sw=new Float32Array(K*4),p=new Float32Array(K*3),m=mp?mp.map(()=>new Float32Array(K*3)):[];N.vi.forEach((v,k)=>{for(let j=0;j<4;j++){si[k*4+j]=SI[v*4+j];sw[k*4+j]=SW[v*4+j]/255}for(let j=0;j<3;j++){p[k*3+j]=P[v*3+j];m.forEach((a,q)=>a[k*3+j]=mp[q].array[v*3+j])}});
     const E=N.e.filter(([a,b])=>w[a]+w[b]>0),s=b.s,id=b.id;
     // Beine als Kapseln; Hose innen, Jackenschoß liegt über der Hose
-    const caps=['L','R'].flatMap(S=>[[id['thigh'+S],id['shin'+S],.072*s,.058*s,.098*s,.085*s],[id['shin'+S],id['foot'+S],.060*s,.046*s,.085*s,.07*s]]);
+    const caps=['L','R'].flatMap(S=>[[id['thigh'+S],id['shin'+S],.072*s,.058*s,.098*s,.085*s],[id['shin'+S],id['foot'+S],.070*s,.052*s,.090*s,.07*s]]);
+    // Arme: Der Ärmel liegt oben auf und hängt unten durch
+    const arme=['L','R'].flatMap(S=>[[id['uarm'+S],id['farm'+S],0,0,.050*s,.043*s],[id['farm'+S],id['hand'+S],0,0,.041*s,.031*s]]);
     // jede Kapsel prüft nur Punkte, die sie erreichen kann
     caps.forEach((c,q)=>{const lo=q%2,sd=q<2?'L':'R',zs=Math.sign(b.bones[id['thigh'+sd]].pos[2]),kn=b.bones[id['shin'+sd]].pos[1],by=b.bones[id.hips].pos[1];c.push(new Uint16Array([...Array(K).keys()].filter(k=>{if(!w[k])return false;const y=p[k*3+1],z=p[k*3+2]*zs;return N.part[k]===2?y<by+.03&&Math.abs(z)<.24*s&&y<by&&!lo:z>-.02&&(lo?y<kn+.12:y>kn-.12)})))});
+    arme.forEach((c,q)=>{const zs=q<2?Math.sign(b.bones[id.uarmL].pos[2]):Math.sign(b.bones[id.uarmR].pos[2]),zu=Math.abs(b.bones[id.uarmL].pos[2]),ze=Math.abs(b.bones[id.farmL].pos[2]);c.push(new Uint16Array([...Array(K).keys()].filter(k=>{if(!w[k]||N.part[k]!==2)return false;const z=p[k*3+2]*zs;return z>zu-.02&&(q%2?z>ze-.09:z<ze+.09)})));caps.push(c)});
+    // Rumpf mit Weste: Ärmel sinken nicht in sie hinein
+    caps.push([id.hips,id.neck,0,0,.165*s,.150*s,new Uint16Array([...Array(K).keys()].filter(k=>w[k]&&N.part[k]===2&&Math.abs(p[k*3+2])>.24*s))]);
     this.d={K,w,p,m,si,sw,free:N.free,part:N.part,F:N.F,R:Float64Array.from(b.bones.flatMap(q=>q.pos)),ea:new Uint16Array(E.map(e=>e[0])),eb:new Uint16Array(E.map(e=>e[1])),caps};
     this.data=new Float32Array(K*8);this.tex=new T.DataTexture(this.data,K,2,T.RGBAFormat,T.FloatType);this.tex.needsUpdate=true;this.it=o.it||4;this.hz=o.hz||100;this.takt=!new URLSearchParams(location.search).has('test');
     this.nb=fig.bones.length;this.I=new Float64Array(m.length);this.fresh=true;this.acc=0;this.last=-1e9;this.gen=0;this.zahl=0;this.fern=false;this.id=++nr;CL.set(this.id,this);
