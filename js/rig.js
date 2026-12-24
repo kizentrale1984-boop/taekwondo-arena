@@ -84,6 +84,8 @@ export class Rig{
       else{this.tgt.set(st);if(A==='hop'){const k=Math.sin(Math.PI*clamp(f.t/14,0,1));this.tgt[C.py]+=.05*k-.03;this.tgt[C.pux]-=.1*k;this.tgt[C.cux]+=.1*k}
         if(A==='side'){const k=Math.sin(Math.PI*clamp(f.t/15,0,1));this.tgt[C.puz]+=.2*k*f.side;this.tgt[C.cuz]+=.12*k*f.side;this.tgt[C.py]-=.04*k}}
     }
+    // Schiedsrichter und Betreuer: hängende Hände weiter außen, sonst stecken sie in der Jacke
+    if(o.ref)for(const S of'LR'){const i=C[S+'hz'],y=this.tgt[C[S+'hy']],k=ss(-.30,-.46,y);this.tgt[i]*=1+.42*k;this.tgt[C[S+'hx']]+=.03*k}
     // Wird ein Tritt unterbrochen, behält das Bein seine Haltung und sinkt gleichmäßig zum Boden
     if(!(A==='attack'||A==='feint'||A==='down'||A==='getup'))for(const b of[C.Rk,C.Lk])for(let i=b+1;i<=b+10;i++)this.tgt[i]=this.cur[i];
     // Trägheit: Sprung zwischen zwei Haltungen weich ausklingen lassen

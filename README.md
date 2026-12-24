@@ -40,6 +40,7 @@ Linker Stick bewegen, LT blocken, RB ausweichen, LB Finte. A Dollyo, B Dollyo zu
 - **Automatische Stärke:** Im Freien Kampf passt sich der Gegner nach jeder Runde an, von sehr leicht bis schwer. Im Turnier wird ein Gegner nach Niederlagen etwas nachsichtiger.
 - **Tagesaufgabe:** Jeden Tag eine andere, zählt über mehrere Kämpfe und bringt 2 Sterne.
 - **Verein:** Halle und Anzug „TG Nettetal“ sind von Anfang an offen.
+- **Knöpfe anordnen (Handy):** In den Einstellungen Größe wählen und Steuerkreis und Knöpfe verschieben (`js/tasten.js`).
 - **Rekorde:** Siegesserie, Punkte in einer Runde, schnellster Sieg und Trefferquote stehen unter „Turnier“, „Dein Kämpfer“.
 - **Anzüge:** 4, 10 und 18 Sterne öffnen neue Farben, der erste Turniersieg den Meisteranzug (unter „Kämpfer & Gesichter“).
 - **Vollbild:** Knopf im Menü und in der Pause, oder F11.
@@ -101,12 +102,13 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 ## Grafikstufen
 „Auto“ wählt am PC „Hoch“, am Handy „Mittel“ oder „Niedrig“. „Ultra“ ist für Gaming-PCs gedacht: feinere Figuren (je rund 170.000 Dreiecke), feinerer Stoff, weiche Schatten, schärfere Spiegelung. Fällt die Bildrate, senkt das Spiel dort die Auflösung. In den Einstellungen stehen Bildrate und benutzte Grafikkarte.
 
-**Nur „Ultra“ am PC** (`G.fein`, am Handy auch bei „Ultra“ aus, alle anderen Stufen rechnen unverändert):
-- Bewegung: Tempo-Rucke der Tritte geglättet, Hüfte läuft dem Bein voraus, Arme folgen; der Fuß setzt weich über den Ballen auf; das Knie kippt nicht mehr um; beim Abwärtstritt führt das Knie; Treffer federn in den Tretenden zurück (`js/rig.js`, `evalFein` in `js/moves.js`)
+**Nur „Ultra“ am PC** (`G.fein`, am Handy auch bei „Ultra“ aus, am Handy und auf anderen Stufen sparsamer):
+- Weiche Bewegungen gelten seit dem 24.12. auf allen Stufen und Geräten (Einstellung „Weiche Bewegungen“, `rig.weich`): Tempo-Rucke der Tritte geglättet, Hüfte läuft dem Bein voraus, Arme folgen; der Fuß setzt weich über den Ballen auf; das Knie kippt nicht mehr um; beim Abwärtstritt führt das Knie; Treffer federn in den Tretenden zurück (`js/rig.js`, `evalFein` in `js/moves.js`)
 - Stoff: feineres Netz, Biegesteife, Reibung am Körper, Jackenschoß liegt über der Hose, Falten treten hervor, wo der Stoff gestaucht wird (`js/stoffkern.js`, `js/stoff.js`)
 - Schoß und Ärmel stoßen an die echte Weite von Hose und Weste (Tabelle aus dem Modell, `weste` in `js/figur.js`)
 - Stürze, Aufstehen, Verbeugung und Jubel geglättet, Aufprall federt nach; Deckung hoch gegen Kopftritte, tief gegen Körpertritte; Schritte drehen Hüfte und Schultern mit
 - Licht mit mehr Tiefe, Bild nachgeschärft (`js/post.js`), feinere Haut und feineres Gewebe, Zuschauer mit Gesichtern und Kleiderfalten, hellere Lichtkegel, Matte mit matten und glänzenden Stellen (`pc` in `js/arena.js`)
+- Augen mit Hornhaut-Glanz und feuchtem Lidrand, gefederte Mimik; Einlauf und Siegerehrung mit Lichtbild, Fahnen und Kamerafahrt
 - Prüfen: `FEIN=1 node tests/motion.mjs 8`
 
 ## Bekannte Schwächen
