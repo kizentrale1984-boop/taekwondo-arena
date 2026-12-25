@@ -107,7 +107,10 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - `tools/figur/` erzeugt die Kämpfer in `data/fig_*` (Python und Blender, nur zum Bauen nötig, nicht zum Spielen). Körperform, Gesicht und Mimik stammen aus MakeHuman (CC0, also frei nutzbar). Anzug, Ausrüstung, Haut und Texturen sind selbst berechnet, der Faltenwurf mit einer eigenen Stoffsimulation (`cloth.c`)
 - `js/schaerfe.js` passt die Auflösung an: bei Ruckeln runter, nach einer ruhigen Zeit in der nächsten Kampfpause wieder hoch. „Ultra“ am PC rechnet bis 130 % schärfer, wenn die Grafikkarte messbar Luft hat (`luft`), aber nur in Kampfpausen
 - `js/strahlen.js` sichtbares Licht in der Luft, nur „Ultra“ am PC: Die Kämpfer schneiden dunkle Streifen in den Dunst
-- Nur „Ultra“ am PC: farbige Lichter von hinten mit eigenen Schatten, Publikum spiegelt sich in der Matte (`pc` in `js/arena.js`), Haut mit rötlich eindringendem Licht (`hautFein` in `js/figur.js`), Westenkragen gibt am Kinn nach (`kinn`), Treffer mit Schweißtropfen, Anzugstaub und kurzem Luftflimmern statt goldenem Ring (`TROPFEN`, `wolke` und `welle` in `js/arena.js`)
+- Nur „Ultra“ am PC: farbige Lichter von hinten mit eigenen Schatten, Publikum spiegelt sich in der Matte (`pc` in `js/arena.js`), Haut mit rötlich eindringendem Licht (`hautFein` in `js/figur.js`), Westenkragen gibt am Kinn nach (`kinn`), Luftflimmern beim Treffer (`welle` in `js/arena.js`), Raumschatten in halber Größe mit kantengenauem Vergrößern
+- Treffer auf allen Geräten: Schweißtropfen und Anzugstaub (`TROPFEN`, `wolke` in `js/arena.js`), am Handy mit wenigen Teilchen und einem zarten Ring ohne Speichen
+- Feine Bewegungen (weiches Aufsetzen, ruhige Standfüße, Hände sinken nicht in die Weste) auf allen Grafikstufen außer „Niedrig“, abschaltbar mit „Weiche Bewegungen“ (`neuRig` in `js/main.js`)
+- Handy: höchstens 60 Bilder auf 120-Hz-Bildschirmen, 30 im ruhenden Menü (`takt` in `js/main.js`), Bildschirm bleibt im Kampf an, kurze Vibration bei Treffern und Blocks
 - „Grafik messen“ zeigt zusätzlich die Rechenzeit der Grafikkarte in Millisekunden, falls der Browser sie verrät
 - Nahkampf (`beinFrei` und `PLATZ` in `js/rig.js`, alle Geräte mit „Weiche Bewegungen“): Beine in der Luft weichen den Beinen des Gegners aus, ganz nah stehen die Figuren sichtbar etwas weiter auseinander als in den Regeln. Unterbrochene hohe Tritte sinken im Bogen vor dem Körper ab. Die Kampfregeln bleiben davon unberührt
 - Naeryo Chagi im Nahkampf (`absetzen` in `js/rig.js`): Nach dem Treffer gleitet das Bein vor Kopf und Brust des Gegners herunter. Ohne Berührung bleibt die Grundbewegung genau gleich
@@ -125,6 +128,7 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 ## Prüfen
 - `node tests/balance.mjs 200` Computer gegen Computer
 - `python3 tests/stoff.py` Stoff im Hintergrund, auch bei Ausfall
+- `python3 tests/handy.py` Handy: Bildtakt, Vibration, Bildschirm an, feine Bewegungen
 - `python3 tests/ultra.py` „Ultra“ am PC: Licht, Treffer, Spiegelung, ohne Fehler
 - `python3 tests/leute.py` genaue Zuschauer: nur „Ultra“ am PC, auch wenn die Dateien fehlen
 - `node tests/turnier.mjs` Schwierigkeitskurve des Turniers

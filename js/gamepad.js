@@ -11,7 +11,10 @@ export class Pad{
     if(menu){this.mx=this.mz=0;this.block=false;this.rep-=dt;if(X||Y){if(!this.held||this.rep<=0){menu.move(X,Y);this.rep=this.held?.13:.38;this.held=true}}else this.held=false;if(hit(0))menu.ok();if(hit(1))menu.back();if(hit(9))menu.start()}
     else{this.mx=X;this.mz=Y;this.block=!!(b[6]);const m=b[7];for(let k=0;k<4;k++)if(hit(k))this.i.q={tech:(m?T2:T1)[k]};if(hit(5))this.i.q={dodge:true};if(hit(4))this.i.q={feint:true};if(hit(9))this.onstart?.();if(b.some((v,k)=>v&&!this.prev[k]))this.onpress?.()}
     this.prev=b}
-  rumble(strong,weak,ms){if(!this.active||!this.rumbleOn)return;try{this.pad?.vibrationActuator?.playEffect?.('dual-rumble',{duration:ms,strongMagnitude:Math.min(1,strong),weakMagnitude:Math.min(1,weak)})?.catch?.(()=>{})}catch{}}
+  rumble(strong,weak,ms){if(!this.rumbleOn)return;
+    // Handy ohne Gamepad: kurzer, zur Wucht passender Stoß des Geräts selbst
+    if(!this.active){if(this.handy??=matchMedia('(pointer:coarse)').matches&&!!navigator.vibrate)try{navigator.vibrate(Math.round(Math.min(65,8+ms*.38*Math.min(1,strong))))}catch{}return}
+    try{this.pad?.vibrationActuator?.playEffect?.('dual-rumble',{duration:ms,strongMagnitude:Math.min(1,strong),weakMagnitude:Math.min(1,weak)})?.catch?.(()=>{})}catch{}}
 }
 // Auswahl in Menüs: zum nächsten sichtbaren Knopf in Drückrichtung
 export function moveFocus(X,Y){const L=[...document.querySelectorAll('#ui button,#ui input')].filter(e=>e.offsetParent&&!e.disabled);if(!L.length)return;const c=document.activeElement;if(!L.includes(c)){(document.querySelector('#ui .p')||L[0]).focus();return}

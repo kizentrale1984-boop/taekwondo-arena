@@ -62,7 +62,7 @@ export class Rig{
     if(b.sex==='f')this.sp.push(['pony1','head',new Spring(r('pony2').clone().sub(r('pony1')),{k:160,d:5,g:9,max:.8})],['pony2','pony1',new Spring(r('pony3').clone().sub(r('pony2')),{k:60,d:3.6,g:14,max:.9})],['pony3','pony2',new Spring(V(-.005,-.13,0),{k:40,d:3.2,g:14,max:.9})]);
   }
   // Schalter „Weiche Bewegungen“: gemerkte Zwischenwerte verwerfen, damit nichts springt
-  setWeich(v){if(this.weich===v)return;this.weich=v;this.ma=this.pk=this.ab=null;this.rw=0;this.dk=0;this.gz1=null;this.hs.L.p=this.hs.R.p=null;for(const S of'LR')this.feet[S].ro=0}
+  setWeich(v){if(this.weich===v)return;this.weich=v;if(this.feinMit)this.fein=v;this.ma=this.pk=this.ab=null;this.rw=0;this.dk=0;this.gz1=null;this.hs.L.p=this.hs.R.p=null;for(const S of'LR')this.feet[S].ro=0}
   masse(S,z,dt,frei,A,luft,solve,merk){const F=(this.ma??={L:{},R:{}})[S];if(!F.p||F.p.distanceTo(z)>1.3){F.p=z.clone();F.v=V();F.z=z.clone();F.w=0;merk();return}
     const g=z.clone().sub(F.z).divideScalar(dt);if(this.fein&&this.neu)g.copy(F.v);F.z.copy(z);F.w=frei||!luft?Math.max(0,F.w-dt*(frei?10:7)):F.w<.02?1:Math.min(1,F.w+dt*30);
     if(F.w<.02){F.v.lerp(g,.6);F.p.copy(z);merk();return}
