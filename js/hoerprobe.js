@@ -19,7 +19,7 @@ export const NOTEN=[
 // Auswahl im Speicher -> Klangsatz. Beim Luftzug sind beide neuen Mischungen gleich
 export const satz=(g,w)=>g==='luft'?(w==='neu'?'wuchtig':'alt'):w;
 export const ladeWahl=c=>{for(const g of GRUPPEN)if(g.k!=='vorspann')setKlang(g.k,satz(g.k,c.klang?.[g.k]||STD[g.k]))};
-export const text=c=>['Hörprobe Kicktal:',...GRUPPEN.map(g=>`${g.t}: ${NAMEN[c.klang?.[g.k]]||NAMEN[STD[g.k]]+' (Voreinstellung)'}`),...NOTEN.map(n=>`${n.t}: ${NOTE[c.klang?.[n.k]]||'nicht bewertet'}`)].join('\n');
+export const text=c=>['Hörprobe Chagi:',...GRUPPEN.map(g=>`${g.t}: ${NAMEN[c.klang?.[g.k]]||NAMEN[STD[g.k]]+' (Voreinstellung)'}`),...NOTEN.map(n=>`${n.t}: ${NOTE[c.klang?.[n.k]]||'nicht bewertet'}`)].join('\n');
 export const seite=c=>{const k=c.klang||{};return`<div class="scr dark hp"><h2>Hörprobe</h2><p class="note">Tippe auf einen Klang: Du hörst ihn, und er gilt sofort im Spiel, nur auf diesem Gerät. Am besten einmal am Handy und einmal am PC hören.</p>
  ${GRUPPEN.map(g=>`<div class="opt"><div>${g.t}<small>${g.d}</small></div><div class="seg">${g.w.map(w=>`<button data-a="w" data-v="${g.k}:${w}" class="${(k[g.k]||STD[g.k])===w?'on':''}">${NAMEN[w]}</button>`).join('')}</div></div>`).join('')}
  <h3>Noch nicht neu gemacht: Wie findest du die?</h3>${NOTEN.map(n=>`<div class="opt"><div>${n.t}</div><div class="row hn"><button class="b s" data-a="h" data-v="${n.k}">▶ Anhören</button><div class="seg">${Object.entries(NOTE).map(([w,t])=>`<button data-a="n" data-v="${n.k}:${w}" class="${k[n.k]===w?'on':''}">${t}</button>`).join('')}</div></div></div>`).join('')}

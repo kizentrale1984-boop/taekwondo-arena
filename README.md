@@ -1,6 +1,6 @@
-# KICKTAL
+# CHAGI
 
-Das Taekwondo-Spiel der TG Nettetal. Kick und Nette**tal** stecken im Namen. Bis zum 24.12.2026 hieß es „Taekwondo Arena“, das Repository und die Adresse heißen weiter so, damit Spielstände und Installationen erhalten bleiben.
+Das Taekwondo-Spiel der TG Nettetal. Chagi (gesprochen „Tschagi“) ist das koreanische Wort für Tritt. Es hieß früher „Taekwondo Arena“ und bis zum 25.12.2026 „KICKTAL“. Das Repository und die Adresse heißen weiter so, damit Spielstände und Installationen erhalten bleiben.
 
 3D-Taekwondo-Kampfspiel für den Browser: ein Mensch gegen einen Computergegner.
 Ohne Werbeanzeigen, ohne Tracking, ohne fremde Dienste. Das Spiel stellt den Taekwondo-Verein TG Nettetal vor; zwei Knöpfe öffnen auf Klick dessen Internetseite.

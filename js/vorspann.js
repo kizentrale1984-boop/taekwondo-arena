@@ -5,7 +5,7 @@
 const setze=(e,t,kl,f)=>{[...t].forEach((c,i)=>{const s=document.createElement('span');s.textContent=c===' '?'\u00a0':c;s.setAttribute('aria-hidden','true');const[x,y,r,z,d]=f(i,t.length);s.style.cssText=`--x:${x}vw;--y:${y}vh;--r:${r}deg;--z:${z};--d:${d}s`;if(kl)s.className=kl(i,c);e.append(s)});e.setAttribute('aria-label',t);e.setAttribute('role','text')};
 setze($('.v1'),'TG NETTETAL',i=>i>7?'t':'',i=>[[-40,-60],[30,-80],[0,0],[60,-30],[70,40],[-50,60],[40,80],[-30,-90],[65,-55],[80,20],[55,70]][i].concat([i%2?160:-140,2.6,.95+i*.055]));
 setze($('.v2'),'TAEKWONDO',null,(i,n)=>[(i-(n-1)/2)*7,34,0,1,1.75+Math.abs(i-(n-1)/2)*.05]);
-setze($('.v3'),'KICKTAL',i=>i>3?'t':'k',i=>i<4?[-95-i*8,-6+i*4,-40,1.5,3.02+(3-i)*.07]:[4,-28,0,.72,2.75+(i-4)*.09]);
+setze($('.v3'),'CHAGI',i=>i>2?'t':'k',i=>i<3?[-95-i*8,-6+i*4,-40,1.5,3.02+(2-i)*.08]:[4,-28,0,.72,2.75+(i-3)*.12]);
 const G=$('.vg');['#f4f2ea','#ffd23c','#2f9e57','#2467e0','#d8232f','#15161c'].forEach((c,i)=>{const b=document.createElement('i');b.style.cssText=`--c:${c};--i:${i}`;G.append(b)});
 const q=new URLSearchParams(location.search),ruhig=matchMedia('(prefers-reduced-motion: reduce)').matches;let schon=false;try{schon=!!sessionStorage.getItem('vorspann');sessionStorage.setItem('vorspann','1')}catch{}
 let fertig,da=false;const ende=new Promise(r=>fertig=r),zeig=()=>{if(da)return;da=true;L.classList.add('los','fertig');fertig()},DAUER=4700;
