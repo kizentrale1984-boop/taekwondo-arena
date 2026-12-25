@@ -32,7 +32,7 @@ G.P=i=>i&&G.opp?G.opp:G.cfg.p[i];
 ladeWahl(G.cfg);
 G.save=()=>{try{localStorage.setItem('tkd-cfg',JSON.stringify(G.cfg))}catch{}};
 // Welche Stufe, entscheidet js/stufe.js. „Sehr niedrig“ ist „Niedrig“ (G.q=0) mit vereinfachter Halle und einfachem Licht (js/leicht.js)
-const ST=window.STUFE;G.leicht=LEICHT;G.q=Math.max(0,ST.wert);G.stufe=LEICHT?-1:G.q;G.stufeName=LEICHT?'Sehr niedrig':['Niedrig','Mittel','Hoch','Ultra'][G.q];if(ST.auto&&ST.res<1)G.res=ST.res;
+const ST=window.STUFE;G.leicht=LEICHT;G.q=Math.max(0,ST.wert);G.stufe=LEICHT?-1:G.q;G.stufeName=LEICHT?'Sehr niedrig':['Niedrig','Mittel','Hoch','Ultra'][G.q];
 // Feinere Bewegungen und besserer Stoff: nur „Ultra“ am PC, das Handy rechnet unverändert
 G.fein=G.q>2&&!touchDev();
 const load=(p,t)=>{document.querySelector('.lb i').style.width=p+'%';$('loadT').textContent=t};
@@ -52,7 +52,7 @@ async function setup(){
   R.shadowMap.enabled=true;R.shadowMap.type=G.q>2&&softShadows()?T.BasicShadowMap:T.PCFShadowMap;
   {const g=R.getContext(),x=g.getExtension('WEBGL_debug_renderer_info');let n=x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER);n=String(n||'').replace(/ ?\((TM|R)\)/gi,'');G.gpu=(/ANGLE \([^,]*, ?([^,]*?)( Direct3D| \(0x|,|\))/.exec(n)?.[1]||n).replace(/\/PCIe.*|\(TM\)|\(R\)/g,'').trim();G.weakGpu=/intel|uhd|iris|swiftshader|llvmpipe|basic render/i.test(n)&&!/arc/i.test(n)}R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.02;
   scene=G.scene=new T.Scene();cam=G.cam=new T.PerspectiveCamera(30,1,.1,60);
-  load(20,'Baue die Halle …');await tick();await loadCrowd();arena=G.arena=buildArena(scene,R,G.q,G.cfg.arena,G.fein);if(LEICHT){halleAlsBild(scene,R,arena);/* Das Rundbild lebt nur im Grafikspeicher: Geht der verloren (App-Wechsel), neu laden */$('gl').addEventListener('webglcontextrestored',()=>G.neuLaden())}fx=G.fx=new Effects(scene,G.fein);G.conf=new Confetti(scene,G.fein?900:G.q>0?260:120,G.fein);
+  load(20,'Baue die Halle …');await tick();await loadCrowd();arena=G.arena=buildArena(scene,R,G.q,G.cfg.arena,G.fein);if(LEICHT){halleAlsBild(scene,R,arena);/* Das Rundbild lebt nur im Grafikspeicher: Geht der verloren (App-Wechsel), neu laden */$('gl').addEventListener('webglcontextrestored',()=>{if(G.ready)G.neuLaden()})}fx=G.fx=new Effects(scene,G.fein);G.conf=new Confetti(scene,G.fein?900:G.q>0?260:120,G.fein);
   load(50,'Kämpfer ziehen den Dobok an …');await tick();for(const i of[0,1])try{G.faces[i]=await loadFace('p'+i)||null}catch{}
   await Promise.all([G.setFighter(0),G.setFighter(1)]);window.VORBILD=null;tonLaden();
   // Schiedsrichter und Betreuer sieht man erst im Kampf: Sie kommen nach dem Menü dazu. Nur die Prüfprogramme warten darauf
@@ -274,19 +274,15 @@ const takt={P:16.7,t0:0,letzt:0,weg(t){if(!touchDev())return false;const d=t-thi
 G.takt=takt;addEventListener('pointerdown',()=>G.tipp=performance.now(),{passive:true,capture:true});
 // Bildschirm bleibt im Kampf an (auch in Pausen und Wiederholungen, wenn niemand tippt)
 let wach=null;const wachBleiben=async()=>{const soll=touchDev()&&!!G.match&&!G.paused&&!document.hidden;try{if(soll&&!wach&&navigator.wakeLock){wach='…';wach=await navigator.wakeLock.request('screen');wach.addEventListener('release',()=>wach=null)}else if(!soll&&wach?.release){const w=wach;wach=null;await w.release()}}catch{wach=null}};setInterval(wachBleiben,2000);
-// Handy, alle Stufen außer dem selbst gewählten „Hoch“: erst Auflösung senken, bei starkem Ruckeln in großen Schritten. Hilft das nicht, merkt sich „Auto“ die nächstleichtere Stufe.
+// Handy, alle Stufen außer dem selbst gewählten „Hoch“: erst Auflösung senken, bei starkem Ruckeln in großen Schritten. Hilft das nicht, bietet die Ergebnis-Seite eine leichtere Stufe an. Von selbst stellt sich nichts um.
 // Ganz unten bleibt nur noch: gleichmäßig 30 Bilder statt schwankender 40
 let hak=0,tz=0;G.tiefer=false;
-const handy=(r,setz)=>{const min=G.q>1?.85:.55,ab=G.halb?40:21;if(setz({ab,min,faktor:G.q>1?.95:ft>35?.7:.85})){if(ST.auto)ST.aufloesung(G.res);return}
-  if(r>min+.01||ft<=(G.halb?40:24))return;if(LEICHT){if(ft<45)G.halb=true}else if(!G.tiefer)G.tiefer=ST.auto?ST.tiefer(G.stufe)&&'auto':'hand'};
+const handy=(r,setz)=>{const min=G.q>1?.85:.55,ab=G.halb?40:21;if(setz({ab,min,faktor:G.q>1?.95:ft>35?.7:.85}))return;
+  if(r>min+.01||ft<=(G.halb?40:24))return;if(LEICHT){if(ft<45)G.halb=true}else G.tiefer=true};
 G.handy=(r,t,setz)=>{ft=t;handy(r,setz)};
-// Knopf „Flüssiger spielen“ und Rückkehr ins Menü: mit der leichteren Stufe neu laden
-G.leichter=()=>{if(G.tiefer==='hand'){if(!ST.tiefer(G.stufe))return;G.cfg.quality='auto';G.save()}G.neuLaden()};
+// Knopf „Flüssiger spielen“: eine Stufe leichter einstellen und neu laden
+G.leichter=()=>{G.cfg.quality=String(Math.max(-1,G.stufe-1));G.save();G.neuLaden()};
 G.neuLaden=()=>location.reload();
-// Beim ersten Start am Handy echt messen: ganze Bilder zeichnen und jedes Mal warten, bis die Grafikkarte fertig ist. true = lädt mit anderer Stufe neu
-G.eichen=async()=>{if(!TD||!ST.auto||!ST.offen()||document.hidden)return false;$('loadT').textContent='Teste, wie schnell dein Handy ist …';const g=R.getContext(),px=new Uint8Array(4),L=[],t0=performance.now();
-  for(let t=t0;(L.length<80&&t-t0<1600)||(L.length<6&&t-t0<5000);t=performance.now()){G.frame(1/60);G.draw();R.setRenderTarget(null);g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px);L.push(performance.now()-t);await tick()}
-  if(document.hidden||L.length<3)return false;const h=L.slice(L.length>>1).sort((a,b)=>a-b),ms=G.eichMs=h[h.length>>1],n=ST.gemessen(G.stufe,ms);if(n===null||n===G.stufe)return false;$('loadT').textContent='Grafik wird an dein Handy angepasst …';G.neuLaden();return true};
 function loop(t){requestAnimationFrame(loop);if(takt.weg(t))return;const raw=t-last,dt=Math.min(.05,raw/1000||.016);last=t;if(document.hidden||G.still)return;G.padStep(dt);G.frame(dt);G.draw();bilder(t);
   // Auflösung automatisch anpassen, wenn das Gerät nicht mitkommt
   if(raw>400||!document.hasFocus()||(touchDev()&&!G.match)){fc=tz=0;ft=16;return}
@@ -306,4 +302,4 @@ const wake=()=>{if(!G.au){G.au=true;initAudio();setVolume(G.cfg.vol);if(G.mode==
 addEventListener('pointerdown',e=>{if(e.target.id==='gl'||e.target.closest?.('#touch'))skip();const f=!G.au;initAudio();setVolume(G.cfg.vol);if(f){G.au=true;crowdLevel(.03);if(G.mode==='menu'&&G.cfg.music)music(true)}},{capture:true});
 addEventListener('keydown',e=>{if(!e.repeat&&e.code!=='Escape'&&G.input?.on)skip();if(!G.au){G.au=true;initAudio();setVolume(G.cfg.vol);if(G.mode==='menu'&&G.cfg.music)music(true)}},{capture:true});
 const zweit=()=>{if(G.q>2)scene.traverse(o=>{for(const m of[o.material].flat())if(m&&!m.userData.v2){m.userData.v2=1;const k=m.customProgramCacheKey.bind(m);m.customProgramCacheKey=()=>k()+'|2';m.needsUpdate=true}})};
-(async()=>{try{G.input=new Input();await setup();load(85,'Licht an …');await tick();UI.init(G);tastenInit(G);R.compile(scene,cam);G.frame(.016);G.draw();zweit();load(100,'Bereit');await window.VORSPANN?.ende;if(!q.has('test')&&await G.eichen())return;window.VORSPANN?window.VORSPANN.weg():$('load').remove();if(!q.has('test'))requestAnimationFrame(loop);UI.main();G.ready=true;setTimeout(async()=>{try{await dazu();R.compile(scene,cam);zweit()}catch(e){console.warn('Schiedsrichter fehlt',e)}G.voll=true;vorn().catch(e=>console.warn('Genaue Zuschauer fehlen',e))},400);if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){console.error(e);load(100,'Das Spiel konnte nicht starten: '+e.message+' – Unterstützt dein Browser WebGL 2?')}})();
+(async()=>{try{G.input=new Input();await setup();load(85,'Licht an …');await tick();UI.init(G);tastenInit(G);R.compile(scene,cam);G.frame(.016);G.draw();zweit();load(100,'Bereit');await window.VORSPANN?.ende;window.VORSPANN?window.VORSPANN.weg():$('load').remove();if(!q.has('test'))requestAnimationFrame(loop);UI.main();G.ready=true;ST.bereit();setTimeout(async()=>{try{await dazu();R.compile(scene,cam);zweit()}catch(e){console.warn('Schiedsrichter fehlt',e)}G.voll=true;vorn().catch(e=>console.warn('Genaue Zuschauer fehlen',e))},400);if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){console.error(e);load(100,'Das Spiel konnte nicht starten: '+e.message+' – Unterstützt dein Browser WebGL 2?')}})();

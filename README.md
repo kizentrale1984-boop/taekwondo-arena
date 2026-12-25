@@ -111,6 +111,7 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - Treffer auf allen Geräten: Schweißtropfen und Anzugstaub (`TROPFEN`, `wolke` in `js/arena.js`), am Handy mit wenigen Teilchen und einem zarten Ring ohne Speichen
 - Feine Bewegungen (weiches Aufsetzen, ruhige Standfüße, Hände sinken nicht in die Weste) auf allen Grafikstufen außer „Niedrig“, abschaltbar mit „Weiche Bewegungen“ (`neuRig` in `js/main.js`)
 - Handy: höchstens 60 Bilder auf 120-Hz-Bildschirmen, auch wenn das Handy unter Last keine 120 schafft, 30 im ruhenden Menü (`takt` in `js/main.js`), Bildschirm bleibt im Kampf an, kurze Vibration bei Treffern und Blocks
+- Vollbild am Handy: Im Browser schaltet „Losspielen“ ins Vollbild, dabei zeigt Chrome kurz einen eigenen Hinweis. Die installierte App braucht das nicht (`app` in `js/ui.js`)
 - Trommel beim Start der App und vor jedem Kampf (`ton/trommel.mp3`, Lizenz in `ton/QUELLEN.md`), abschaltbar unter Einstellungen, Hörprobe. Verbietet der Browser den Ton beim Start, kommt sie beim ersten Tippen
 - „Grafik messen“ zeigt zusätzlich die Rechenzeit der Grafikkarte in Millisekunden, falls der Browser sie verrät
 - Nahkampf (`beinFrei` und `PLATZ` in `js/rig.js`, alle Geräte mit „Weiche Bewegungen“): Beine in der Luft weichen den Beinen des Gegners aus, ganz nah stehen die Figuren sichtbar etwas weiter auseinander als in den Regeln. Unterbrochene hohe Tritte sinken im Bogen vor dem Körper ab. Die Kampfregeln bleiben davon unberührt
@@ -150,10 +151,9 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - `python3 tests/soak.py 60` Dauertest
 
 ## Grafikstufen
-Es gibt „Sehr niedrig“, „Niedrig“, „Mittel“, „Hoch“ und „Ultra“. „Auto“ wählt am PC „Hoch“. Am Handy misst es (`js/stufe.js`, `G.eichen` in `js/main.js`):
-- Vor dem Laden schätzt es nach Kernen, Speicher und Grafikchip. Beim ersten Start zeichnet es rund 1,6 Sekunden lang echte Bilder, wählt danach die Stufe und merkt sie sich nur auf diesem Gerät (`tkd-auto`). „Auto“ in den Einstellungen antippen misst neu.
-- Ruckelt es im Kampf, sinkt zuerst die Auflösung (bis 55 %, bei „Hoch“ bis 85 %), auch wenn „Niedrig“ oder „Mittel“ von Hand gewählt ist. Reicht das nicht, nimmt „Auto“ beim nächsten Menü die leichtere Stufe. Sonst steht auf der Ergebnis-Seite der Knopf „Flüssiger spielen“.
-- „Sehr niedrig“ (`js/leicht.js`) ist für schwache Handys: Die Halle wird beim Start einmal fotografiert, ohne Schlagschatten und Glanz. Rund 70 % weniger Dreiecke als „Niedrig“. Regeln, Gegner und Bewegungen sind gleich. Schwankt es auch dort, läuft es gleichmäßig mit 30 Bildern.
+Es gibt „Sehr niedrig“, „Niedrig“, „Mittel“, „Hoch“ und „Ultra“. „Auto“ wählt am PC „Hoch“. Am Handy nimmt es nach Kernen und Speicher „Mittel“ oder „Niedrig“ (`js/stufe.js`). Es misst nicht und stellt nichts von selbst um.
+- Ruckelt es im Kampf, sinkt die Auflösung (bis 55 %, bei „Hoch“ bis 85 %), auch wenn „Niedrig“ oder „Mittel“ von Hand gewählt ist. Reicht das nicht, steht auf der Ergebnis-Seite der Knopf „Flüssiger spielen“.
+- „Sehr niedrig“ (`js/leicht.js`) ist für schwache Handys und nur von Hand wählbar: Die Halle wird beim Start einmal fotografiert, ohne Schlagschatten und Glanz. Rund 70 % weniger Dreiecke als „Niedrig“. Regeln, Gegner und Bewegungen sind gleich. Schwankt es auch dort, läuft es gleichmäßig mit 30 Bildern.
 
 „Ultra“ ist für Gaming-PCs gedacht: feinere Figuren (je rund 170.000 Dreiecke), feinerer Stoff, weiche Schatten, schärfere Spiegelung. Fällt die Bildrate, senkt das Spiel dort die Auflösung. In den Einstellungen stehen Bildrate und benutzte Grafikkarte.
 
@@ -169,7 +169,7 @@ Es gibt „Sehr niedrig“, „Niedrig“, „Mittel“, „Hoch“ und „Ultra
 - Prüfen: `FEIN=1 node tests/motion.mjs 8`
 
 ## Bekannte Schwächen
-- Die automatische Wahl am Handy und „Sehr niedrig“ sind nur nachgestellt geprüft, noch nicht auf einem schwachen Handy. Die Grenzwerte in `js/stufe.js` sind geschätzt.
+- „Sehr niedrig“ ist nur nachgestellt geprüft, noch nicht auf einem schwachen Handy.
 - Einstellungen, „Bildrate anzeigen“: Bilder pro Sekunde in der Ecke, auch im Kampf („min“ ist der langsamste Moment der letzten 5 Sekunden). „Grafik messen“ lässt rund 30 Sekunden lang je einen Grafikschritt weg und zeigt, welcher das Gerät bremst. Auf „Ultra“ prüft sie zusätzlich 130 und 160 % Auflösung, um freie Leistung zu erkennen. Die Anzeige in der Ecke nennt auch die gerade benutzte Auflösung.
 - „Hoch“ rechnet am Handy sparsamer als am PC (kleinere Zwischenbilder, Spiegelbild nur jedes zweite Bild, Kanten 2-fach statt 4-fach geglättet). Ruckelt es länger, sinkt die Auflösung auf höchstens 85 %. Gemessen auf einem Adreno 660: vorher 28, nach dem ersten Schritt 47 Bilder/s.
 - „Ultra“, Gamepad, Vibration und Ansager wurden nur nachgestellt geprüft, nicht mit echter Grafikkarte, echtem Gamepad oder mit Ohren.

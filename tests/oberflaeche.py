@@ -65,4 +65,11 @@ with sync_playwright() as p:
             chk(f'{name} {w}x{h}: Knöpfe, unten nichts verdeckt, Pfeil nur bei Bedarf, Bildrate frei',gut and not r,[v,r])
         pg.evaluate("G.quit()")
     chk('Keine Fehler',not pg.errs,pg.errs);b.close()
+V=None
+with sync_playwright() as p:
+    b,pg=open_page(p,'index.html?test=1&q=0',780,360,has_touch=True,is_mobile=True);R=[]
+    for modus in('browser','fullscreen','standalone'):
+        pg.evaluate("m=>{sessionStorage.setItem('modus',m)}",modus);pg.reload();pg.wait_for_function('window.G&&G.ready',timeout=240000);time.sleep(.5)
+        pg.evaluate("()=>{const o=matchMedia.bind(window),m=sessionStorage.getItem('modus');window.matchMedia=q=>q.includes('display-mode')?{matches:q.includes(m)}:o(q);window.VOLL=0;document.documentElement.requestFullscreen=()=>{VOLL++;return Promise.resolve()}}");pg.locator('[data-a=we]').click();pg.wait_for_timeout(500);R.append(pg.evaluate("VOLL"))
+    chk('Installierte App fordert kein Vollbild an (kein Hinweis), Browser schon',R==[1,0,0],R);b.close()
 print(ok,'ok,',fehl,'fehlen');sys.exit(fehl>0)
