@@ -52,7 +52,7 @@ Linker Stick bewegen, LT blocken, RB ausweichen, LB Finte. A Dollyo, B Dollyo zu
 - **Serie und Endspurt:** Ab drei Treffern ohne Gegentreffer erscheint die Serie. In den letzten 10 Sekunden glüht der Rand. Beides ist nur Anzeige und ändert keine Regel.
 - **Dein Trainer:** Nach dem Kampf steht dort, was nicht geklappt hat, mit einem Knopf zur passenden Lektion.
 - **Ergebnis teilen:** Nach einem Sieg oder einer Medaille entsteht ein Bild mit deiner Figur, dem Ergebnis und dem Vereinslogo, zum Teilen oder Speichern. Es wird auf dem Gerät gemalt und nirgends hochgeladen. Eigenes Gesicht und Name kommen nur nach Rückfrage mit aufs Bild.
-- **Hörprobe:** Einstellungen, „Klänge vergleichen“. Alte und neue Klänge anhören und auswählen. Voreingestellt: Treffer „Wuchtig“, Luftzug „Neu“, Schritte „Alt“, Kampfschrei Mann „Kurz“, Vorspann mit Ton (`STD` in `js/hoerprobe.js`, für den Vorspann auch in `js/vorspann.js`). Die Wahl gilt nur auf diesem Gerät.
+- **Hörprobe:** Einstellungen, „Klänge vergleichen“. Alte und neue Klänge anhören und auswählen. Voreingestellt: Treffer, Sturz, Schmerz- und Siegesschrei Mann, Gong und Signalton sowie Menümusik „Neu“ (von Hand ausgesucht, `ton/klang_eigen.mp3` und `ton/menue_neu.mp3`, gebaut mit `tools/klang/eigen.py`), Luftzug „Neu“, Kampfschrei Mann „Kurz“, Vorspann mit Ton (`STD` in `js/hoerprobe.js`, für den Vorspann auch in `js/vorspann.js`). Die Wahl gilt nur auf diesem Gerät.
 - **Vollbild:** Knopf im Menü und in der Pause, oder F11.
 
 Der Spielstand liegt nur im Browser. Wer die Browserdaten löscht, löscht auch Gürtel und Sterne.
@@ -122,7 +122,7 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - `js/figur.js` lädt die Kämpfer, `js/face.js` legt Hautton oder Foto auf den Kopf
 - `data/publikum.*` Zuschauer, gebaut mit `tools/figur/publikum.py` (acht Staturen)
 - `data/leute.*` genaue Zuschauer für die vorderen fünf Reihen, nur „Ultra“ am PC: zwölf Personen mit eigener Kleidung, Frisur, Gesicht und Haltung, sie lachen beim Jubeln. Gebaut mit `tools/figur/leute.py`. Körper, Kleidung, Frisuren und Hautbilder stammen aus MakeHuman und dessen Gemeinschaft (CC0, unter anderem Margaret Toigo und culturalibre), bezogen über das Paket [ara3d-data](https://www.npmjs.com/package/ara3d-data). Aufgedruckte Logos sind entfernt. Sie laden nach dem Menü und werden nie mitten im Kampf getauscht. Reicht die Leistung trotz gesenkter Auflösung nicht, kommen die einfachen Zuschauer zurück
-- `ton/` echte, frei nutzbare Aufnahmen (CC0), Herkunft in `ton/QUELLEN.md`, gemischt mit `tools/klang/mischen.py`, `tools/klang/neu.py` und `tools/klang/schrei.py` (Kampfschreie der Männer) und `tools/klang/holz.py` (Bretter)
+- `ton/` echte Aufnahmen (meist CC0, einige von Pixabay: nur im Spiel nutzen, nicht einzeln weitergeben), Herkunft in `ton/QUELLEN.md`, gemischt mit `tools/klang/mischen.py`, `tools/klang/neu.py` und `tools/klang/schrei.py` (Kampfschreie der Männer) und `tools/klang/holz.py` (Bretter)
 - `lib/three.min.js` Three.js 0.188 (MIT-Lizenz, lokal)
 - `tests/` Prüfprogramme, z. B. `node tests/balance.mjs 200`
 
@@ -177,7 +177,7 @@ Es gibt „Sehr niedrig“, „Niedrig“, „Mittel“, „Hoch“ und „Ultra
 - Ein einziges Frontfoto zeigt keine Kopfseiten, Ohren oder Nasentiefe. Im vollen Profil ist die Ähnlichkeit nur ungefähr, besser mit dem Gesichtsscan. Ohren, Hinterkopf und Haare bleiben auch dort vom Modell. Der Scan wurde nur mit den eigenen Modellköpfen geprüft, nicht mit echten Gesichtern. Ein Lächeln auf dem Foto bleibt im Gesicht stehen, darum am besten mit geschlossenem Mund fotografieren.
 - Bei Dwit Chagi, Dwit Huryeo Chagi und Naeryo Chagi ist die Bewegung der Beine gezeichnet. Rumpf, Höhe und Arme kommen zu einem kleineren Teil aus echten Aufnahmen ähnlicher Tritte, denn passende freie Aufnahmen dieser Tritte gab es nicht.
 - Arme, Beine und Stoff können sich in engen Situationen kurz durchdringen. Beine nur noch selten (rund 0,1 % der Kampfbilder), meist wenn beide gleichzeitig treten.
-- Die Geräusche wurden beim Bauen nur gemessen (Pegel, Aufbau). Nach der Hörprobe vom 24.12.2026 sind Frauenschrei, Publikum, Kampfmusik, Gong und Signalton nur „geht so“, die neuen Männerschreie hat noch niemand angehört.
+- Die Geräusche wurden beim Bauen nur gemessen (Pegel, Aufbau). Nach der Hörprobe vom 24.12.2026 sind Frauenschrei, Publikum und Kampfmusik nur „geht so“ (Gong und Signalton wurden am 25.12.2026 ausgetauscht), die neuen Männerschreie hat noch niemand angehört.
 - Der Ton zum Vorspann spielt nur, wenn der Browser Ton vor dem ersten Tippen erlaubt. Beim ersten Besuch bleibt er meist stumm.
 - Halle, Publikum und Spiegelungen sind auf echten Grafikkarten und Handys noch nicht getestet. Ruckelt es, senkt „Auto“ zuerst die Auflösung, dann die Effekte. Bis zum Menü lädt das Handy beim ersten Start etwa 4,7 MB (vorher 8,4), auf Grafik „Hoch“ etwa 9,7 MB (vorher 16,9), danach folgen rund 2 bis 3 MB im Hintergrund.
 - Gam-jeom gibt es nur für das Verlassen der Matte und für Passivität, nicht für alle Regelverstöße.

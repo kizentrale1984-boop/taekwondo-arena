@@ -1,6 +1,6 @@
 # Woher die Geräusche stammen
 
-Alle Aufnahmen bis auf die Trommel (nächster Abschnitt) sind mit CC0 freigegeben (gemeinfrei, keine Namensnennung nötig). Ich nenne sie trotzdem.
+Alle Aufnahmen bis auf die Trommel und die ausgesuchten Klänge (nächste zwei Abschnitte) sind mit CC0 freigegeben (gemeinfrei, keine Namensnennung nötig). Ich nenne sie trotzdem.
 Gemischt mit `tools/klang/mischen.py`.
 
 | Klang | Aufnahme | Urheber |
@@ -18,6 +18,19 @@ Gemischt mit `tools/klang/mischen.py`.
 | Raunen | [Crowd Oooh](https://freesound.org/s/324890/) | Adam_N |
 | Gong | [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx) | rubberduck |
 | Trommeln in der Musik | [VCSL](https://github.com/sgossner/VCSL) | Versilian Studios |
+
+## Ausgesuchte Klänge (`klang_eigen`, `menue_neu`)
+
+Vom Besitzer des Spiels ausgesucht, den Dateinamen nach von [Pixabay](https://pixabay.com/service/license/) (Pixabay Content License, **nicht** CC0: als Teil des Spiels nutzbar, **nicht** zum einzelnen Weitergeben). Zugeschnitten, ausgeblendet und zusammengefasst mit `tools/klang/eigen.py`. Die Originaldateien liegen nicht im Repository.
+
+| Klang im Spiel | Titel und Nummer | Urheber bei Pixabay |
+| --- | --- | --- |
+| Fauststoß | Hard Punch SFX, 515251 | dragon-studio |
+| Block | Punch 06, 635893 | universfield |
+| Sturz | Heavy Body Fall, 352446 | universfield |
+| Schmerz- und Siegesschrei Mann | Male Voice Screaming Loudly, 6147 | freesound_community |
+| Gong, Signalton | Gong Boom, 644160 | soundreality |
+| Musik im Menü | Ready to Fight, 474973 | u_9vcmnl4trh |
 
 ## Trommel beim Start und vor jedem Kampf (`trommel`, `vorspann_neu`)
 
