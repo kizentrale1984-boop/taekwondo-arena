@@ -4,7 +4,7 @@ import {Rig} from './rig.js';
 import {Match,TECH,TECHS,FPS,noInput} from './combat.js';
 import {AI,LEVELS} from './ai.js';
 import {BELTS,opponent,pickTasks,ARENAS,ANZUEGE,offen,rekorde,stufe,nachRunde,tagesaufgabe,TAGSTERNE} from './turnier.js';
-import {logoBild,buildArena,loadCrowd,Effects,Confetti} from './arena.js';
+import {logoBild,buildArena,loadCrowd,ladeLeute,Effects,Confetti} from './arena.js';
 import {faceTexture,fitHead,eyeTexture,augeFein,SKINS,loadFace} from './face.js';
 import {initAudio,tonLaden,setKlang,S,at,cheer,crowdLevel,music,setVolume,suspend} from './audio.js';
 import {moveFocus} from './gamepad.js';
@@ -40,7 +40,9 @@ let R,scene,cam,arena,fx,post,ref;
 const neuRig=f=>{const r=new Rig(f);r.weich=G.cfg.weich!==false;return r};
 G.setWeich=v=>{G.cfg.weich=v;G.save();for(const r of[...G.rigs,ref?.rig,...(G.coach||[]).map(c=>c.rig)])r?.setWeich(v)};
 // Schiedsrichter, auf stärkeren Geräten auch die Betreuer
-async function dazu(){if(G.q<1||ref)return;const fein=G.q>2||(G.q>1&&!touchDev()),b=fein?await body('m'):await loadBody('m',1),f=makeFigure(b,{skin:SKINS[1],hair:0x2a2320,referee:true,q:fein?G.q:Math.min(1,G.q)});if(fein)G.coach=await coaches(b);const r=faceTexture({skin:SKINS[1],body:b});f.mats.skin.map=r.tex;f.mats.limb.color.set(r.tone);f.mats.eye.map=eyeTexture();scene.add(f.group);ref=G.ref={fig:f,rig:neuRig(f),x:0,z:-2.3,face:-Math.PI/2,front:'L',vx:0,vz:0,st:100,act:'idle',t:0,dur:0,lastAtk:0,show:null,showT:0}}
+// „Ultra“ am PC: genaue Zuschauer für die vorderen Reihen. Getauscht wird nie mitten im Kampf, damit nichts stockt
+async function vorn(){if(!G.fein||G.vorn)return;G.vorn=true;const D=await ladeLeute(),n=arena.leute(D);R.initTexture(D.map);R.initTexture(D.nor);if(!q.has('test')){await R.compileAsync(n[0],cam,scene);while(G.match&&!G.paused&&G.match.phase==='fight')await new Promise(r=>setTimeout(r,400))}arena.vorn(true)}
+async function dazu(){if(G.q<1||ref)return;const fein=G.q>2||(G.q>1&&!touchDev()),b=fein?await body('m'):await loadBody('m',1),f=makeFigure(b,{skin:SKINS[1],hair:0x2a2320,referee:true,q:fein?G.q:Math.min(1,G.q)});if(fein)G.coach=await coaches(b);const r=faceTexture({skin:SKINS[1],body:b});f.mats.skin.map=r.tex;f.mats.limb.color.set(r.tone);f.mats.eye.map=eyeTexture();if(q.has('test'))await vorn();scene.add(f.group);ref=G.ref={fig:f,rig:neuRig(f),x:0,z:-2.3,face:-Math.PI/2,front:'L',vx:0,vz:0,st:100,act:'idle',t:0,dur:0,lastAtk:0,show:null,showT:0}}
 async function setup(){
   // Ab „Hoch“ glättet die Nachbearbeitung die Kanten selbst. Eine zweite Glättung der Leinwand wäre unsichtbar und kostet nur Zeit
   const direkt=G.q<2||(G.cfg.quality==='auto'&&!q.has('q'));
@@ -251,7 +253,7 @@ G.padStep=dt=>{const p=G.input.pad;p.onstart??=()=>G.pause(true);p.onpress??=()=
 const bz=[];let bn=0;function bilder(t){const e=$('fps'),an=!!G.cfg.fps;e.classList.toggle('hide',!an);if(!an){bz.length=0;return}bz.push(t);while(bz.length&&t-bz[0]>5000)bz.shift();if(t-bn<500||bz.length<8)return;bn=t;let n=0,m=0;for(let i=1;i<bz.length;i++){if(t-bz[i]<1000)n++;if(i>=4)m=Math.max(m,(bz[i]-bz[i-4])/4)}const s=Math.min(1000,t-bz[0]);n=Math.round(n*1000/s);e.innerHTML=`<b>${n}</b> Bilder/s<br><span>min ${Math.min(n,Math.round(1000/m))} · ${['Niedrig','Mittel','Hoch','Ultra'][G.q]}<br>Auflösung ${Math.round(100*(G.res||1))} %</span>`;e.dataset.g=n>=50?2:n>=35?1:0}
 // Messung: lässt je einen Grafikschritt kurz weg und zeigt, wie viele Bilder das bringt
 G.messen=async()=>{G.misst=true;UI.close();const P=post,L=[],w=()=>new Promise(r=>requestAnimationFrame(r)),box=$('fps'),an=G.cfg.fps,res=G.res||1;G.cfg.fps=false;await w();await w();const S=[['Alles an']];
-  if(P)S.push(['ohne Spiegelung','spiegel'],['ohne Raumschatten','ao'],['ohne Unschärfe','dof'],['ohne Leuchten','bloom']);S.push(['ohne Schatten',()=>{R.shadowMap.autoUpdate=false},()=>{R.shadowMap.autoUpdate=true}],['ohne Publikum',()=>arena.crowd.forEach(c=>c.scale.setScalar(0)),()=>arena.crowd.forEach(c=>c.scale.setScalar(1))]);
+  if(P)S.push(['ohne Spiegelung','spiegel'],['ohne Raumschatten','ao'],['ohne Unschärfe','dof'],['ohne Leuchten','bloom']);S.push(['ohne Schatten',()=>{R.shadowMap.autoUpdate=false},()=>{R.shadowMap.autoUpdate=true}],['ohne Publikum',()=>arena.crowd.forEach(c=>c.scale.setScalar(0)),()=>arena.crowd.forEach(c=>c.scale.setScalar(1))]);if(G.vorn)S.push(['ohne genaue Zuschauer',()=>arena.vorn(false),()=>arena.vorn(true)]);
   if(P)S.push([`Kanten ${P.main.samples>>1}-fach statt ${P.main.samples}-fach`,()=>{P.main.samples>>=1;P.main.dispose()},()=>{P.main.samples<<=1;P.main.dispose()}]);S.push(['Auflösung 80 %',()=>{G.res=res*.8;size()},()=>{G.res=res;size()}]);
   // „Ultra“ am PC: Hat die Grafikkarte noch Luft? Bei 60 Hz sieht man das nur, wenn man mehr verlangt
   if(G.fein)for(const k of[1.3,1.6])S.push([`Auflösung ${k*100} % (Reserve)`,()=>{G.res=res*k;size()},()=>{G.res=res;size()}]);
@@ -263,7 +265,7 @@ function loop(t){requestAnimationFrame(loop);const raw=t-last,dt=Math.min(.05,ra
   if(raw>90||!document.hasFocus()){fc=0;ft=16;return}ft+=(raw-ft)*.04;if(++fc>120){fc=0;const r=G.res||1,ruhe=!G.match||G.paused||G.match.phase!=='fight',setz=o=>{const n=schritt(sch,r,ft,ruhe,o);if(n!==r){G.res=n;size();ft=16}return n!==r};
     // „Hoch“ am Handy: erst wenn es länger ruckelt (z. B. weil das Handy heiß wird), Auflösung leicht senken, höchstens auf 85 %
     if(G.misst);else if(post?.mob&&G.cfg.quality!=='auto')setz({ab:19,min:.85,faktor:.95,geduld:3});
-    else if(G.q>2&&G.cfg.quality!=='auto')setz({ab:19,min:.6,faktor:.9});
+    else if(G.q>2&&G.cfg.quality!=='auto'){if(!setz({ab:19,min:.6,faktor:.9})&&r<=.61&&ft>21)arena.vorn?.(false)}
     else if(G.cfg.quality==='auto'){if(!setz({ab:21,min:.55,faktor:.85})&&r<=.55){if(ft>24&&post){post=G.post=null}else if(ft>24&&!G.noCloth){G.noCloth=true;G.figs.forEach(f=>f.cloth?.off())}}}G.fps=Math.round(1000/ft)}}
 G.pause=b=>{if(!G.match||G.match.phase==='matchEnd')return;G.paused=b;G.input.on=!b;G.input.clear();if(b)UI.pause();else UI.close()};
 addEventListener('visibilitychange',()=>{suspend(document.hidden);if(document.hidden&&G.match&&!G.paused)G.pause(true)});
@@ -274,4 +276,4 @@ const wake=()=>{if(!G.au){G.au=true;initAudio();setVolume(G.cfg.vol);if(G.mode==
 addEventListener('pointerdown',e=>{if(e.target.id==='gl'||e.target.closest?.('#touch'))skip();const f=!G.au;initAudio();setVolume(G.cfg.vol);if(f){G.au=true;crowdLevel(.03);if(G.mode==='menu'&&G.cfg.music)music(true)}},{capture:true});
 addEventListener('keydown',e=>{if(!e.repeat&&e.code!=='Escape'&&G.input?.on)skip();if(!G.au){G.au=true;initAudio();setVolume(G.cfg.vol);if(G.mode==='menu'&&G.cfg.music)music(true)}},{capture:true});
 const zweit=()=>{if(G.q>2)scene.traverse(o=>{for(const m of[o.material].flat())if(m&&!m.userData.v2){m.userData.v2=1;const k=m.customProgramCacheKey.bind(m);m.customProgramCacheKey=()=>k()+'|2';m.needsUpdate=true}})};
-(async()=>{try{G.input=new Input();await setup();load(85,'Licht an …');await tick();UI.init(G);tastenInit(G);R.compile(scene,cam);G.frame(.016);G.draw();zweit();load(100,'Bereit');await window.VORSPANN?.ende;window.VORSPANN?window.VORSPANN.weg():$('load').remove();if(!q.has('test'))requestAnimationFrame(loop);UI.main();G.ready=true;setTimeout(async()=>{try{await dazu();R.compile(scene,cam);zweit()}catch(e){console.warn('Schiedsrichter fehlt',e)}G.voll=true},400);if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){console.error(e);load(100,'Das Spiel konnte nicht starten: '+e.message+' – Unterstützt dein Browser WebGL 2?')}})();
+(async()=>{try{G.input=new Input();await setup();load(85,'Licht an …');await tick();UI.init(G);tastenInit(G);R.compile(scene,cam);G.frame(.016);G.draw();zweit();load(100,'Bereit');await window.VORSPANN?.ende;window.VORSPANN?window.VORSPANN.weg():$('load').remove();if(!q.has('test'))requestAnimationFrame(loop);UI.main();G.ready=true;setTimeout(async()=>{try{await dazu();R.compile(scene,cam);zweit()}catch(e){console.warn('Schiedsrichter fehlt',e)}G.voll=true;vorn().catch(e=>console.warn('Genaue Zuschauer fehlen',e))},400);if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){console.error(e);load(100,'Das Spiel konnte nicht starten: '+e.message+' – Unterstützt dein Browser WebGL 2?')}})();

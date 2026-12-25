@@ -114,6 +114,7 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - `js/mocap.js` echte Bewegungsaufnahmen für Ap Chagi, Dollyo Chagi, Yop Chagi, den Fauststoß und das Stehen, gebaut mit `tools/bewegung/bauen.py`. Quelle: CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu, laut Beschreibung frei nutzbar für Forschung und kommerzielle Projekte. „The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.“
 - `js/figur.js` lädt die Kämpfer, `js/face.js` legt Hautton oder Foto auf den Kopf
 - `data/publikum.*` Zuschauer, gebaut mit `tools/figur/publikum.py` (acht Staturen)
+- `data/leute.*` genaue Zuschauer für die vorderen fünf Reihen, nur „Ultra“ am PC: zwölf Personen mit eigener Kleidung, Frisur, Gesicht und Haltung, sie lachen beim Jubeln. Gebaut mit `tools/figur/leute.py`. Körper, Kleidung, Frisuren und Hautbilder stammen aus MakeHuman und dessen Gemeinschaft (CC0, unter anderem Margaret Toigo und culturalibre), bezogen über das Paket [ara3d-data](https://www.npmjs.com/package/ara3d-data). Aufgedruckte Logos sind entfernt. Sie laden nach dem Menü und werden nie mitten im Kampf getauscht. Reicht die Leistung trotz gesenkter Auflösung nicht, kommen die einfachen Zuschauer zurück
 - `ton/` echte, frei nutzbare Aufnahmen (CC0), Herkunft in `ton/QUELLEN.md`, gemischt mit `tools/klang/mischen.py`, `tools/klang/neu.py` und `tools/klang/schrei.py` (Kampfschreie der Männer) und `tools/klang/holz.py` (Bretter)
 - `lib/three.min.js` Three.js 0.188 (MIT-Lizenz, lokal)
 - `tests/` Prüfprogramme, z. B. `node tests/balance.mjs 200`
@@ -121,6 +122,7 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 ## Prüfen
 - `node tests/balance.mjs 200` Computer gegen Computer
 - `python3 tests/stoff.py` Stoff im Hintergrund, auch bei Ausfall
+- `python3 tests/leute.py` genaue Zuschauer: nur „Ultra“ am PC, auch wenn die Dateien fehlen
 - `node tests/turnier.mjs` Schwierigkeitskurve des Turniers
 - `node tests/human.mjs` menschenähnliche Testspieler gegen die drei Stufen
 - `node tests/motion.mjs 10` Bewegungssprünge, rutschende Füße
