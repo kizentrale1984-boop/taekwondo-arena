@@ -110,7 +110,8 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - Nur „Ultra“ am PC: farbige Lichter von hinten mit eigenen Schatten, Publikum spiegelt sich in der Matte (`pc` in `js/arena.js`), Haut mit rötlich eindringendem Licht (`hautFein` in `js/figur.js`), Westenkragen gibt am Kinn nach (`kinn`), Luftflimmern beim Treffer (`welle` in `js/arena.js`), Raumschatten in halber Größe mit kantengenauem Vergrößern
 - Treffer auf allen Geräten: Schweißtropfen und Anzugstaub (`TROPFEN`, `wolke` in `js/arena.js`), am Handy mit wenigen Teilchen und einem zarten Ring ohne Speichen
 - Feine Bewegungen (weiches Aufsetzen, ruhige Standfüße, Hände sinken nicht in die Weste) auf allen Grafikstufen außer „Niedrig“, abschaltbar mit „Weiche Bewegungen“ (`neuRig` in `js/main.js`)
-- Handy: höchstens 60 Bilder auf 120-Hz-Bildschirmen, 30 im ruhenden Menü (`takt` in `js/main.js`), Bildschirm bleibt im Kampf an, kurze Vibration bei Treffern und Blocks
+- Handy: höchstens 60 Bilder auf 120-Hz-Bildschirmen, auch wenn das Handy unter Last keine 120 schafft, 30 im ruhenden Menü (`takt` in `js/main.js`), Bildschirm bleibt im Kampf an, kurze Vibration bei Treffern und Blocks
+- Trommel beim Start der App und vor jedem Kampf (`ton/trommel.mp3`, Lizenz in `ton/QUELLEN.md`), abschaltbar unter Einstellungen, Hörprobe. Verbietet der Browser den Ton beim Start, kommt sie beim ersten Tippen
 - „Grafik messen“ zeigt zusätzlich die Rechenzeit der Grafikkarte in Millisekunden, falls der Browser sie verrät
 - Nahkampf (`beinFrei` und `PLATZ` in `js/rig.js`, alle Geräte mit „Weiche Bewegungen“): Beine in der Luft weichen den Beinen des Gegners aus, ganz nah stehen die Figuren sichtbar etwas weiter auseinander als in den Regeln. Unterbrochene hohe Tritte sinken im Bogen vor dem Körper ab. Die Kampfregeln bleiben davon unberührt
 - Naeryo Chagi im Nahkampf (`absetzen` in `js/rig.js`): Nach dem Treffer gleitet das Bein vor Kopf und Brust des Gegners herunter. Ohne Berührung bleibt die Grundbewegung genau gleich
@@ -142,6 +143,7 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - `node tests/gesicht.mjs` Lage und Form beim Gesichtsscan, `python3 tests/scan.py` Scan mit nachgestellter Kamera (Bilder der eigenen Modellköpfe)
 - `node tests/bruch.mjs` Bruchtest: Wertung und Schwierigkeit, `python3 tests/bruch.py` im Browser
 - `python3 tests/teilen.py` Ergebnis teilen
+- `python3 tests/oberflaeche.py` Schrägschrift ganz, Bildraten-Anzeige verdeckt nichts, Ergebnis-Knöpfe am Handy
 - `python3 tests/laden.py` erster Start, gepackte Dateien, Ausweichwege
 - `python3 tests/functional.py` Tasten, Touch, Ton, Menüs
 - `python3 tests/soak.py 60` Dauertest

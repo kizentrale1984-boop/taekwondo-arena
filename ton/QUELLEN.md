@@ -1,6 +1,6 @@
 # Woher die Geräusche stammen
 
-Alle Aufnahmen sind mit CC0 freigegeben (gemeinfrei, keine Namensnennung nötig). Ich nenne sie trotzdem.
+Alle Aufnahmen bis auf die Trommel (nächster Abschnitt) sind mit CC0 freigegeben (gemeinfrei, keine Namensnennung nötig). Ich nenne sie trotzdem.
 Gemischt mit `tools/klang/mischen.py`.
 
 | Klang | Aufnahme | Urheber |
@@ -18,6 +18,10 @@ Gemischt mit `tools/klang/mischen.py`.
 | Raunen | [Crowd Oooh](https://freesound.org/s/324890/) | Adam_N |
 | Gong | [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx) | rubberduck |
 | Trommeln in der Musik | [VCSL](https://github.com/sgossner/VCSL) | Versilian Studios |
+
+## Trommel beim Start und vor jedem Kampf (`trommel`, `vorspann_neu`)
+
+„Cinematic Drum“, Nummer 440115, von `u_gjqtp91ytc`. Vom Besitzer des Spiels beigesteuert, dem Dateinamen nach von [Pixabay](https://pixabay.com/service/license/) (Pixabay Content License, **nicht** CC0: im Spiel erlaubt, nicht zum einzelnen Weitergeben). Bearbeitet und gemischt mit `tools/klang/trommel.py`; im Vorspann zusammen mit dem Anlauf aus `vorspann.mp3`.
 
 ## Neue Kampfschreie der Männer (`klang_kurz`, `klang_lang`)
 

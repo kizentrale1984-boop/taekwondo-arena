@@ -1,6 +1,6 @@
 // Ton: echte Aufnahmen (CC0, siehe ton/QUELLEN.md), gemischt mit Hall, Raumklang und weicher Begrenzung.
 let vorlauf=0,ac,out,sfx,rev,crowdG,crowdT=.03,vol=.8,pos={},len={},B={},ready=false,mus=null,want=null,last={};
-const R=Math.random,base=new URL('../ton/',import.meta.url),FILES=['klang','menge','jubel','beifall','raunen','menue','kampf'];
+const R=Math.random,base=new URL('../ton/',import.meta.url),FILES=['klang','menge','jubel','beifall','raunen','menue','kampf','trommel'];
 // Der Ton kommt nach den Figuren (js/main.js ruft tonLaden), sonst nimmt er ihnen beim ersten Start die Leitung weg. Entpackt wird beim ersten Tippen
 let freigabe;const darf=new Promise(r=>freigabe=r);export const tonLaden=()=>freigabe();
 const raw=darf.then(()=>Promise.all([fetch(new URL('klang.json',base)).then(r=>r.json()).then(j=>pos=j),fetch(new URL('laenge.json',base)).then(r=>r.json()).then(j=>len=j),...FILES.map(n=>fetch(new URL(n+'.mp3',base)).then(r=>r.arrayBuffer()).then(b=>[n,b]))])).then(a=>a.slice(2)).catch(()=>[]);
@@ -68,6 +68,8 @@ export const S={
   ui(){if(!ac)return;play(any('block',4),.22,{r:1.7,wet:.08,pan:0,dur:.09,alt:1})},
   ok(){if(!ac)return;play('weste0',.35,{r:1.25,wet:.25,pan:0,alt:1});tone(now()+.02,'sine',660,662,.2,.06,.004,.5);tone(now()+.1,'sine',990,992,.26,.06,.004,.5)},
   buzzer(){if(!ac)return;const t=now(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='lowpass';f.frequency.value=2100;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.012);g.gain.setValueAtTime(.16,t+.8);g.gain.linearRampToValueAtTime(0,t+.86);for(const[q,a]of[[233,.5],[234.6,.5],[349.5,.35],[466.8,.3]]){const o=ac.createOscillator(),k=ac.createGain();o.type='square';o.frequency.value=q;k.gain.value=a;o.connect(k).connect(f);o.start(t);o.stop(t+.9)}f.connect(g);g.connect(out);const w=ac.createGain();w.gain.value=.7;g.connect(w).connect(rev)},
+  // Zwei Trommelschläge, bevor es losgeht
+  auftakt(){full('trommel',.85,.12)},
   gong(){if(!ac)return;play('gong',.75,{wet:.6,pan:0})},
   point(n=1){if(!ac)return;const t=now()+.05;for(let i=0;i<Math.min(3,n);i++)tone(t+i*.075,'sine',988*(1+i*.26),989*(1+i*.26),.24,.06,.003,.5)},
   ooh(p=.5){if(ac)full('raunen',.5*p,.2,.1)},
@@ -82,5 +84,5 @@ export function music(k,g=null){if(k===true)k='menue';want=k||null;if(!ac||!read
   const e=ac.createGain();e.gain.value=0;e.gain.setTargetAtTime(g??(k==='menue'?.42:.13),ac.currentTime,.5);e.connect(out);const L=len[k];let next=ac.currentTime+.08;const add=()=>{while(next<ac.currentTime+2){const s=ac.createBufferSource();s.buffer=B[k];s.connect(e);s.start(next,vorlauf,L);next+=L}};add();mus={k,g:e,i:setInterval(add,500)}}
 
 // Vorspann-Ton zum Anhören in der Hörprobe
-let vsp;export function vorspannTon(){vsp?.pause();vsp=new Audio(new URL('vorspann.mp3',base).href);vsp.volume=Math.min(1,vol);return vsp.play().catch(()=>{})}
+let vsp;export function vorspannTon(w){vsp?.pause();vsp=new Audio(new URL(w==='alt'?'vorspann.mp3':'vorspann_neu.mp3',base).href);vsp.volume=Math.min(1,vol);return vsp.play().catch(()=>{})}
 export const tonBereit=()=>ready;

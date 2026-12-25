@@ -35,5 +35,6 @@ with sync_playwright() as p:
         if soll:pg.mouse.click(200,120);chk('Ton blendet nach dem Überspringen aus',warte(lambda:pg.evaluate("TON.every(a=>a.paused)"),25))
         c.close()
     b2.close()
+    c=b.new_context(viewport={'width':480,'height':270});c.add_init_script("window.TON=[];window.NEIN=true;const P=HTMLMediaElement.prototype,o=P.play;P.play=function(){TON.push([this.src.split('/').pop(),NEIN,this.currentTime]);return NEIN?Promise.reject(new DOMException('x','NotAllowedError')):Promise.resolve()}");pg=c.new_page();pg.goto(U);warte(lambda:pg.evaluate("TON.length")==1,8);pg.evaluate("NEIN=false");pg.mouse.click(200,120);time.sleep(.5);pg.mouse.click(200,120);time.sleep(.3);r=pg.evaluate("TON");chk('Ton vor dem Tippen verboten: Trommel kommt beim ersten Tippen, nur einmal '+str(r),len(r)==2 and r[1][0]=='vorspann_neu.mp3');c.close()
     c=b.new_context(viewport={'width':480,'height':270},reduced_motion='reduce');pg=c.new_page();pg.goto(U);chk('Weniger Bewegung gewünscht: steht still',warte(lambda:'fertig' in pg.evaluate(P),3));b.close()
 print(ok,'ok,',fehl,'fehlen');sys.exit(fehl>0)

@@ -13,7 +13,7 @@ with sync_playwright() as p:
     b,pg=open_page(p,'index.html?test=1&q=0',780,360,has_touch=True,is_mobile=True);err=[];pg.on('pageerror',lambda e:err.append(str(e)));pg.on('console',lambda m:err.append(m.text) if m.type=='error' else None)
     lad=lambda:(pg.wait_for_function('window.G&&G.ready',timeout=240000),pg.evaluate(UI))
     lad();netz=[];pg.on('response',lambda r:netz.append((r.url.split('/')[-1].split('?')[0],r.status)) if '/ton/' in r.url else None)
-    for n in('klang_knackig','klang_wuchtig','klang_kurz','klang_lang','vorspann'):
+    for n in('klang_knackig','klang_wuchtig','klang_kurz','klang_lang','vorspann','vorspann_neu','trommel'):
         d=pg.evaluate("async n=>{const a=new OfflineAudioContext(1,44100,44100),r=await fetch('ton/'+n+'.mp3'),q=await a.decodeAudioData(await r.arrayBuffer()),c=q.getChannelData(0);let m=0;for(const v of c)m=Math.max(m,Math.abs(v));return[q.duration,m]}",n);chk(f'{n} lässt sich abspielen',d[0]>1 and .2<d[1]<=1.05,d)
     for n in('klang_knackig','klang_wuchtig','klang_kurz','klang_lang'):
         r=pg.evaluate("async n=>{const a=new OfflineAudioContext(1,44100,44100),j=await(await fetch('ton/'+n+'.json')).json(),q=await a.decodeAudioData(await(await fetch('ton/'+n+'.mp3')).arrayBuffer());return[JSON.stringify(j).slice(0,300),q.duration]}",n);chk(f'{n}: Verzeichnis lesbar',len(r[0])>50,r)
@@ -23,6 +23,7 @@ with sync_playwright() as p:
     d=lambda k:{q[0] for q in r[k]};alt=d('alt');chk('Mann ruft neu, Frau und Schritte wie bisher',d('mann')!=alt and d('frau')==alt and d('schritt')==alt and d('treffer')!=alt and d('lang')!=alt and d('lang')!=d('mann') and len(r['mann'])==210,{k:r[k][:2] for k in r if k not in('p','text')})
     st=[a for k,(a,_) in r['p'].items() if k.startswith('km')];chk('Schreie sitzen auf dem richtigen Schnitt',len({q[1] for q in r['mann']})==len(st) and max(min(abs(q[1]-a) for a in st) for q in r['mann'])<.06,sorted({q[1] for q in r['mann']}))
     chk('Ergebnistext nennt die Voreinstellung','Kampfschrei Mann: Kurz (Voreinstellung)' in r['text'] and 'Ton zum Vorspann: Neu' in r['text'],r['text'])
+    t=pg.evaluate("""()=>{const P=AudioBufferSourceNode.prototype,o=P.start;let n=0;P.start=function(...a){if(Math.abs(this.buffer.duration-4)<.12&&!this.loop)n++;return o.apply(this,a)};const L=f=>{n=0;f();return n},R=[L(()=>G.start('fight',{seed:4,quick:true})),L(()=>G.start('training')),L(()=>{G.cfg.klang={auftakt:'aus'};G.start('fight',{seed:4,quick:true});delete G.cfg.klang})];P.start=o;G.quit();return R}""");chk('Trommel vor jedem Kampf, nicht im Training, abschaltbar',t==[1,0,0],t)
     pg.evaluate("UI.settings()");chk('Hörprobe steht in den Einstellungen',pg.locator('[data-a=hp]').count()==1);pg.locator('[data-a=hp]').click();time.sleep(.5);chk('Hörprobe öffnet sich','Treffer und Blocks' in pg.inner_text('#ui'))
     netz.clear();pg.get_by_text('Knackig',exact=True).first.click();time.sleep(2.5);chk('Auswahl gemerkt',pg.evaluate("G.cfg.klang.treffer")=='knackig',pg.evaluate("JSON.stringify(G.cfg.klang)"));chk('Nur die gewählte Datei wird geladen',any('knackig' in u for u,_ in netz) and not any('wuchtig' in u for u,_ in netz),netz)
     pg.reload();lad();chk('Auswahl bleibt nach dem Neuladen',pg.evaluate("G.cfg.klang.treffer")=='knackig')
