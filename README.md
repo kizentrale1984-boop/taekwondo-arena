@@ -129,6 +129,7 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 ## Prüfen
 - `node tests/balance.mjs 200` Computer gegen Computer
 - `python3 tests/stoff.py` Stoff im Hintergrund, auch bei Ausfall
+- `python3 tests/stufe.py` Automatische Grafikstufe, „Sehr niedrig“
 - `python3 tests/handy.py` Handy: Bildtakt, Vibration, Bildschirm an, feine Bewegungen
 - `python3 tests/ultra.py` „Ultra“ am PC: Licht, Treffer, Spiegelung, ohne Fehler
 - `python3 tests/leute.py` genaue Zuschauer: nur „Ultra“ am PC, auch wenn die Dateien fehlen
@@ -149,7 +150,12 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - `python3 tests/soak.py 60` Dauertest
 
 ## Grafikstufen
-„Auto“ wählt am PC „Hoch“, am Handy „Mittel“ oder „Niedrig“. „Ultra“ ist für Gaming-PCs gedacht: feinere Figuren (je rund 170.000 Dreiecke), feinerer Stoff, weiche Schatten, schärfere Spiegelung. Fällt die Bildrate, senkt das Spiel dort die Auflösung. In den Einstellungen stehen Bildrate und benutzte Grafikkarte.
+Es gibt „Sehr niedrig“, „Niedrig“, „Mittel“, „Hoch“ und „Ultra“. „Auto“ wählt am PC „Hoch“. Am Handy misst es (`js/stufe.js`, `G.eichen` in `js/main.js`):
+- Vor dem Laden schätzt es nach Kernen, Speicher und Grafikchip. Beim ersten Start zeichnet es rund 1,6 Sekunden lang echte Bilder, wählt danach die Stufe und merkt sie sich nur auf diesem Gerät (`tkd-auto`). „Auto“ in den Einstellungen antippen misst neu.
+- Ruckelt es im Kampf, sinkt zuerst die Auflösung (bis 55 %, bei „Hoch“ bis 85 %), auch wenn „Niedrig“ oder „Mittel“ von Hand gewählt ist. Reicht das nicht, nimmt „Auto“ beim nächsten Menü die leichtere Stufe. Sonst steht auf der Ergebnis-Seite der Knopf „Flüssiger spielen“.
+- „Sehr niedrig“ (`js/leicht.js`) ist für schwache Handys: Die Halle wird beim Start einmal fotografiert, ohne Schlagschatten und Glanz. Rund 70 % weniger Dreiecke als „Niedrig“. Regeln, Gegner und Bewegungen sind gleich. Schwankt es auch dort, läuft es gleichmäßig mit 30 Bildern.
+
+„Ultra“ ist für Gaming-PCs gedacht: feinere Figuren (je rund 170.000 Dreiecke), feinerer Stoff, weiche Schatten, schärfere Spiegelung. Fällt die Bildrate, senkt das Spiel dort die Auflösung. In den Einstellungen stehen Bildrate und benutzte Grafikkarte.
 
 **Nur „Ultra“ am PC** (`G.fein`, am Handy auch bei „Ultra“ aus, am Handy und auf anderen Stufen sparsamer):
 - Weiche Bewegungen gelten seit dem 24.12. auf allen Stufen und Geräten (Einstellung „Weiche Bewegungen“, `rig.weich`): Tempo-Rucke der Tritte geglättet, Hüfte läuft dem Bein voraus, Arme folgen; der Fuß setzt weich über den Ballen auf; das Knie kippt nicht mehr um; beim Abwärtstritt führt das Knie; Treffer federn in den Tretenden zurück (`js/rig.js`, `evalFein` in `js/moves.js`)
@@ -163,6 +169,7 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - Prüfen: `FEIN=1 node tests/motion.mjs 8`
 
 ## Bekannte Schwächen
+- Die automatische Wahl am Handy und „Sehr niedrig“ sind nur nachgestellt geprüft, noch nicht auf einem schwachen Handy. Die Grenzwerte in `js/stufe.js` sind geschätzt.
 - Einstellungen, „Bildrate anzeigen“: Bilder pro Sekunde in der Ecke, auch im Kampf („min“ ist der langsamste Moment der letzten 5 Sekunden). „Grafik messen“ lässt rund 30 Sekunden lang je einen Grafikschritt weg und zeigt, welcher das Gerät bremst. Auf „Ultra“ prüft sie zusätzlich 130 und 160 % Auflösung, um freie Leistung zu erkennen. Die Anzeige in der Ecke nennt auch die gerade benutzte Auflösung.
 - „Hoch“ rechnet am Handy sparsamer als am PC (kleinere Zwischenbilder, Spiegelbild nur jedes zweite Bild, Kanten 2-fach statt 4-fach geglättet). Ruckelt es länger, sinkt die Auflösung auf höchstens 85 %. Gemessen auf einem Adreno 660: vorher 28, nach dem ersten Schritt 47 Bilder/s.
 - „Ultra“, Gamepad, Vibration und Ansager wurden nur nachgestellt geprüft, nicht mit echter Grafikkarte, echtem Gamepad oder mit Ohren.

@@ -5,6 +5,7 @@ import {mundInnen} from './face.js';
 import {guertelAnlegen} from './guertel.js';
 import {straehnen,haarShader} from './haare.js';
 import {BOUNCE,bounceShader} from './ultra.js';
+import {kurz} from './leicht.js';
 import {sweatU,sweatShader,lidShader} from './schweiss.js';
 import {clothNet,Cloth,clothShader,faltenShader,FALTENKOPF} from './stoff.js';
 const cache={},base=new URL('../data/',import.meta.url);
@@ -94,7 +95,7 @@ function patch(m,{h,freq=1000,amp=0,color='',pars='',light=''}){
 if(fade>0.){float h0=hgt(vRest);vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);float hx=hgt(vRest+dFdx(vRest))-h0,hy=hgt(vRest+dFdy(vRest))-h0;
 vec3 r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 gr=sign(dt)*(hx*r1+hy*r2);${m.userData.ruhig?`vec3 pb=gr*${amp.toFixed(6)}*fade;pb*=min(1.,.34*abs(dt)/max(length(pb),1e-14));normal=normalize(abs(dt)*normal-pb);`:`normal=normalize(abs(dt)*normal-gr*${amp.toFixed(6)}*fade);`}}}`);
     if(light)f=light(f);if(m.userData.cl&&m.userData.fein)f=faltenShader(f,T.ShaderChunk.normal_fragment_maps,T.ShaderChunk.aomap_fragment).replace('//FALTEN','').replace(/SCHUL([XYZ])/g,(_,a)=>m.userData.schulter['XYZ'.indexOf(a)].toFixed(4)).replace('float hgt(',FALTENKOPF+'\nfloat hgt(');
-    s.fragmentShader=bounceShader(f);s.uniforms.uBn=BOUNCE.uBn;if(m.userData.sw)sweatShader(s,m.userData.sw,m.userData.face);if(m.userData.lid)lidShader(s,m.userData.lid)};
+    s.fragmentShader=bounceShader(f);s.uniforms.uBn=BOUNCE.uBn;if(m.userData.sw)sweatShader(s,m.userData.sw,m.userData.face);if(m.userData.lid)lidShader(s,m.userData.lid);kurz(s)};
   const key=[h,freq,amp,color,light&&light.name].join('|');m.customProgramCacheKey=()=>key+(m.userData.cl?'|stoff':'')+(m.userData.fein?'|fein':'')+(m.userData.ruhig?'|ruhig'+m.userData.schulter:'')+(m.userData.kinn?'|kinn':'')+(m.userData.unter?'|unter':'')+(m.userData.hals?'|h'+m.userData.hals.toFixed(3)+(m.userData.tiefH||''):'')+(m.userData.sw?'|sw'+(m.userData.face?1:0):'')+(m.userData.lid?'|lid':'');return m}
 // Haut: Licht läuft an der Schattengrenze weich und rötlich aus (wie echtes Unterhautgewebe)
 function skinLight(f){const c=T.ShaderChunk.lights_physical_pars_fragment.replace(/float dotNL = saturate\( dot\( geometryNormal, directLight\.direction \) \);\s*vec3 irradiance = dotNL \* directLight\.color;/,'float nl0=dot(geometryNormal,directLight.direction);float dotNL=saturate(nl0);vec3 wr=vec3(.26,.13,.10);vec3 irradiance=saturate((nl0+wr)/(1.+wr))*directLight.color;').replace(/reflectedLight\.directSpecular \+= irradiance \*/,'reflectedLight.directSpecular += dotNL * directLight.color *');return f.replace('#include <lights_physical_pars_fragment>',c)}

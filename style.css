@@ -203,3 +203,5 @@ h2{font-style:italic;letter-spacing:.01em;background:var(--silber);-webkit-backg
 
 /* Ergebnis teilen */
 .tl2{display:flex;gap:clamp(16px,3vw,44px);align-items:center}.tl2 img{height:min(86vh,760px);width:auto;border-radius:12px;box-shadow:0 14px 44px #000a;flex:none}.tl2>div{max-width:420px;min-width:0}.tl2 nav{display:grid;gap:8px;margin-top:14px}.tl2 a.b{text-decoration:none}.tl2 a.b:not(.p){color:inherit}
+/* Grafikstufen: sechs Knöpfe brauchen am Handy eine eigene Zeile */
+@media (max-width:1000px){.opt.gfx{flex-wrap:wrap}.opt.gfx>div:first-child{flex:1 0 100%}.opt.gfx .seg{flex-wrap:wrap}}

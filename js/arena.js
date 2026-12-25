@@ -75,7 +75,7 @@ reflectedLight.indirectDiffuse*=o;reflectedLight.indirectSpecular*=o;reflectedLi
   const floor=A.floor=new T.Mesh(new T.CylinderGeometry(6.2/Math.cos(a8),6.3/Math.cos(a8),.5,8,1),[new T.MeshStandardMaterial({color:0x0d1017,roughness:.6}),fm,new T.MeshStandardMaterial({color:0})]);
   {const p=floor.geometry.attributes.position,n=floor.geometry.attributes.normal,uv=floor.geometry.attributes.uv;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),X=x*Math.cos(a8)-z*Math.sin(a8),Z=x*Math.sin(a8)+z*Math.cos(a8);p.setX(i,X);p.setZ(i,Z);if(n.getY(i)>.9)uv.setXY(i,X/W+.5,.5-Z/W)}floor.geometry.computeBoundingSphere()}
   floor.position.y=-.25;floor.receiveShadow=true;g.add(floor);
-  const strip=new T.Mesh(new T.CylinderGeometry(6.32/Math.cos(a8),6.32/Math.cos(a8),.035,8,1,true),new T.MeshBasicMaterial({color:new T.Color(LK.strip).multiplyScalar(1.6)}));strip.rotation.y=a8;strip.position.y=-.12;g.add(strip);
+  const strip=A.strip=new T.Mesh(new T.CylinderGeometry(6.32/Math.cos(a8),6.32/Math.cos(a8),.035,8,1,true),new T.MeshBasicMaterial({color:new T.Color(LK.strip).multiplyScalar(1.6)}));strip.rotation.y=a8;strip.position.y=-.12;g.add(strip);
   const ground=new T.Mesh(new T.CircleGeometry(40,48),new T.MeshStandardMaterial({color:0x0b0e15,roughness:.32,metalness:.3}));ground.rotation.x=-Math.PI/2;ground.position.y=-.5;g.add(ground);
   // --- LED-Banden: Leuchtpunkte, laufender Text
   const led=cv(2048,64,(c,w,h)=>{const G=c.createLinearGradient(0,0,w,0);LK.led.forEach((k,i)=>G.addColorStop(i/4,k));c.fillStyle=G;c.fillRect(0,0,w,h);c.fillStyle='#fff';c.font='800 40px "Arial Narrow",Arial,sans-serif';c.textBaseline='middle';const t=[LOGO?VEREIN:'CHAGI','★','RESPEKT','★','DISZIPLIN','★','MUT','★','HÖFLICHKEIT','★','AUSDAUER','★'];let x=20;for(let k=0;x<w-90;k++){c.fillText(t[k%12],x,34);x+=c.measureText(t[k%12]).width+46}});
@@ -182,7 +182,7 @@ totalEmissiveRadiance+=c0*vC.z*max(0.,-normalize(vNormal).y+.35)*(vB.w<-.5?vec3(
      const G=new T.BufferGeometry();G.setAttribute('position',new T.BufferAttribute(P,3));G.setAttribute('normal',new T.BufferAttribute(N,3));G.setAttribute('uv',new T.BufferAttribute(U,2));G.setIndex(new T.BufferAttribute(I,1));const m=new T.Mesh(G,L[0].material);m.renderOrder=L[0].renderOrder;m.receiveShadow=L[0].receiveShadow;m.castShadow=L[0].castShadow;W.add(m)}};
    const lose=new Set([...A.props,...A.beams.map(b=>b.h)]);verbinde(g,g.children.filter(o=>!lose.has(o)));for(const h of A.props)verbinde(h,[...h.children])}
   // --- Licht
-  const hemi=new T.HemisphereLight(0xd6e0f6,0x2a3448,.5);g.add(hemi);A.dim=0;
+  const hemi=A.hemi=new T.HemisphereLight(0xd6e0f6,0x2a3448,.5);g.add(hemi);A.dim=0;
   const key=new T.DirectionalLight(0xfff1df,3.5);key.castShadow=true;{const c=new T.Color(LK.inn);const l=Math.max(c.r,c.g,c.b);BOUNCE.uBn.value.copy(c).multiplyScalar(.38/Math.max(.12,l)).lerp(new T.Color(.25,.25,.25),.18)}const sm=mob?2048:q>1?4096:q>0?1536:1024;key.shadow.mapSize.set(sm,sm);const sc=key.shadow.camera;sc.left=-3;sc.right=3;sc.top=3;sc.bottom=-3;sc.near=1;sc.far=14;key.shadow.bias=-.0005;key.shadow.normalBias=mob?.012:.009;key.shadow.radius=mob?1.7:3;scene.add(key,key.target);
   const fill=new T.DirectionalLight(0xfff6ee,.95);scene.add(fill,fill.target);const rimB=new T.DirectionalLight(0x6fa4ff,2.0),rimR=new T.DirectionalLight(0xff9a7a,1.3);scene.add(rimB,rimB.target,rimR,rimR.target);
   // „Ultra“: auch die beiden farbigen Gegenlichter werfen Schatten, und alle drei sind in der Luft zu sehen (js/strahlen.js)

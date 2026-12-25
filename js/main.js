@@ -21,6 +21,7 @@ import {Post} from './post.js';
 import {baueBrille} from './brille.js';
 import {mimik,lidschlag,blick,RUHE} from './mimik.js';
 import {softShadows} from './ultra.js';
+import {LEICHT,halleAlsBild} from './leicht.js';
 const $=i=>document.getElementById(i),q=new URLSearchParams(location.search),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),clamp=(x,a,b)=>x<a?a:x>b?b:x;
 const DEF={rek:{},autoW:.3,tag:null,kar:{...NEU},mem:{},lek:{},tour:{belt:0,stage:0,stars:0,best:{}},arena:'verein',level:'auto',roundTime:60,vol:.8,aid:true,keys:true,rec:{},music:true,quality:'auto',shake:true,p:[{name:'Du',sex:'m',skin:1},{name:'Gegner',sex:'f',skin:0}]};
 export const G=window.G={cfg:DEF,mode:'menu',figs:[],rigs:[],faces:[null,null],scale:1,stop:0,shake:0,time:0};
@@ -30,8 +31,8 @@ G.cfg.tour={...DEF.tour,...G.cfg.tour};G.cfg.kar={...NEU,...G.cfg.kar,tritte:{..
 G.P=i=>i&&G.opp?G.opp:G.cfg.p[i];
 ladeWahl(G.cfg);
 G.save=()=>{try{localStorage.setItem('tkd-cfg',JSON.stringify(G.cfg))}catch{}};
-const auto=touchDev()?((navigator.hardwareConcurrency||4)>=8&&(navigator.deviceMemory||4)>=6?1:0):2;
-G.q=q.has('q')?+q.get('q'):G.cfg.quality==='auto'?auto:+G.cfg.quality;
+// Welche Stufe, entscheidet js/stufe.js. „Sehr niedrig“ ist „Niedrig“ (G.q=0) mit vereinfachter Halle und einfachem Licht (js/leicht.js)
+const ST=window.STUFE;G.leicht=LEICHT;G.q=Math.max(0,ST.wert);G.stufe=LEICHT?-1:G.q;G.stufeName=LEICHT?'Sehr niedrig':['Niedrig','Mittel','Hoch','Ultra'][G.q];if(ST.auto&&ST.res<1)G.res=ST.res;
 // Feinere Bewegungen und besserer Stoff: nur „Ultra“ am PC, das Handy rechnet unverändert
 G.fein=G.q>2&&!touchDev();
 const load=(p,t)=>{document.querySelector('.lb i').style.width=p+'%';$('loadT').textContent=t};
@@ -46,12 +47,12 @@ async function vorn(){if(!G.fein||G.vorn)return;G.vorn=true;const D=await ladeLe
 async function dazu(){if(G.q<1||ref)return;const fein=G.q>2||(G.q>1&&!touchDev()),b=fein?await body('m'):await loadBody('m',1),f=makeFigure(b,{skin:SKINS[1],hair:0x2a2320,referee:true,q:fein?G.q:Math.min(1,G.q)});if(fein)G.coach=await coaches(b);const r=faceTexture({skin:SKINS[1],body:b});f.mats.skin.map=r.tex;f.mats.limb.color.set(r.tone);f.mats.eye.map=eyeTexture();if(q.has('test'))await vorn();scene.add(f.group);ref=G.ref={fig:f,rig:neuRig(f),x:0,z:-2.3,face:-Math.PI/2,front:'L',vx:0,vz:0,st:100,act:'idle',t:0,dur:0,lastAtk:0,show:null,showT:0}}
 async function setup(){
   // Ab „Hoch“ glättet die Nachbearbeitung die Kanten selbst. Eine zweite Glättung der Leinwand wäre unsichtbar und kostet nur Zeit
-  const direkt=G.q<2||(G.cfg.quality==='auto'&&!q.has('q'));
+  const direkt=G.q<2||(ST.auto&&!touchDev());
   R=G.R=new T.WebGLRenderer({canvas:$('gl'),antialias:direkt,depth:direkt,powerPreference:'high-performance',preserveDrawingBuffer:q.has('test')});
   R.shadowMap.enabled=true;R.shadowMap.type=G.q>2&&softShadows()?T.BasicShadowMap:T.PCFShadowMap;
   {const g=R.getContext(),x=g.getExtension('WEBGL_debug_renderer_info');let n=x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER);n=String(n||'').replace(/ ?\((TM|R)\)/gi,'');G.gpu=(/ANGLE \([^,]*, ?([^,]*?)( Direct3D| \(0x|,|\))/.exec(n)?.[1]||n).replace(/\/PCIe.*|\(TM\)|\(R\)/g,'').trim();G.weakGpu=/intel|uhd|iris|swiftshader|llvmpipe|basic render/i.test(n)&&!/arc/i.test(n)}R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.02;
   scene=G.scene=new T.Scene();cam=G.cam=new T.PerspectiveCamera(30,1,.1,60);
-  load(20,'Baue die Halle …');await tick();await loadCrowd();arena=G.arena=buildArena(scene,R,G.q,G.cfg.arena,G.fein);fx=G.fx=new Effects(scene,G.fein);G.conf=new Confetti(scene,G.fein?900:G.q>0?260:120,G.fein);
+  load(20,'Baue die Halle …');await tick();await loadCrowd();arena=G.arena=buildArena(scene,R,G.q,G.cfg.arena,G.fein);if(LEICHT){halleAlsBild(scene,R,arena);/* Das Rundbild lebt nur im Grafikspeicher: Geht der verloren (App-Wechsel), neu laden */$('gl').addEventListener('webglcontextrestored',()=>G.neuLaden())}fx=G.fx=new Effects(scene,G.fein);G.conf=new Confetti(scene,G.fein?900:G.q>0?260:120,G.fein);
   load(50,'Kämpfer ziehen den Dobok an …');await tick();for(const i of[0,1])try{G.faces[i]=await loadFace('p'+i)||null}catch{}
   await Promise.all([G.setFighter(0),G.setFighter(1)]);window.VORBILD=null;tonLaden();
   // Schiedsrichter und Betreuer sieht man erst im Kampf: Sie kommen nach dem Menü dazu. Nur die Prüfprogramme warten darauf
@@ -63,7 +64,7 @@ async function setup(){
 async function coaches(b){const fb=await loadBody('f',1),mb=await loadBody('m',1),L=[];for(const i of[0,1]){const B=i?fb:mb,f=makeFigure(B,{skin:SKINS[i?0:2],hair:i?0x3a2214:0x17110d,referee:true,cloth:i?0x8e151c:0x123f9e,q:1,sim:false});const r=faceTexture({skin:SKINS[i?0:2],body:B});f.mats.skin.map=r.tex;f.mats.limb.color.set(r.tone);f.mats.eye.map=eyeTexture();f.group.visible=false;scene.add(f.group);L.push({fig:f,rig:neuRig(f),x:i?5.6:-5.6,z:-1.2,face:i?Math.PI:0,front:'L',vx:0,vz:0,st:100,act:'idle',t:0,dur:0,lastAtk:0,show:'att',showT:0})}return L}
 function coachStep(dt,m){for(const[i,c]of(G.coach||[]).entries()){const p=c.fig.group,cx=cam.position.x-c.x,cz=cam.position.z-c.z,look=V(0,0,-1).applyQuaternion(cam.quaternion),hide=Math.hypot(cx,cz)<3.2||(-cx*look.x-cz*look.z)<0;p.visible=!hide;if(hide||dt<=0)continue;c.acc=(c.acc||0)+dt;if(c.acc<.03)continue;c.showT+=c.acc;if(c.show!=='att'&&c.showT>(c.show==='win'?2.3:2))c.show='att';c.rig.update(c,c.acc,{show:c.show,showT:c.showT,ref:c.show==='att'});c.acc=0}}
 const tick=()=>new Promise(r=>setTimeout(r));
-G.dpr=()=>(G.q>2?Math.min(3,Math.max(1.5,(devicePixelRatio||1)*1.25)):Math.min(devicePixelRatio||1,G.q>1?2:G.q>0?1.6:1.2))*(G.res||1);
+G.dpr=()=>(G.q>2?Math.min(3,Math.max(1.5,(devicePixelRatio||1)*1.25)):Math.min(devicePixelRatio||1,G.q>1?2:G.q>0?1.6:LEICHT?1:1.2))*(G.res||1);
 function size(){R.setPixelRatio(G.dpr());R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();if(post)post.size(R.domElement.width,R.domElement.height);fx.pts.material.uniforms.h.value=innerHeight*R.getPixelRatio()/(2*Math.tan(cam.fov*Math.PI/360))}
 // Augen, Wimpern und Mund sieht man im verschwommenen Spiegelbild der Matte nicht: am Handy dort weglassen
 const kleinteile=()=>[...G.figs,ref?.fig].flatMap(f=>f?['eye','lash','teeth','tongue','hoehle'].map(k=>f.meshes[k]).filter(Boolean):[]);
@@ -76,7 +77,7 @@ G.resize=size;G.draw=()=>{const zeit=G.fein&&uhr.an(R.getContext());try{male()}f
 // „Ultra“ lädt die feinsten Figuren; klappt das nicht, geht es mit denen von „Hoch“ weiter
 const body=async s=>{if(G.q>2)try{return await loadBody(s,2)}catch(e){console.warn(e)}return loadBody(s,G.q>1?0:1)};
 G.setFighter=async i=>{const c=G.P(i),b=await body(c.sex);const old=G.figs[i];if(old){scene.remove(old.group);old.dispose();for(const x of old.brille||[]){x.geometry.dispose();x.material.dispose()}}
-  const f=G.figs[i]=makeFigure(b,{verein:!i&&ANZUEGE[c.anzug]?.verein?{c:ANZUEGE[c.anzug].feld,logo:logoBild()}:null,team:i?'red':'blue',skin:SKINS[c.skin],hair:c.hair,belt:BELTS[c.belt??(i?6:G.myBelt())].c,anzug:!i&&offen(c.anzug,G.cfg.tour)?ANZUEGE[c.anzug].c:null,q:G.q,fein:G.fein,cloth:!G.noCloth});scene.add(f.group);if(post?.mob)f.group.traverse(o=>{if(o.isMesh&&!o.material.transparent)o.renderOrder=-3});G.rigs[i]=neuRig(f,true);G.applyFace(i);G.rigs[i].update(G.match?.f[i]||G.pose[i],1/60,{show:G.mode==='menu'?'att':null});return f};
+  const f=G.figs[i]=makeFigure(b,{verein:!i&&ANZUEGE[c.anzug]?.verein?{c:ANZUEGE[c.anzug].feld,logo:logoBild()}:null,team:i?'red':'blue',skin:SKINS[c.skin],hair:c.hair,belt:BELTS[c.belt??(i?6:G.myBelt())].c,anzug:!i&&offen(c.anzug,G.cfg.tour)?ANZUEGE[c.anzug].c:null,q:G.q,fein:G.fein,cloth:!G.noCloth});scene.add(f.group);if(post?.mob||LEICHT)f.group.traverse(o=>{if(o.isMesh&&!o.material.transparent)o.renderOrder=-3});G.rigs[i]=neuRig(f,true);G.applyFace(i);G.rigs[i].update(G.match?.f[i]||G.pose[i],1/60,{show:G.mode==='menu'?'att':null});return f};
 G.applyFace=i=>{const f=G.figs[i],c=G.P(i),F=i&&G.opp?null:G.faces[i],B=f.body;const r=faceTexture({skin:SKINS[c.skin],body:B,...(F?{photo:F.canvas||(F.canvas=toCanvas(F)),pts:F.pts,brille:F.brille,scan:scanVon(F)}:{})});const N=F&&!r.augen,m=f.mats;m.skin.map?.dispose();m.skin.map=r.tex;m.skin.needsUpdate=true;if(m.eye.map&&m.eye.map!==r.tex)m.eye.map.dispose();m.eye.map=N?r.tex:(G.fein?augeFein:eyeTexture)(r.iris||['#5b7fa0','#5a3a22','#4a2c18','#3a2214','#2a180e'][c.skin]);m.eye.roughness=N?.22:G.fein?.42:.09;if(m.eye.userData.tief){m.eye.userData.tief.value=N?0:1;m.eye.clearcoat=N?0:1;m.eye.envMapIntensity=N?1.1:1.35;f.meshes.eye.receiveShadow=!!N;const l=m.skin.userData.lid.value;l.w=N?0:l.r??=l.w}m.eye.needsUpdate=true;m.limb.color.set(r.tone);f.photo=!!N;
   for(const k of['skin','eye','lash','teeth','tongue']){const h=f.meshes[k];if(!h)continue;if(h.geometry!==B.geos[k])h.geometry.dispose();h.geometry=fitHead(B.geos[k],B.lm,r.fit||(c.face?shape(B.lm,c.face):null),!!N&&k==='eye',k==='skin')}if(f.meshes.lash)f.meshes.lash.visible=!N;
   for(const x of f.brille||[]){f.group.remove(x);x.geometry.dispose();x.material.dispose()}f.brille=r.brille?baueBrille(r.brille,B,f.meshes.skin.geometry,G.fein):[];for(const x of f.brille){x.bind(f.skel,new T.Matrix4());x.bindMode='detached';f.group.add(x)}f.fund=F?{brille:!!r.brille,zaehne:r.zaehne,form:r.form,seiten:r.seiten}:null};
@@ -256,7 +257,7 @@ const padMenu={move:moveFocus,ok(){const e=document.activeElement;if(e&&e!==docu
 G.padStep=dt=>{const p=G.input.pad;p.onstart??=()=>G.pause(true);p.onpress??=()=>{skip();wake()};p.onchange??=()=>{UI.keys?.();$('kh').classList.toggle('hide',(touchDev()&&!p.active)||(G.mode!=='fight'&&G.mode!=='bruch')||!G.cfg.keys);if(G.bruch)UI.bruch();if(G.mode==='training')UI.trainPanel();$('touch').classList.toggle('hide',!touchDev()||p.active||!G.match)};p.rumbleOn=G.cfg.rumble!==false;p.poll($('ui').children.length?padMenu:null,dt);if(p.active&&$('ui').children.length&&p.pad?.buttons.some(b=>b.pressed))wake()};
 // Bildrate in der Ecke: Bilder in der letzten Sekunde, dazu der langsamste Augenblick der letzten fünf
 // Bildraten-Anzeige: im Kampf oben links, auf Menüseiten in der Seite selbst (oben rechts), damit sie keine Überschrift verdeckt und mitrollt
-const bz=[],fpsE=$('fps');let bn=0;function bilder(t){const e=fpsE,an=!!G.cfg.fps,wo=document.querySelector('#ui>.scr')||document.body;if(e.parentNode!==wo)wo===document.body?wo.prepend(e):wo.append(e);e.classList.toggle('hide',!an);if(!an){bz.length=0;return}bz.push(t);while(bz.length&&t-bz[0]>5000)bz.shift();if(t-bn<500||bz.length<8)return;bn=t;let n=0,m=0;for(let i=1;i<bz.length;i++){if(t-bz[i]<1000)n++;if(i>=4)m=Math.max(m,(bz[i]-bz[i-4])/4)}const s=Math.min(1000,t-bz[0]);n=Math.round(n*1000/s);e.innerHTML=`<b>${n}</b> Bilder/s<br><span>min ${Math.min(n,Math.round(1000/m))} · ${['Niedrig','Mittel','Hoch','Ultra'][G.q]}<i><br>Auflösung ${Math.round(100*(G.res||1))} %${uhr.n>9?`<u><br>Grafikkarte ${uhr.ms.toFixed(1)} ms</u>`:''}</i></span>`;e.dataset.g=n>=50?2:n>=35?1:0}
+const bz=[],fpsE=$('fps');let bn=0;function bilder(t){const e=fpsE,an=!!G.cfg.fps,wo=document.querySelector('#ui>.scr')||document.body;if(e.parentNode!==wo)wo===document.body?wo.prepend(e):wo.append(e);e.classList.toggle('hide',!an);if(!an){bz.length=0;return}bz.push(t);while(bz.length&&t-bz[0]>5000)bz.shift();if(t-bn<500||bz.length<8)return;bn=t;let n=0,m=0;for(let i=1;i<bz.length;i++){if(t-bz[i]<1000)n++;if(i>=4)m=Math.max(m,(bz[i]-bz[i-4])/4)}const s=Math.min(1000,t-bz[0]);n=Math.round(n*1000/s);e.innerHTML=`<b>${n}</b> Bilder/s<br><span>min ${Math.min(n,Math.round(1000/m))} · ${G.stufeName}<i><br>Auflösung ${Math.round(100*(G.res||1))} %${uhr.n>9?`<u><br>Grafikkarte ${uhr.ms.toFixed(1)} ms</u>`:''}</i></span>`;e.dataset.g=n>=50?2:n>=35?1:0}
 G.bilder=bilder;
 // Messung: lässt je einen Grafikschritt kurz weg und zeigt, wie viele Bilder das bringt
 G.messen=async()=>{G.misst=true;UI.close();const P=post,L=[],w=()=>new Promise(r=>requestAnimationFrame(r)),box=fpsE,an=G.cfg.fps,res=G.res||1;G.cfg.fps=false;await w();await w();const S=[['Alles an']];
@@ -269,17 +270,33 @@ G.messen=async()=>{G.misst=true;UI.close();const P=post,L=[],w=()=>new Promise(r
 const sch=neueSchaerfe();
 // Handys mit 120-Hz-Bildschirm: 60 Bilder reichen und halten das Gerät kühl. Im Menü genügen 30. Heiße Handys werden langsam, darum lohnt sich das doppelt
 // P: Zeit zwischen zwei Bildern des Bildschirms (ms). Kurze Abstände zählen sofort, lange kaum: Sonst hielte das Spiel einen 120-Hz-Bildschirm unter Last für einen langsameren und bremste nicht mehr
-const takt={P:16.7,t0:0,letzt:0,weg(t){if(!touchDev())return false;const d=t-this.t0;this.t0=t;if(d>4&&d<40)this.P+=(d-this.P)*(d<this.P?.3:.002);const jede=Math.max(1,Math.floor((1000/this.P+4)/60))*(G.mode==='menu'&&!G.match&&!G.view&&performance.now()-(G.tipp||0)>1500?2:1);if(jede>1&&t-this.letzt<(jede-.4)*this.P&&t>=this.letzt)return true;this.letzt=t;return false}};
+const takt={P:16.7,t0:0,letzt:0,weg(t){if(!touchDev())return false;const d=t-this.t0;this.t0=t;if(d>4&&d<40)this.P+=(d-this.P)*(d<this.P?.3:.002);const jede=Math.max(1,Math.floor((1000/this.P+4)/60))*(G.mode==='menu'&&!G.match&&!G.view&&performance.now()-(G.tipp||0)>1500||G.halb?2:1);if(jede>1&&t-this.letzt<(jede-.4)*this.P&&t>=this.letzt)return true;this.letzt=t;return false}};
 G.takt=takt;addEventListener('pointerdown',()=>G.tipp=performance.now(),{passive:true,capture:true});
 // Bildschirm bleibt im Kampf an (auch in Pausen und Wiederholungen, wenn niemand tippt)
 let wach=null;const wachBleiben=async()=>{const soll=touchDev()&&!!G.match&&!G.paused&&!document.hidden;try{if(soll&&!wach&&navigator.wakeLock){wach='…';wach=await navigator.wakeLock.request('screen');wach.addEventListener('release',()=>wach=null)}else if(!soll&&wach?.release){const w=wach;wach=null;await w.release()}}catch{wach=null}};setInterval(wachBleiben,2000);
+// Handy, alle Stufen außer dem selbst gewählten „Hoch“: erst Auflösung senken, bei starkem Ruckeln in großen Schritten. Hilft das nicht, merkt sich „Auto“ die nächstleichtere Stufe.
+// Ganz unten bleibt nur noch: gleichmäßig 30 Bilder statt schwankender 40
+let hak=0,tz=0;G.tiefer=false;
+const handy=(r,setz)=>{const min=G.q>1?.85:.55,ab=G.halb?40:21;if(setz({ab,min,faktor:G.q>1?.95:ft>35?.7:.85})){if(ST.auto)ST.aufloesung(G.res);return}
+  if(r>min+.01||ft<=(G.halb?40:24))return;if(LEICHT){if(ft<45)G.halb=true}else if(!G.tiefer)G.tiefer=ST.auto?ST.tiefer(G.stufe)&&'auto':'hand'};
+G.handy=(r,t,setz)=>{ft=t;handy(r,setz)};
+// Knopf „Flüssiger spielen“ und Rückkehr ins Menü: mit der leichteren Stufe neu laden
+G.leichter=()=>{if(G.tiefer==='hand'){if(!ST.tiefer(G.stufe))return;G.cfg.quality='auto';G.save()}G.neuLaden()};
+G.neuLaden=()=>location.reload();
+// Beim ersten Start am Handy echt messen: ganze Bilder zeichnen und jedes Mal warten, bis die Grafikkarte fertig ist. true = lädt mit anderer Stufe neu
+G.eichen=async()=>{if(!TD||!ST.auto||!ST.offen()||document.hidden)return false;$('loadT').textContent='Teste, wie schnell dein Handy ist …';const g=R.getContext(),px=new Uint8Array(4),L=[],t0=performance.now();
+  for(let t=t0;(L.length<80&&t-t0<1600)||(L.length<6&&t-t0<5000);t=performance.now()){G.frame(1/60);G.draw();R.setRenderTarget(null);g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px);L.push(performance.now()-t);await tick()}
+  if(document.hidden||L.length<3)return false;const h=L.slice(L.length>>1).sort((a,b)=>a-b),ms=G.eichMs=h[h.length>>1],n=ST.gemessen(G.stufe,ms);if(n===null||n===G.stufe)return false;$('loadT').textContent='Grafik wird an dein Handy angepasst …';G.neuLaden();return true};
 function loop(t){requestAnimationFrame(loop);if(takt.weg(t))return;const raw=t-last,dt=Math.min(.05,raw/1000||.016);last=t;if(document.hidden||G.still)return;G.padStep(dt);G.frame(dt);G.draw();bilder(t);
   // Auflösung automatisch anpassen, wenn das Gerät nicht mitkommt
-  if(raw>90||!document.hasFocus()||(touchDev()&&!G.match)){fc=0;ft=16;return}ft+=(raw-ft)*.04;if(++fc>120){fc=0;const r=G.res||1,ruhe=!G.match||G.paused||G.match.phase!=='fight',setz=o=>{const n=schritt(sch,r,ft,ruhe,o);if(n!==r){G.res=n;size();ft=16}return n!==r};
+  if(raw>400||!document.hasFocus()||(touchDev()&&!G.match)){fc=tz=0;ft=16;return}
+  // Ein einzelner Hänger zählt nicht. Ist aber jedes Bild so langsam, muss gerade dann geholfen werden
+  hak=raw>90?Math.min(9,hak+2):Math.max(0,hak-1);if(raw>90&&hak<6)return;ft+=(raw-ft)*.04;tz+=raw;if(++fc>120||(TD&&!post&&tz>2500&&fc>20)){fc=tz=0;const r=G.res||1,ruhe=!G.match||G.paused||G.match.phase!=='fight',setz=o=>{const n=schritt(sch,r,ft,ruhe,o);if(n!==r){G.res=n;size();ft=16}return n!==r};
     // „Hoch“ am Handy: erst wenn es länger ruckelt (z. B. weil das Handy heiß wird), Auflösung leicht senken, höchstens auf 85 %
     if(G.misst);else if(post?.mob&&G.cfg.quality!=='auto')setz({ab:19,min:.85,faktor:.95,geduld:3});
     else if(G.q>2&&G.cfg.quality!=='auto'){if(!setz({ab:19,min:.6,faktor:.9})){if(r<=.61&&ft>21)arena.vorn?.(false);else if(uhr.n>240&&ft<17.6){const n=luft(r,uhr.top,ruhe);if(n!==r){G.res=n;size();uhr.neu()}}}else uhr.neu()}
-    else if(G.cfg.quality==='auto'){if(!setz({ab:21,min:.55,faktor:.85})&&r<=.55){if(ft>24&&post){post=G.post=null}else if(ft>24&&!G.noCloth){G.noCloth=true;G.figs.forEach(f=>f.cloth?.off())}}}G.fps=Math.round(1000/ft)}}
+    else if(TD)handy(r,setz);
+    else if(ST.auto){if(!setz({ab:21,min:.55,faktor:.85})&&r<=.55){if(ft>24&&post){post=G.post=null}else if(ft>24&&!G.noCloth){G.noCloth=true;G.figs.forEach(f=>f.cloth?.off())}}}G.fps=Math.round(1000/ft)}}
 G.pause=b=>{if(!G.match||G.match.phase==='matchEnd')return;G.paused=b;G.input.on=!b;G.input.clear();if(b)UI.pause();else UI.close()};
 addEventListener('visibilitychange',()=>{suspend(document.hidden);if(document.hidden&&G.match&&!G.paused)G.pause(true)});
 addEventListener('keydown',e=>{if(e.code==='Escape'){if(G.match)G.pause(!G.paused);else UI.back?.()}});
@@ -289,4 +306,4 @@ const wake=()=>{if(!G.au){G.au=true;initAudio();setVolume(G.cfg.vol);if(G.mode==
 addEventListener('pointerdown',e=>{if(e.target.id==='gl'||e.target.closest?.('#touch'))skip();const f=!G.au;initAudio();setVolume(G.cfg.vol);if(f){G.au=true;crowdLevel(.03);if(G.mode==='menu'&&G.cfg.music)music(true)}},{capture:true});
 addEventListener('keydown',e=>{if(!e.repeat&&e.code!=='Escape'&&G.input?.on)skip();if(!G.au){G.au=true;initAudio();setVolume(G.cfg.vol);if(G.mode==='menu'&&G.cfg.music)music(true)}},{capture:true});
 const zweit=()=>{if(G.q>2)scene.traverse(o=>{for(const m of[o.material].flat())if(m&&!m.userData.v2){m.userData.v2=1;const k=m.customProgramCacheKey.bind(m);m.customProgramCacheKey=()=>k()+'|2';m.needsUpdate=true}})};
-(async()=>{try{G.input=new Input();await setup();load(85,'Licht an …');await tick();UI.init(G);tastenInit(G);R.compile(scene,cam);G.frame(.016);G.draw();zweit();load(100,'Bereit');await window.VORSPANN?.ende;window.VORSPANN?window.VORSPANN.weg():$('load').remove();if(!q.has('test'))requestAnimationFrame(loop);UI.main();G.ready=true;setTimeout(async()=>{try{await dazu();R.compile(scene,cam);zweit()}catch(e){console.warn('Schiedsrichter fehlt',e)}G.voll=true;vorn().catch(e=>console.warn('Genaue Zuschauer fehlen',e))},400);if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){console.error(e);load(100,'Das Spiel konnte nicht starten: '+e.message+' – Unterstützt dein Browser WebGL 2?')}})();
+(async()=>{try{G.input=new Input();await setup();load(85,'Licht an …');await tick();UI.init(G);tastenInit(G);R.compile(scene,cam);G.frame(.016);G.draw();zweit();load(100,'Bereit');await window.VORSPANN?.ende;if(!q.has('test')&&await G.eichen())return;window.VORSPANN?window.VORSPANN.weg():$('load').remove();if(!q.has('test'))requestAnimationFrame(loop);UI.main();G.ready=true;setTimeout(async()=>{try{await dazu();R.compile(scene,cam);zweit()}catch(e){console.warn('Schiedsrichter fehlt',e)}G.voll=true;vorn().catch(e=>console.warn('Genaue Zuschauer fehlen',e))},400);if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){console.error(e);load(100,'Das Spiel konnte nicht starten: '+e.message+' – Unterstützt dein Browser WebGL 2?')}})();
