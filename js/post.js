@@ -1,5 +1,6 @@
 // Filmischer Look: Leuchten heller Stellen, leichte Randabdunklung, Farbstimmung. Nur bei Grafik "Hoch".
 import * as T from '../lib/three.min.js';
+import {Strahlen} from './strahlen.js';
 const VS='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
 export class Post{
   constructor(R,ultra,mob,pc){this.pc=pc;this.R=R;this.u=ultra;
@@ -31,18 +32,18 @@ export class Post{
       this.aob.fragmentShader='varying vec2 vUv;uniform sampler2D t;uniform vec2 d;void main(){float z=texture2D(t,vUv).g,w=0.,c=0.;for(int i=-3;i<=3;i++){vec2 s=texture2D(t,vUv+d*float(i)).rg;float k=exp(-abs(s.g-z)*9.)*(1.-abs(float(i))*.18);w+=k;c+=s.r*k;}gl_FragColor=vec4(c/w,z,0.,1.);}'}
     // alle vier Leuchtstufen einmal klein zusammenrechnen statt viermal in voller Größe
     this.sum=M('varying vec2 vUv;uniform sampler2D b0,b1,b2,b3;void main(){gl_FragColor=vec4(texture2D(b0,vUv).rgb*.5+(texture2D(b1,vUv).rgb+texture2D(b2,vUv).rgb+texture2D(b3,vUv).rgb)*.6,1.);}',{b0:null,b1:null,b2:null,b3:null});
-    this.out=M(`varying vec2 vUv;uniform sampler2D t,b0,bd,dt,ao;uniform float kick,time,fo,ds;${LIN}
-      void main(){vec2 p=vUv-.5;float r=dot(p,p);vec2 ca=p*r*(.004+kick*.014);vec3 c=vec3(texture2D(t,vUv-ca).r,texture2D(t,vUv).g,texture2D(t,vUv+ca).b);
+    this.out=M(`varying vec2 vUv;uniform sampler2D t,b0,bd,dt,ao;uniform float kick,time,fo,ds;${pc?'uniform sampler2D vo;uniform float von;uniform vec4 wl;uniform vec2 wk;':''}${LIN}
+      void main(){vec2 p=vUv-.5;float r=dot(p,p);vec2 ca=p*r*(.004+kick*.014);${pc?'vec2 wd=vec2(0.);if(wl.w>0.){vec2 e=(vUv-wl.xy)*vec2(wk.x,1.);float l=length(e),b=(l-wl.z)/wk.y;wd=e/max(l,1e-4)*exp(-b*b)*wl.w*vec2(1./wk.x,1.);ca+=wd*.10;}':'const vec2 wd=vec2(0.);'}vec3 c=vec3(texture2D(t,vUv-ca-wd).r,texture2D(t,vUv-wd).g,texture2D(t,vUv+ca-wd).b);
       vec4 bg=texture2D(bd,vUv);if(isnan(c.r+c.g+c.b)||isinf(c.r+c.g+c.b))c=bg.a>.02?bg.rgb/bg.a:vec3(.02);
       {float o=texture2D(ao,vUv).r;float lu=dot(c,vec3(.3,.6,.1));o=mix(o,1.,smoothstep(.9,2.2,lu));c*=mix(vec3(.05,.06,.10),vec3(1.),o)*o*.35+vec3(o)*.65;}
       ${pc?`{vec2 e=1.15/vec2(textureSize(t,0));vec3 a=texture2D(t,vUv+vec2(e.x,0.)).rgb,b2=texture2D(t,vUv-vec2(e.x,0.)).rgb,d=texture2D(t,vUv+vec2(0.,e.y)).rgb,g=texture2D(t,vUv-vec2(0.,e.y)).rgb,m=(a+b2+d+g)*.25;vec3 lo=min(min(a,b2),min(d,g)),hi=max(max(a,b2),max(d,g));vec3 w=c+(c-m)*.62;if(!isnan(m.r+m.g+m.b))c=clamp(w,min(lo,c)*.94,max(hi,c)*1.05);}`:''}
       float coc=smoothstep(fo+1.6,fo+5.5,lin(texture2D(dt,vUv).r))*ds;if(bg.a>.02)c=mix(c,bg.rgb/bg.a,coc);
-      c+=texture2D(b0,vUv).rgb*.34;
+      ${pc?'if(von>.5)c+=texture2D(vo,vUv).rgb;':''}c+=texture2D(b0,vUv).rgb*.34;
       c*=1.-smoothstep(.12,.62,r)*.62;float l=dot(c,vec3(.25,.65,.1));c=mix(vec3(l),c,1.10);c*=mix(.74,1.04,smoothstep(0.,.5,l))*mix(1.,.9,smoothstep(.75,1.6,l));c*=mix(vec3(.93,.98,1.09),vec3(1.05,1.,.95),smoothstep(.02,.7,l));
       gl_FragColor=vec4(c,1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
-      float n=fract(sin(dot(gl_FragCoord.xy+time,vec2(12.9898,78.233)))*43758.5453);gl_FragColor.rgb+=(n-.5)*.012;}`,{t:null,ao:null,b0:null,bd:null,dt:null,nf:new T.Vector2(),fo:4,ds:.5,kick:0,time:0},{toneMapped:true});}
+      float n=fract(sin(dot(gl_FragCoord.xy+time,vec2(12.9898,78.233)))*43758.5453);gl_FragColor.rgb+=(n-.5)*.012;}`,{t:null,ao:null,b0:null,bd:null,dt:null,nf:new T.Vector2(),fo:4,ds:.5,kick:0,time:0,...(pc?{vo:null,von:0,wl:new T.Vector4(),wk:new T.Vector2(1.8,.03)}:{})},{toneMapped:true});if(pc)this.str=new Strahlen()}
   // Bewegungsunschärfe schneller Arme und Beine, nur „Ultra“ am PC. Aus den Knochen wird für jedes schnelle Glied der Weg im Bild
   // berechnet, nur diese Stellen werden entlang ihres Wegs verwischt. Hintergrund und Gesichter bleiben scharf. Ohne schnelle Glieder kein Aufwand.
   baueWisch(){const N=8,v4=()=>Array.from({length:N},()=>new T.Vector4()),U={n:{value:0},A:{value:v4()},B:{value:v4()},a:{value:v4()},b:{value:v4()},iv:{value:new T.Matrix4()},nf:{value:new T.Vector2()},as:{value:1},t:{value:null},dt:{value:null},mk:{value:null}};
@@ -65,11 +66,11 @@ export class Post{
     if(!L.length)return this.main.texture;L.sort((a,b)=>b.s-a.s);const n=U.n.value=Math.min(W.N,L.length),mx=.11;
     for(let i=0;i<n;i++){const q=L[i],k=q.s>mx?mx/q.s:1;U.A.value[i].set(q.A.q.x,q.A.q.y,q.A.q.z,q.ra);U.B.value[i].set(q.B.q.x,q.B.q.y,q.B.q.z,q.rb);U.a.value[i].set(...q.A.a,q.A.d[0]*k,q.A.d[1]*k);U.b.value[i].set(...q.B.a,q.B.d[0]*k,q.B.d[1]*k)}
     U.iv.value.copy(vp).invert();U.nf.value.set(cam.near,cam.far);U.as.value=cam.aspect;U.vh.value=.5/Math.tan(cam.fov*Math.PI/360);U.t.value=this.main.texture;U.dt.value=this.main.depthTexture;U.mk.value=W.R.texture;this.pass(W.m,W.R);this.pass(W.f,W.Z);return W.Z.texture}
-  size(w,h){if(this.pc&&!this.wi)this.baueWisch();this.wi?.R.setSize(w>>1,h>>1);this.wi?.Z.setSize(w,h);this.main.setSize(w,h);let a=w>>1,b=h>>1;for(const p of this.b){a=Math.max(2,a>>1);b=Math.max(2,b>>1);p[0].setSize(a,b);p[1].setSize(a,b)}const s=this.mob?2:1;this.d.forEach(x=>x.setSize(w>>s,h>>s));this.dl?.setSize(w>>1,h>>1);this.ao.forEach(x=>x.setSize(this.u?w:w>>1,this.u?h:h>>1));this.w=w;this.h=h}
+  size(w,h){if(this.pc&&!this.wi)this.baueWisch();this.wi?.R.setSize(w>>1,h>>1);this.wi?.Z.setSize(w,h);this.str?.size(w>>1,h>>1);this.main.setSize(w,h);let a=w>>1,b=h>>1;for(const p of this.b){a=Math.max(2,a>>1);b=Math.max(2,b>>1);p[0].setSize(a,b);p[1].setSize(a,b)}const s=this.mob?2:1;this.d.forEach(x=>x.setSize(w>>s,h>>s));this.dl?.setSize(w>>1,h>>1);this.ao.forEach(x=>x.setSize(this.u?w:w>>1,this.u?h:h>>1));this.w=w;this.h=h}
   pass(m,to){this.q.material=m;this.R.setRenderTarget(to);this.R.render(this.s,this.cam)}
   render(scene,cam,kick,time,fo=4,ds=.5){const R=this.R;R.setRenderTarget(this.main);R.render(scene,cam);const am=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false;const bild=this.wi&&this.glieder&&this.aus!=='wisch'&&!this.scharf?this.wisch(cam,this.glieder,time):this.main.texture;this.pre.uniforms.t.value=bild;this.pre.uniforms.px.value.set(1.2/this.w,1.2/this.h);let src=null;
     if(this.aus!=='bloom')this.b.forEach((p,i)=>{if(!i)this.pass(this.pre,p[0]);const u=this.blur.uniforms;u.t.value=i?src:p[0].texture;u.d.value.set(1/p[0].width,0);this.pass(this.blur,p[1]);u.t.value=p[1].texture;u.d.value.set(0,1/p[0].height);this.pass(this.blur,p[0]);src=p[0].texture});
     if(this.aus!=='dof'){const p=this.dpre.uniforms,q=this.dblur.uniforms;p.t.value=bild;p.dt.value=this.main.depthTexture;p.fo.value=fo;p.nf.value.set(cam.near,cam.far);this.pass(this.dpre,this.d[0]);q.px.value.set(1/this.d[0].width,1/this.d[0].height);q.r.value=this.h/1080*(4+ds*7)*(this.mob?.5:1);q.t.value=this.d[0].texture;this.pass(this.dblur,this.d[1]);q.r.value*=.45;q.t.value=this.d[1].texture;this.pass(this.dblur,this.d[0])}
     if(this.aus!=='ao'){const a=this.aom.uniforms,b=this.aob.uniforms,w=this.u?this.w:this.w>>1,h=this.u?this.h:this.h>>1,k=Math.tan(cam.fov*Math.PI/360);if(this.dl){const u=this.dlm.uniforms;u.dt.value=this.main.depthTexture;u.nf.value.set(cam.near,cam.far);this.pass(this.dlm,this.dl)}a.dt.value=b.dt.value=this.dl?this.dl.texture:this.main.depthTexture;a.nf.value.set(cam.near,cam.far);b.nf.value.copy(a.nf.value);a.px.value.set((this.dl?2:1)/this.w,(this.dl?2:1)/this.h);a.pr.value.set(k*cam.aspect,k);this.pass(this.aom,this.ao[0]);b.t.value=this.ao[0].texture;b.d.value.set(1/w,0);this.pass(this.aob,this.ao[1]);b.t.value=this.ao[1].texture;b.d.value.set(0,1/h);this.pass(this.aob,this.ao[0])}
-    const u=this.out.uniforms;u.ao.value=this.ao[0].texture;u.bd.value=this.d[0].texture;u.dt.value=this.main.depthTexture;u.fo.value=fo;u.ds.value=ds;u.nf.value.set(cam.near,cam.far);u.t.value=bild;this.b.forEach((p,i)=>this.sum.uniforms['b'+i].value=p[0].texture);this.pass(this.sum,this.b[0][1]);u.b0.value=this.b[0][1].texture;u.kick.value=kick;u.time.value=time%10;this.pass(this.out,null);R.shadowMap.autoUpdate=am}
+    const u=this.out.uniforms;if(this.str){const v=this.licht&&this.aus!=='strahlen'?this.str.male(this,cam,...this.licht,time):null;u.vo.value=v;u.von.value=v?1:0;const w=this.welle;if(w)u.wl.value.copy(w.v),u.wk.value.set(cam.aspect,w.b);else u.wl.value.w=0}u.ao.value=this.ao[0].texture;u.bd.value=this.d[0].texture;u.dt.value=this.main.depthTexture;u.fo.value=fo;u.ds.value=ds;u.nf.value.set(cam.near,cam.far);u.t.value=bild;this.b.forEach((p,i)=>this.sum.uniforms['b'+i].value=p[0].texture);this.pass(this.sum,this.b[0][1]);u.b0.value=this.b[0][1].texture;u.kick.value=kick;u.time.value=time%10;this.pass(this.out,null);R.shadowMap.autoUpdate=am}
 }

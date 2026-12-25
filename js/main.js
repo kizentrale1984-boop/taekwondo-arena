@@ -9,7 +9,7 @@ import {faceTexture,fitHead,eyeTexture,augeFein,SKINS,loadFace} from './face.js'
 import {initAudio,tonLaden,setKlang,S,at,cheer,crowdLevel,music,setVolume,suspend} from './audio.js';
 import {moveFocus} from './gamepad.js';
 import {LESSONS} from './lektionen.js';
-import {schritt,neu as neueSchaerfe} from './schaerfe.js';
+import {luft,schritt,neu as neueSchaerfe} from './schaerfe.js';
 import {ladeWahl} from './hoerprobe.js';
 import {NEU,gewinn,gegnerWerte} from './karriere.js';
 import {Input,LABEL,touchDev} from './input.js';
@@ -66,7 +66,11 @@ G.dpr=()=>(G.q>2?Math.min(3,Math.max(1.5,(devicePixelRatio||1)*1.25)):Math.min(d
 function size(){R.setPixelRatio(G.dpr());R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();if(post)post.size(R.domElement.width,R.domElement.height);fx.pts.material.uniforms.h.value=innerHeight*R.getPixelRatio()/(2*Math.tan(cam.fov*Math.PI/360))}
 // Augen, Wimpern und Mund sieht man im verschwommenen Spiegelbild der Matte nicht: am Handy dort weglassen
 const kleinteile=()=>[...G.figs,ref?.fig].flatMap(f=>f?['eye','lash','teeth','tongue','hoehle'].map(k=>f.meshes[k]).filter(Boolean):[]);
-G.resize=size;G.draw=()=>{if(G.fein){arena.glied(G.rigs,ref);if(post)post.glieder=G.rigs}
+// „Ultra“ am PC: echte Rechenzeit der Grafikkarte messen, sonst sieht man bei 60 Hz nicht, wie viel Luft ist. Nicht jeder Browser kann das
+const uhr={x:null,q:null,ms:0,top:0,n:0,an(g){if(this.x===null)this.x=g.getExtension('EXT_disjoint_timer_query_webgl2')||false;if(!this.x)return;if(this.q){if(!g.getQueryParameter(this.q,g.QUERY_RESULT_AVAILABLE))return;const w=g.getParameter(this.x.GPU_DISJOINT_EXT)?0:g.getQueryParameter(this.q,g.QUERY_RESULT)/1e6;g.deleteQuery(this.q);this.q=null;if(w>.05&&w<200){this.ms=this.n?this.ms+(w-this.ms)*.08:w;this.n++;this.top=Math.max(this.ms,(this.top||0)*.9995)}}this.q=g.createQuery();g.beginQuery(this.x.TIME_ELAPSED_EXT,this.q);return true},aus(g){g.endQuery(this.x.TIME_ELAPSED_EXT)},neu(){this.n=this.top=0}};G.uhr=uhr;
+const wv=new T.Vector4(),wp=new T.Vector3();
+function fein(){arena.glied(G.rigs,ref);if(!post)return;post.glieder=G.rigs;post.licht=[arena.lichter,arena.mitte,.0062*(1-.35*arena.dim)*(1+.5*(arena.sh||0))];const w=fx.welle;if(w){wp.copy(w.p).project(cam);const d=w.p.distanceTo(cam.position),k=.5/(Math.tan(cam.fov*Math.PI/360)*d),e=1-(1-w.t)**2;post.welle={v:wv.set(wp.x*.5+.5,wp.y*.5+.5,w.r*k*(.15+e),wp.z<1?.020*w.s*(1-w.t)*Math.min(1,2.2/d):0),b:.055*k}}else post.welle=null}
+G.resize=size;G.draw=()=>{const zeit=G.fein&&uhr.an(R.getContext());try{male()}finally{if(zeit)uhr.aus(R.getContext())}};const male=()=>{if(G.fein)fein();
   arena.mirror&&post&&G.aus!=='spiegel'&&arena.mirror(R,cam,post.mob?kleinteile():undefined);post?post.render(scene,cam,clamp(G.shake,0,1)*(G.stop>0?1:.4),G.time,G.focus||5,G.dof??.5):R.render(scene,cam)};
 // „Ultra“ lädt die feinsten Figuren; klappt das nicht, geht es mit denen von „Hoch“ weiter
 const body=async s=>{if(G.q>2)try{return await loadBody(s,2)}catch(e){console.warn(e)}return loadBody(s,G.q>1?0:1)};
@@ -250,14 +254,14 @@ const TD=touchDev(),cpV=V(),clV=V(),cs=V();let last=0,ft=16,fc=0;
 const padMenu={move:moveFocus,ok(){const e=document.activeElement;if(e&&e!==document.body&&$('ui').contains(e))e.click();else if($('ui').children.length)moveFocus(0,1);else skip()},back(){if(G.paused)G.pause(false);else if(!G.match)UI.back?.()},start(){if(G.paused)G.pause(false)}};
 G.padStep=dt=>{const p=G.input.pad;p.onstart??=()=>G.pause(true);p.onpress??=()=>{skip();wake()};p.onchange??=()=>{UI.keys?.();$('kh').classList.toggle('hide',(touchDev()&&!p.active)||(G.mode!=='fight'&&G.mode!=='bruch')||!G.cfg.keys);if(G.bruch)UI.bruch();if(G.mode==='training')UI.trainPanel();$('touch').classList.toggle('hide',!touchDev()||p.active||!G.match)};p.rumbleOn=G.cfg.rumble!==false;p.poll($('ui').children.length?padMenu:null,dt);if(p.active&&$('ui').children.length&&p.pad?.buttons.some(b=>b.pressed))wake()};
 // Bildrate in der Ecke: Bilder in der letzten Sekunde, dazu der langsamste Augenblick der letzten fünf
-const bz=[];let bn=0;function bilder(t){const e=$('fps'),an=!!G.cfg.fps;e.classList.toggle('hide',!an);if(!an){bz.length=0;return}bz.push(t);while(bz.length&&t-bz[0]>5000)bz.shift();if(t-bn<500||bz.length<8)return;bn=t;let n=0,m=0;for(let i=1;i<bz.length;i++){if(t-bz[i]<1000)n++;if(i>=4)m=Math.max(m,(bz[i]-bz[i-4])/4)}const s=Math.min(1000,t-bz[0]);n=Math.round(n*1000/s);e.innerHTML=`<b>${n}</b> Bilder/s<br><span>min ${Math.min(n,Math.round(1000/m))} · ${['Niedrig','Mittel','Hoch','Ultra'][G.q]}<br>Auflösung ${Math.round(100*(G.res||1))} %</span>`;e.dataset.g=n>=50?2:n>=35?1:0}
+const bz=[];let bn=0;function bilder(t){const e=$('fps'),an=!!G.cfg.fps;e.classList.toggle('hide',!an);if(!an){bz.length=0;return}bz.push(t);while(bz.length&&t-bz[0]>5000)bz.shift();if(t-bn<500||bz.length<8)return;bn=t;let n=0,m=0;for(let i=1;i<bz.length;i++){if(t-bz[i]<1000)n++;if(i>=4)m=Math.max(m,(bz[i]-bz[i-4])/4)}const s=Math.min(1000,t-bz[0]);n=Math.round(n*1000/s);e.innerHTML=`<b>${n}</b> Bilder/s<br><span>min ${Math.min(n,Math.round(1000/m))} · ${['Niedrig','Mittel','Hoch','Ultra'][G.q]}<br>Auflösung ${Math.round(100*(G.res||1))} %${uhr.n>9?`<br>Grafikkarte ${uhr.ms.toFixed(1)} ms`:''}</span>`;e.dataset.g=n>=50?2:n>=35?1:0}
 // Messung: lässt je einen Grafikschritt kurz weg und zeigt, wie viele Bilder das bringt
 G.messen=async()=>{G.misst=true;UI.close();const P=post,L=[],w=()=>new Promise(r=>requestAnimationFrame(r)),box=$('fps'),an=G.cfg.fps,res=G.res||1;G.cfg.fps=false;await w();await w();const S=[['Alles an']];
-  if(P)S.push(['ohne Spiegelung','spiegel'],['ohne Raumschatten','ao'],['ohne Unschärfe','dof'],['ohne Leuchten','bloom']);S.push(['ohne Schatten',()=>{R.shadowMap.autoUpdate=false},()=>{R.shadowMap.autoUpdate=true}],['ohne Publikum',()=>arena.crowd.forEach(c=>c.scale.setScalar(0)),()=>arena.crowd.forEach(c=>c.scale.setScalar(1))]);if(G.vorn)S.push(['ohne genaue Zuschauer',()=>arena.vorn(false),()=>arena.vorn(true)]);
+  if(P)S.push(['ohne Spiegelung','spiegel'],['ohne Raumschatten','ao'],['ohne Unschärfe','dof'],['ohne Leuchten','bloom']);if(G.fein)S.push(['ohne Lichtstrahlen','strahlen']);S.push(['ohne Schatten',()=>{R.shadowMap.autoUpdate=false},()=>{R.shadowMap.autoUpdate=true}],['ohne Publikum',()=>arena.crowd.forEach(c=>c.scale.setScalar(0)),()=>arena.crowd.forEach(c=>c.scale.setScalar(1))]);if(G.vorn)S.push(['ohne genaue Zuschauer',()=>arena.vorn(false),()=>arena.vorn(true)]);
   if(P)S.push([`Kanten ${P.main.samples>>1}-fach statt ${P.main.samples}-fach`,()=>{P.main.samples>>=1;P.main.dispose()},()=>{P.main.samples<<=1;P.main.dispose()}]);S.push(['Auflösung 80 %',()=>{G.res=res*.8;size()},()=>{G.res=res;size()}]);
   // „Ultra“ am PC: Hat die Grafikkarte noch Luft? Bei 60 Hz sieht man das nur, wenn man mehr verlangt
   if(G.fein)for(const k of[1.3,1.6])S.push([`Auflösung ${k*100} % (Reserve)`,()=>{G.res=res*k;size()},()=>{G.res=res;size()}]);
-  try{for(const[n,a,z]of S){box.classList.remove('hide');box.textContent=`Messung ${L.length+1}/${S.length} …`;if(typeof a==='string')G.aus=a;else a?.();if(P)P.aus=G.aus;try{let t=performance.now();while(performance.now()-t<700)await w();t=performance.now();let k=0;while(performance.now()-t<2200){await w();k++}L.push([n,k*1000/(performance.now()-t)])}finally{G.aus=null;if(P)P.aus=null;z?.()}}}finally{G.cfg.fps=an;box.classList.add('hide')}
+  try{for(const[n,a,z]of S){box.classList.remove('hide');box.textContent=`Messung ${L.length+1}/${S.length} …`;if(typeof a==='string')G.aus=a;else a?.();if(P)P.aus=G.aus;try{let t=performance.now();while(performance.now()-t<700)await w();t=performance.now();uhr.neu();let k=0;while(performance.now()-t<2200){await w();k++}L.push([n,k*1000/(performance.now()-t),uhr.n>9?uhr.ms:0])}finally{G.aus=null;if(P)P.aus=null;z?.()}}}finally{G.cfg.fps=an;box.classList.add('hide')}
   G.misst=false;G.messung=L;UI.messung(L,`${R.domElement.width} × ${R.domElement.height}`)};
 const sch=neueSchaerfe();
 function loop(t){requestAnimationFrame(loop);const raw=t-last,dt=Math.min(.05,raw/1000||.016);last=t;if(document.hidden||G.still)return;G.padStep(dt);G.frame(dt);G.draw();bilder(t);
@@ -265,7 +269,7 @@ function loop(t){requestAnimationFrame(loop);const raw=t-last,dt=Math.min(.05,ra
   if(raw>90||!document.hasFocus()){fc=0;ft=16;return}ft+=(raw-ft)*.04;if(++fc>120){fc=0;const r=G.res||1,ruhe=!G.match||G.paused||G.match.phase!=='fight',setz=o=>{const n=schritt(sch,r,ft,ruhe,o);if(n!==r){G.res=n;size();ft=16}return n!==r};
     // „Hoch“ am Handy: erst wenn es länger ruckelt (z. B. weil das Handy heiß wird), Auflösung leicht senken, höchstens auf 85 %
     if(G.misst);else if(post?.mob&&G.cfg.quality!=='auto')setz({ab:19,min:.85,faktor:.95,geduld:3});
-    else if(G.q>2&&G.cfg.quality!=='auto'){if(!setz({ab:19,min:.6,faktor:.9})&&r<=.61&&ft>21)arena.vorn?.(false)}
+    else if(G.q>2&&G.cfg.quality!=='auto'){if(!setz({ab:19,min:.6,faktor:.9})){if(r<=.61&&ft>21)arena.vorn?.(false);else if(uhr.n>240&&ft<17.6){const n=luft(r,uhr.top,ruhe);if(n!==r){G.res=n;size();uhr.neu()}}}else uhr.neu()}
     else if(G.cfg.quality==='auto'){if(!setz({ab:21,min:.55,faktor:.85})&&r<=.55){if(ft>24&&post){post=G.post=null}else if(ft>24&&!G.noCloth){G.noCloth=true;G.figs.forEach(f=>f.cloth?.off())}}}G.fps=Math.round(1000/ft)}}
 G.pause=b=>{if(!G.match||G.match.phase==='matchEnd')return;G.paused=b;G.input.on=!b;G.input.clear();if(b)UI.pause();else UI.close()};
 addEventListener('visibilitychange',()=>{suspend(document.hidden);if(document.hidden&&G.match&&!G.paused)G.pause(true)});

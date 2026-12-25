@@ -105,7 +105,10 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - Falten, Säume und Nähte in die Stoffbilder backen (einmal nach jedem vollen Bau, sonst werden sie doppelt aufgetragen): `python3 tools/figur/falten.py m f`
 - Nur die Köpfe neu bauen: `NUR=1 LODS=0,1,2 python3 tools/figur/build.py m` (und `f`)
 - `tools/figur/` erzeugt die Kämpfer in `data/fig_*` (Python und Blender, nur zum Bauen nötig, nicht zum Spielen). Körperform, Gesicht und Mimik stammen aus MakeHuman (CC0, also frei nutzbar). Anzug, Ausrüstung, Haut und Texturen sind selbst berechnet, der Faltenwurf mit einer eigenen Stoffsimulation (`cloth.c`)
-- `js/schaerfe.js` passt die Auflösung an: bei Ruckeln runter, nach einer ruhigen Zeit in der nächsten Kampfpause wieder hoch
+- `js/schaerfe.js` passt die Auflösung an: bei Ruckeln runter, nach einer ruhigen Zeit in der nächsten Kampfpause wieder hoch. „Ultra“ am PC rechnet bis 130 % schärfer, wenn die Grafikkarte messbar Luft hat (`luft`), aber nur in Kampfpausen
+- `js/strahlen.js` sichtbares Licht in der Luft, nur „Ultra“ am PC: Die Kämpfer schneiden dunkle Streifen in den Dunst
+- Nur „Ultra“ am PC: farbige Lichter von hinten mit eigenen Schatten, Publikum spiegelt sich in der Matte (`pc` in `js/arena.js`), Haut mit rötlich eindringendem Licht (`hautFein` in `js/figur.js`), Westenkragen gibt am Kinn nach (`kinn`), Treffer mit Schweißtropfen, Anzugstaub und kurzem Luftflimmern statt goldenem Ring (`TROPFEN`, `wolke` und `welle` in `js/arena.js`)
+- „Grafik messen“ zeigt zusätzlich die Rechenzeit der Grafikkarte in Millisekunden, falls der Browser sie verrät
 - Nahkampf (`beinFrei` und `PLATZ` in `js/rig.js`, alle Geräte mit „Weiche Bewegungen“): Beine in der Luft weichen den Beinen des Gegners aus, ganz nah stehen die Figuren sichtbar etwas weiter auseinander als in den Regeln. Unterbrochene hohe Tritte sinken im Bogen vor dem Körper ab. Die Kampfregeln bleiben davon unberührt
 - Naeryo Chagi im Nahkampf (`absetzen` in `js/rig.js`): Nach dem Treffer gleitet das Bein vor Kopf und Brust des Gegners herunter. Ohne Berührung bleibt die Grundbewegung genau gleich
 - `js/guertel.js` ersetzt den zu weiten Gürtel des Modells beim Laden durch ein anliegendes Band
@@ -122,6 +125,7 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 ## Prüfen
 - `node tests/balance.mjs 200` Computer gegen Computer
 - `python3 tests/stoff.py` Stoff im Hintergrund, auch bei Ausfall
+- `python3 tests/ultra.py` „Ultra“ am PC: Licht, Treffer, Spiegelung, ohne Fehler
 - `python3 tests/leute.py` genaue Zuschauer: nur „Ultra“ am PC, auch wenn die Dateien fehlen
 - `node tests/turnier.mjs` Schwierigkeitskurve des Turniers
 - `node tests/human.mjs` menschenähnliche Testspieler gegen die drei Stufen
