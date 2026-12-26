@@ -35,6 +35,7 @@ Linker Stick bewegen, LT blocken, RB ausweichen, LB Finte. A Dollyo, B Dollyo zu
 - **Gürtelprüfung:** Drei Teile vor jedem neuen Gürtel: zehn Pratzen, drei Brettertritte, eine kurze Runde (45 Sekunden) gegen den Halbfinal-Gegner. Was bestanden ist, bleibt bestanden, wiederholt wird nur der verpasste Teil. Nach verlorenen Prüfungskämpfen wird der Partner nachsichtiger. Wer alles im ersten Anlauf schafft, besteht mit Auszeichnung (2 Sterne). Danach lässt sich eine Urkunde als Bild teilen. Bereits verdiente Gürtel bleiben. Bei der Titelverteidigung gibt es keine Prüfung mehr. Kampfregeln unverändert.
 - **Siegestanz:** Nach jedem gewonnenen Kampf, auch in Prüfung und Vereinsmeisterschaft. Zur Wahl stehen „Taekwondo“ (allein, etwa sieben Sekunden, eigenes Stück mit Trommeln und Fanfaren), „Rock ’n’ Roll“ (zu zweit mit dem Gegner, etwa elf Sekunden, eigene Boogie-Musik), „Zufall“ und „Kein Tanz“. Auswählen und ansehen unter Einstellungen oder „Kämpfer & Gesichter“. Beide Tänze sind eigene Folgen. Tippen oder eine Taste überspringt sie.
 - **Vereinsmeisterschaft:** 2 bis 8 Personen spielen nacheinander an einem Gerät, gut für Vereinsfeste. Disziplin: Bruchtest (45 Sekunden je Person) oder Kampf (derselbe Gegner für alle, Stufe wählbar). Alle bekommen dieselben Tritte. Es gibt Zwischenstand, Stechen bei Gleichstand auf den Plätzen 1 bis 3 (höchstens zwei, danach geteilter Platz) und Siegerehrung. Fehlt jemand, geht es ohne ihn weiter. Eine unterbrochene Meisterschaft lässt sich fortsetzen. Namen bleiben im Browser und lassen sich löschen. Eigene Gürtel, Sterne, Rekorde und das eigene Gesicht bleiben davon unberührt.
+- **Zu zweit:** Zwei Leute im selben WLAN kämpfen gegeneinander, jeder auf seinem eigenen Handy (oder PC mit Kamera). Hauptmenü, „Zu zweit“, „Spiel eröffnen“: Der andere scannt den Code mit seiner Kamera-App, auf seinem Handy erscheint ein Antwort-Code, den liest das erste Handy. Danach tippen beide auf „Bereit“. Jeder sieht sich als Blau. Beide sind gleich stark, die Regeln sind die üblichen. Sterne, Gürtel, Rekorde und Abzeichen zählen nicht, Zeitlupen-Wiederholungen gibt es hier nicht. Revanche geht ohne neues Scannen. Macht einer Pause, sperrt das Display oder reißt die Leitung ab, steht der Kampf auf beiden Handys. Ist jemand 45 Sekunden weg, endet er.
 - **Bruchtest:** Bretter zertreten. Ein Zeiger läuft hin und her, der gefragte Tritt muss im grünen Feld kommen. Drei Stufen: „Ein Brett“, „Mehrere Bretter“ (bis fünf auf einmal), „Serie auf Zeit“ (45 Sekunden), mit Medaillen und Rekord. Kampfregeln und Gegner bleiben davon unberührt.
 - **Pratzentraining** (unter „Training“): Der Trainer hält die Pratze an den Bauch, zum Kopf oder waagerecht, und du wählst schnell den passenden Tritt. „Mit Hilfe“ leuchten die richtigen Knöpfe (20 Pratzen), „Auf Tempo“ wird es immer schneller und endet nach drei Fehlern. Schwere Tritte bringen mehr Punkte, schnelle Antworten einen extra. Medaillen und Rekord.
 - **Training mit Trainer:** neun kurze Lektionen, von Abstand bis Kombinationen. Dazu freies Training.
@@ -90,6 +91,7 @@ Mit Foto bewegen sich die Augen (`findeAugen` in `js/face.js`). Eine Brille im F
 - Aufbau: `js/scan.js` Kamera und Anweisungen, `js/gesicht.js` lädt die Erkennung, `js/gesichtsform.js` rechnet Lage und Form, `js/kopfform.js` überträgt sie auf den Kopf, `js/gesichtsmass.js` Maße der beiden Modellköpfe.
 
 Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browserspeicher.
+- „Zu zweit“: Die Handys reden direkt miteinander, verschlüsselt und ohne fremden Dienst. Übertragen werden Name, Figur, Hautton, Anzug, Gürtel und der Kampf. Fotos nie. Der Code im Link steht hinter dem `#`, der Browser schickt ihn nicht an die Internetseite.
 
 ## Aufbau
 - `js/vorspann.js` Vorspann beim Start mit Vereinslogo. Er läuft, während das Spiel lädt, lässt sich durch Tippen überspringen und kommt nach einem Neuladen nicht noch einmal
@@ -98,6 +100,7 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - `js/vorab.js` lädt Figuren und Publikum als Erstes und gepackt (`data/*.bin.gz`). Nach jedem Bau der Figuren: `bash tools/figur/packen.sh`. Der Ton kommt nach den Figuren, der Schiedsrichter nach dem Menü
 - `js/combat.js` Kampfregeln, `js/ai.js` Gegner (beides ohne Grafik, testbar mit Node)
 - `js/meister.js` Vereinsmeisterschaft: Reihenfolge, Wertung, Stechen (ohne Grafik), `js/meisterseiten.js` deren Menüseiten, Ablauf in `js/main.js` (`G.mst…`, `G.gast` ersetzt beide Figuren)
+- `js/zuzweit.js` Verbindung (WebRTC, ohne Server) und Gleichlauf, `js/zweiseiten.js` Seiten und Ablauf, `js/qrcode.js` QR-Codes schreiben und lesen ohne Bibliothek. Wer eröffnet, rechnet den Kampf und schickt jeden Schritt samt Ereignissen. Der Gast spielt sie gespiegelt ab, mit einem kleinen Vorrat gegen Schwankungen. Damit keiner im Vorteil ist, wirken die Eingaben des Eröffners um dieselbe Zeit später (`nach` in `Wirt`). Ändert sich der Inhalt der Nachrichten, `FASSUNG` erhöhen
 - `js/bruch.js` Ablauf, Wertung und Stufen des Bruchtests (ohne Grafik), `js/bretter.js` Ständer, brechende Bretter, Splitter
 - `js/pratze.js` Ablauf, Wertung und Stufen des Pratzentrainings (ohne Grafik), `js/pratzen.js` Pratze und Haltung des Trainers. Er übernimmt die Figur des Gegners (`G.trainer` in `js/main.js`), seine Hand folgt dem Griff (`halte` in `js/rig.js`)
 - `js/abzeichen.js` Liste und Zählung der Abzeichen (ohne Grafik), Meldung und Übersicht in `js/ui.js` (`abz…`)
@@ -155,6 +158,9 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - `node tests/pruefung.mjs`, `python3 tests/pruefung.py` Gürtelprüfung: Logik und kompletter Ablauf im Browser
 - `python3 tests/tanz.py` Siegestanz: flüssig, Füße nicht im Boden, Überspringen, Ausschalten
 - `python3 tests/qr.py` QR-Code: wird aus Bildschirmfotos wirklich gelesen, verdeckt nichts
+- `python3 tests/qrcode.py` QR-Codes schreiben (gegen segno) und lesen (schräg, unscharf, verrauscht)
+- `node tests/zuzweit.mjs` „Zu zweit“ über eine nachgestellte schlechte Leitung: gleicher Kampf auf beiden Seiten, gleich schnelle Eingaben, kein Vorteil für den Eröffner
+- `python3 tests/zuzweit.py` „Zu zweit“ mit zwei getrennten Browsern, vom Scannen bis zur Revanche
 - `node tests/human.mjs` menschenähnliche Testspieler gegen die drei Stufen
 - `node tests/motion.mjs 10` Bewegungssprünge, rutschende Füße
 - `node tests/beine.mjs 16` Beine gegen Beine des Gegners (`FEIN=1` davor für „Ultra“)
@@ -193,6 +199,8 @@ Es gibt „Sehr niedrig“, „Niedrig“, „Mittel“, „Hoch“ und „Ultra
 - Prüfen: `FEIN=1 node tests/motion.mjs 8`
 
 ## Bekannte Schwächen
+
+- „Zu zweit“ ist mit zwei Browsern auf einem Rechner geprüft, noch nicht auf zwei echten Handys. In Netzen, die Geräte voneinander trennen (Gäste-WLAN, Schule, Hotel), klappt es nicht, ebenso oft mit VPN. Zwei verschiedene Fassungen des Spiels verbinden sich nicht: beide neu laden.
 - „Sehr niedrig“ läuft auf einem Samsung A14 (Rückmeldung vom 26.12.2026). Andere schwache Handys sind nicht geprüft.
 - Einstellungen, „Bildrate anzeigen“: Bilder pro Sekunde in der Ecke, auch im Kampf („min“ ist der langsamste Moment der letzten 5 Sekunden). „Grafik messen“ lässt rund 30 Sekunden lang je einen Grafikschritt weg und zeigt, welcher das Gerät bremst. Auf „Ultra“ prüft sie zusätzlich 130 und 160 % Auflösung, um freie Leistung zu erkennen. Die Anzeige in der Ecke nennt auch die gerade benutzte Auflösung.
 - „Hoch“ rechnet am Handy sparsamer als am PC (kleinere Zwischenbilder, Spiegelbild nur jedes zweite Bild, Kanten 2-fach statt 4-fach geglättet). Ruckelt es länger, sinkt die Auflösung auf höchstens 85 %. Gemessen auf einem Adreno 660: vorher 28, nach dem ersten Schritt 47 Bilder/s.
@@ -225,3 +233,4 @@ Verlauf der Verbesserungen: siehe `PROTOKOLL.md`.
 12. Handy: „Kämpfer & Gesichter“, „Siegestanz“, beide Tänze ansehen. Laufen sie flüssig, passt die Musik zu den Schritten? Danach einen Kampf gewinnen.
 13. Finale gewinnen, dann die Gürtelprüfung. Sind Pratzen, Bretter und Kampf passend schwer?
 14. Handy: „Training“, „Pratzentraining“, erst „Mit Hilfe“, dann „Auf Tempo“. Erkennst du die Lage der Pratze schnell genug? Passt das Tempo?
+15. Zwei Handys im selben WLAN: „Zu zweit“. Klappt das Scannen in beide Richtungen? Läuft der Kampf auf beiden flüssig? Einmal Pause, einmal Display sperren, einmal Revanche.

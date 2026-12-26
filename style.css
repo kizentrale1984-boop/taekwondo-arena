@@ -179,7 +179,7 @@ h2{font-style:italic;letter-spacing:.01em;background:var(--silber);-webkit-backg
 .rat{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;background:#0d2560c8;border:1px solid var(--rand);border-left:4px solid var(--gold);border-radius:4px 10px 10px 4px;padding:9px 13px}.rat b{color:var(--gold);width:100%;font-size:14px}.rat p{flex:1 1 240px;font-size:15.5px;line-height:1.3}.res nav{flex-direction:row;flex-wrap:wrap}.res nav .b{min-width:170px}
 @media (max-height:480px){.menu.g2{max-width:min(560px,56vw);gap:9px}.menu.g2 nav .we{min-height:46px;padding-top:4px;padding-bottom:4px}.menu.g2 nav .b{font-size:15px;gap:9px;padding-left:11px;padding-right:8px}.menu h1.kt{font-size:clamp(40px,14vh,60px)}.rat{padding:6px 10px}.rat p{font-size:13px}.erg h1{font-size:30px}.est b{font-size:21px}.est small{font-size:12.5px}.res nav .b{min-width:130px}#se{top:62px}h2::after{height:3px}}
 @media (prefers-reduced-motion:reduce){.scr.start nav .b,.erg h1,#eng.on,#clock b.low{animation:none}}
-@media (min-height:481px){.menu.g2{max-width:540px}}.menu.g2 nav .b[data-a="vb"]{grid-column:1/-1}
+@media (min-height:481px){.menu.g2{max-width:540px}}
 /* Handy: die Knöpfe im Ergebnis bleiben immer sichtbar, alle in einer Zeile. Der Verlauf liegt im Innenabstand und verdeckt unten angekommen nichts */
 @media (max-height:480px){.erg .res{--l:max(4vw,env(safe-area-inset-left));--r:max(4vw,env(safe-area-inset-right));--u:max(3vh,env(safe-area-inset-bottom));--x:max(var(--r),min(90px,100vw - 656px - var(--l)))}
 .erg .res>nav{position:sticky;z-index:1;bottom:calc(-1*var(--u));margin-bottom:calc(-1*var(--u));padding:16px 0 max(8px,env(safe-area-inset-bottom));flex-wrap:nowrap;gap:7px;margin-top:-6px}
@@ -255,3 +255,15 @@ h2{font-style:italic;letter-spacing:.01em;background:var(--silber);-webkit-backg
 /* Siegestanz: Hinweis klein am unteren Rand, damit er die Figur nicht verdeckt */
 #hud.cere.tz #sub{bottom:max(2.2vh,env(safe-area-inset-bottom));font-size:clamp(12px,2.2vh,16px);opacity:.75}
 .reg{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}.reg input:disabled{opacity:.35}.hst{flex-wrap:wrap;gap:8px;max-width:620px}.hst .b.s{min-width:0}
+/* Zu zweit */
+.zn{display:flex;align-items:center;gap:10px;font-weight:700;margin:0 0 12px;flex-wrap:wrap}.zn input{width:min(220px,60vw)}
+.qw{flex:none;display:grid;place-items:center;height:min(84vh,46vw,640px);width:min(84vh,46vw,640px);border-radius:12px;background:#ffffff14}.qw .qr.gross{height:100%;width:100%}.qk.zq{align-items:center}
+.zs{margin:0 0 10px;padding-left:1.3em;line-height:1.35}.zs li+li{margin-top:5px}
+.zv{border-radius:10px;overflow:hidden;background:#000;width:min(100%,250px);aspect-ratio:16/10}.zv video{width:100%;height:100%;object-fit:cover;display:block}.zv.gr{flex:none;width:auto;height:min(80vh,40vw,560px);aspect-ratio:4/3}
+.zq nav{margin-top:8px}.ztr{display:flex;flex-direction:column;justify-content:space-between}.ztr .two{min-height:0}.ztr .bot{align-self:center;width:min(100%,620px)}.ztr .row{align-items:center}.zt .card{text-align:center}.zt .card b{font-size:1.2em}
+@media (max-height:480px){.zn{margin-bottom:8px}.zn input{padding:6px 9px}.zq h2{margin-bottom:4px}.zs{font-size:14px;margin-bottom:7px}.zv{width:min(100%,190px)}.zv.gr{width:auto}.zq .note{margin:4px 0;font-size:13px}.zq p{font-size:14.5px}}
+@media (max-aspect-ratio:1/1){.qw{height:auto;width:min(80vw,45vh);aspect-ratio:1}}
+/* Hauptmenü am Handy: letzte Reihe mit drei Knöpfen, damit alles ohne Rollen passt */
+@media (max-height:480px){.menu.g2 nav{grid-template-columns:repeat(6,minmax(0,1fr))}.menu.g2 nav .b:not(.we){grid-column:span 3}.menu.g2 nav .b:not(.we):nth-child(n+8){grid-column:span 2}.menu.g2 nav .b[data-a="vb"]{grid-column:1/-1}}
+@media (max-height:480px) and (max-width:700px){.menu.g2 nav .b:nth-child(n+8):not([data-a="vb"]){font-size:13px;justify-content:center;padding:0 4px}.menu.g2 nav .b:nth-child(n+8):not([data-a="vb"]) .ic{display:none}}
+@media (max-height:480px){.menu.g2 nav .b:not(.we):nth-child(n+8):not([data-a="vb"]){font-size:14px;gap:7px;padding-left:9px;padding-right:4px}}@media (max-height:480px) and (max-width:700px){.menu.g2 nav .b:not(.we):nth-child(n+8):not([data-a="vb"]){font-size:12.5px;padding:0 3px}.menu.g2 nav .b[data-a="vm"]{font-size:12.5px;gap:6px;padding-left:8px;padding-right:2px}}

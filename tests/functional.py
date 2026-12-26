@@ -41,6 +41,7 @@ with sync_playwright() as p:
     pg.wait_for_timeout(300);pk=0
     for s in['S.body(.9)','S.body(.9,"ap")','S.body(.9,"dollyo")','S.body(.95,"dwit")','S.body(.4,"jirugi")','S.head(1,"naeryo")','S.head(1,"huryeo")','S.landen()','S.head(.9)','S.block()','S.whoosh(.5)','S.kihap(false,.8)','S.kihap(true,.8)','S.fall()','S.gong()','S.buzzer()','S.step()','S.point(3)','S.ooh(1)']:
         m=pg.evaluate("async s=>{const {S}=await import('/js/audio.js');new Function('S',s)(S);let m=0;for(let i=0;i<9;i++){await new Promise(r=>setTimeout(r,22));m=Math.max(m,peak())}return m}",s);pk=max(pk,m);chk(f'Ton {s} Pegel {m:.2f}',m>.02 and m<1.35)
+    pg.wait_for_timeout(1500) # Nachklang der lauten Töne abwarten, sonst zählt er mit
     for s in['S.stoff(1)','S.schnalzen(1)','S.atem(1)']:
         m=pg.evaluate("async s=>{const {S}=await import('/js/audio.js');new Function('S',s)(S);let m=0;for(let i=0;i<9;i++){await new Promise(r=>setTimeout(r,22));m=Math.max(m,peak())}return m}",s);chk(f'Leiser Ton {s} Pegel {m:.3f}',m<.6)
     pg.keyboard.press('Escape');chk('Esc = Pause',pg.evaluate('G.paused'));t=pg.evaluate('G.match.time');pg.evaluate(F,60);chk('Pause hält die Uhr an',pg.evaluate('G.match.time')==t);pg.keyboard.press('Escape');chk('Esc = weiter',not pg.evaluate('G.paused'))
