@@ -1,0 +1,10 @@
+// Abzeichen ohne Grafik: node tests/abzeichen.mjs
+import {ABZEICHEN,zaehle,kampf,pruefe,stand,anzahl} from '../js/abzeichen.js';import {LESSONS} from '../js/lektionen.js';import {TECH} from '../js/combat.js';
+let ok=0,bad=0;const chk=(n,c,x='')=>{c?ok++:bad++;console.log(c?'ok   ':'FEHLT',n,c?'':JSON.stringify(x))};const ids=L=>L.map(a=>a.id).join();
+chk('20 Abzeichen, jedes nur einmal, mit Text',ABZEICHEN.length===20&&new Set(ABZEICHEN.map(a=>a.id)).size===20&&new Set(ABZEICHEN.map(a=>a.name)).size===20&&ABZEICHEN.every(a=>a.text&&a.need>0));
+chk('Neuer Spielstand: keins, auch ohne Daten kein Fehler',pruefe({}).length===0&&anzahl({})===0&&stand({}).every(a=>!a.da&&a.hab===0));
+{const c={kar:{siege:12,niederlagen:14,tritte:{dollyoH:20,huryeo:6,dwit:3}},tour:{belt:2},lek:Object.fromEntries(LESSONS.map(l=>[l.id,1]))};const n=ids(pruefe(c,'2026-12-26'));chk('Bisherige Erfolge zählen mit',n==='sieg1,sieg10,dabei,kopf,gelb,lek',n);chk('Nicht doppelt',pruefe(c).length===0&&anzahl(c)===6);chk('Fortschritt',stand(c).find(a=>a.id==='dreh').hab===9&&stand(c).find(a=>a.id==='schwarz').hab===2);c.tour={belt:0,black:true};pruefe(c);c.tour={belt:0};chk('Verdientes bleibt',stand(c).find(a=>a.id==='schwarz').da)}
+{const c={};kampf(c,[{w:1,score:[2,6],why:'Nach Punkten'},{w:0,score:[17,2],why:'Punktabstand'},{w:0,score:[4,0],why:'Nach Punkten'}],true);chk('Kampf: Wende, Abstand, zu null',ids(pruefe(c))==='weste,abstand,wende',c);const d={};kampf(d,[{w:1,score:[0,0],why:''},{w:1,score:[0,4],why:''}],false);chk('Niederlage gibt keins davon',pruefe(d).length===0,d)}
+{const c={};zaehle(c,'brett',99);chk('Kurz davor',pruefe(c).length===0);zaehle(c,'brett');zaehle(c,'brett',0);zaehle(c,'brett',NaN);chk('Genau erreicht',ids(pruefe(c))==='brett'&&c.abz.z.brett===100,c)}
+chk('Gezählte Tritte gibt es',['dollyoH','naeryo','huryeo','dwit'].every(k=>TECH[k]));chk('Zahl der Lektionen stimmt',LESSONS.length===ABZEICHEN.find(a=>a.id==='lek').need);
+console.log(ok,'ok,',bad,'fehlen');process.exit(bad?1:0);

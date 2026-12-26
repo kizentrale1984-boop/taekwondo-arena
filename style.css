@@ -219,3 +219,21 @@ h2{font-style:italic;letter-spacing:.01em;background:var(--silber);-webkit-backg
 @media (max-height:480px){.mstn .opt{padding:4px 0}.mstn .seg button{padding:5px 12px;min-height:34px;font-size:14px}.mstn .note{font-size:12.5px}.held .mr{font-size:12px}}
 @media (max-aspect-ratio:1/1){.held .menu{max-width:none!important;justify-content:flex-end}.scr.dark.held{background:linear-gradient(#04102e00 0,#071a49d8 45%,#04102ef7)}}
 .menu.g2 nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* Pratzentraining */
+.lv.zwei{grid-template-columns:1fr 1fr;max-width:620px}.b[data-a="pr"]{display:flex;align-items:center;gap:12px;border-left-color:var(--gold)}
+#br .bz{height:clamp(12px,2.4vh,18px);border-radius:8px;background:#030b22c0;border:2px solid #ffffff50;overflow:hidden}#br .bz i{display:block;height:100%;background:linear-gradient(90deg,#2fbf6c,#a8f0b8);transform-origin:left}#br .bz i.low{background:#ff7a3c}#br.pr .bn small{color:var(--gold);font-weight:700}
+@media (max-height:480px){.scr.tour>.row .b{min-width:170px}}
+#br.pr .bn{flex-direction:column;align-items:center;gap:1px}#br.pr .bn small{font-size:clamp(11.5px,2vh,16px)}
+#hud.bruch .toast{top:max(15%,52px)}
+/* Abzeichen */
+.az0{--p:0%;width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;font-style:normal;position:relative;background:conic-gradient(var(--gold) var(--p),#ffffff24 0)}.az0::before{content:"";position:absolute;inset:3px;border-radius:50%;background:#0b1d4e}.az0 .ic{position:relative;width:22px;height:22px;opacity:.55}.az0.da{background:linear-gradient(135deg,#ffe690,#d29411)}.az0.da::before{background:linear-gradient(135deg,#ffcf5a,#c98c12)}.az0.da .ic{opacity:1;color:#2a1c02}
+.kopf{display:flex;align-items:center;justify-content:space-between;gap:10px}.abk{flex:none;display:flex;align-items:center;gap:10px;text-align:left;font-size:clamp(12px,1.7vh,15px);color:#cfe0ff;padding:6px 14px 6px 6px;border-radius:40px;background:#0d2560b8;border:1px solid var(--rand)}.abk:hover,.abk:focus-visible{border-color:var(--gold);outline:0}.abk b{display:block;color:var(--gold);font-size:1.15em}
+.abg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;max-width:1100px}.abg>div{display:flex;gap:12px;align-items:center;background:#0d2560b8;border:1px solid var(--rand);border-radius:10px;padding:9px 12px}.abg>div.da{border-color:#ffcf5a80;background:linear-gradient(90deg,#ffcf5a22,#0d2560b8)}.abg b{display:block;font-size:16px}.abg .da b{color:var(--gold)}.abg small{display:block;color:var(--dim);font-size:13px;line-height:1.25}.abg u{text-decoration:none;color:#fff;white-space:nowrap}
+.abn{display:flex;flex-wrap:wrap;gap:6px 18px}.abn span{display:flex;align-items:center;gap:8px}.abn b{color:var(--gold)}.abn .az0{width:30px;height:30px}.abn .ic{width:16px;height:16px}
+.abm{position:fixed;z-index:9;right:max(12px,env(safe-area-inset-right));top:max(64px,18%);display:flex;align-items:center;gap:11px;padding:7px 20px 7px 8px;border-radius:40px;background:linear-gradient(90deg,#123a94f2,#0a1f55f2);border:1px solid var(--gold);box-shadow:0 10px 34px #000a;pointer-events:none;color:#cfe0ff;font-size:13px;animation:abm 3.2s both}.abm b{display:block;color:var(--gold);font-size:18px}@keyframes abm{0%{opacity:0;transform:translateX(60px)}9%,88%{opacity:1;transform:none}100%{opacity:0;transform:translateX(30px)}}
+@media (max-height:480px){.az0{width:34px;height:34px}.az0 .ic{width:17px;height:17px}.abk{gap:7px;padding:4px 11px 4px 4px;font-size:11.5px}.abg{grid-template-columns:repeat(auto-fill,minmax(212px,1fr));gap:6px}.abg>div{padding:5px 9px;gap:9px}.abg b{font-size:13.5px}.abg small{font-size:11.5px}.abm{font-size:11px;padding:4px 14px 4px 5px}.abm b{font-size:14px}}
+@media (prefers-reduced-motion:reduce){.abm{animation:none}}
+@media (min-height:481px){.menu.g2{max-width:580px}.menu.g2 nav .b:not(.we){font-size:clamp(15px,2.3vh,18.5px);padding-left:16px;padding-right:10px}}
+.menu h1.kt small{white-space:nowrap}
+@media (min-height:481px){.menu.g2{max-width:clamp(580px,72vh,720px)}}
+@media (max-height:480px){.menu.g2 nav .b[data-a="vm"]{padding-top:2px;padding-bottom:2px;line-height:1.1}.menu.g2 nav .b[data-a="vm"] small{font-size:10.5px;line-height:1}}

@@ -34,7 +34,9 @@ Linker Stick bewegen, LT blocken, RB ausweichen, LB Finte. A Dollyo, B Dollyo zu
 - **Freier Kampf:** Leicht, Mittel oder Schwer gegen den selbst eingestellten Gegner.
 - **Vereinsmeisterschaft:** 2 bis 8 Personen spielen nacheinander an einem Gerät, gut für Vereinsfeste. Disziplin: Bruchtest (45 Sekunden je Person) oder Kampf (derselbe Gegner für alle, Stufe wählbar). Alle bekommen dieselben Tritte. Es gibt Zwischenstand, Stechen bei Gleichstand auf den Plätzen 1 bis 3 (höchstens zwei, danach geteilter Platz) und Siegerehrung. Fehlt jemand, geht es ohne ihn weiter. Eine unterbrochene Meisterschaft lässt sich fortsetzen. Namen bleiben im Browser und lassen sich löschen. Eigene Gürtel, Sterne, Rekorde und das eigene Gesicht bleiben davon unberührt.
 - **Bruchtest:** Bretter zertreten. Ein Zeiger läuft hin und her, der gefragte Tritt muss im grünen Feld kommen. Drei Stufen: „Ein Brett“, „Mehrere Bretter“ (bis fünf auf einmal), „Serie auf Zeit“ (45 Sekunden), mit Medaillen und Rekord. Kampfregeln und Gegner bleiben davon unberührt.
+- **Pratzentraining** (unter „Training“): Der Trainer hält die Pratze an den Bauch, zum Kopf oder waagerecht, und du wählst schnell den passenden Tritt. „Mit Hilfe“ leuchten die richtigen Knöpfe (20 Pratzen), „Auf Tempo“ wird es immer schneller und endet nach drei Fehlern. Schwere Tritte bringen mehr Punkte, schnelle Antworten einen extra. Medaillen und Rekord.
 - **Training mit Trainer:** neun kurze Lektionen, von Abstand bis Kombinationen. Dazu freies Training.
+- **Abzeichen:** 20 Ziele zum Sammeln, zum Beispiel „Eiserne Deckung“ für 10 perfekte Blocks (Knopf oben im Hauptmenü). Bisherige Siege, Treffer und Gürtel zählen mit. Sie geben keine Vorteile, die Vereinsmeisterschaft zählt nicht dazu.
 - **Dein Kämpfer:** Siege im Turnier bringen Punkte für Tempo, Ausdauer und Technik. Die Werte gelten nur im Turnier. Nach einem Turniersieg folgt die Titelverteidigung gegen stärkere Gegner.
 - **Gegner mit Gedächtnis:** Jeder Turniergegner merkt sich deine häufigsten Tritte und hat eine eigene Schwäche oder Stärke. Der Tipp dazu steht im Turnierplan.
 - **Aufgaben:** Jeder Kampf hat drei kleine Aufgaben. Gelöste Aufgaben bringen bei einem Sieg Sterne. 6, 14 und 24 Sterne öffnen neue Hallen (Freier Kampf, „Halle“).
@@ -92,6 +94,8 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - `js/combat.js` Kampfregeln, `js/ai.js` Gegner (beides ohne Grafik, testbar mit Node)
 - `js/meister.js` Vereinsmeisterschaft: Reihenfolge, Wertung, Stechen (ohne Grafik), `js/meisterseiten.js` deren Menüseiten, Ablauf in `js/main.js` (`G.mst…`, `G.gast` ersetzt beide Figuren)
 - `js/bruch.js` Ablauf, Wertung und Stufen des Bruchtests (ohne Grafik), `js/bretter.js` Ständer, brechende Bretter, Splitter
+- `js/pratze.js` Ablauf, Wertung und Stufen des Pratzentrainings (ohne Grafik), `js/pratzen.js` Pratze und Haltung des Trainers. Er übernimmt die Figur des Gegners (`G.trainer` in `js/main.js`), seine Hand folgt dem Griff (`halte` in `js/rig.js`)
+- `js/abzeichen.js` Liste und Zählung der Abzeichen (ohne Grafik), Meldung und Übersicht in `js/ui.js` (`abz…`)
 - `js/teilen.js` malt das Ergebnisbild, `G.foto` in `js/main.js` zeichnet die Figur dafür
 - `js/turnier.js` Gegner, Gürtel, Aufgaben, Hallen
 - `data/verein.webp` Logo der TG Nettetal, mit Zustimmung des Vereins verwendet. Es gehört dem Verein und ist nicht frei nutzbar. `VEREIN` in `js/arena.js` leeren schaltet Logo und Namen in der Halle ab
@@ -147,6 +151,8 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - `node tests/gesicht.mjs` Lage und Form beim Gesichtsscan, `python3 tests/scan.py` Scan mit nachgestellter Kamera (Bilder der eigenen Modellköpfe)
 - `node tests/meister.mjs` und `python3 tests/meister.py` Vereinsmeisterschaft: Wertung, Ablauf, eigener Spielstand bleibt gleich
 - `node tests/bruch.mjs` Bruchtest: Wertung und Schwierigkeit, `python3 tests/bruch.py` im Browser
+- `node tests/pratze.mjs` und `python3 tests/pratze.py` Pratzentraining: Wertung, Schwierigkeit, Fuß trifft die Pratze
+- `node tests/abzeichen.mjs` und `python3 tests/abzeichen.py` Abzeichen: Zählung, Meldung, Übersicht
 - `python3 tests/teilen.py` Ergebnis teilen
 - `python3 tests/oberflaeche.py` Schrägschrift ganz, Bildraten-Anzeige verdeckt nichts, Ergebnis-Knöpfe am Handy
 - `python3 tests/laden.py` erster Start, gepackte Dateien, Ausweichwege
@@ -197,3 +203,4 @@ Verlauf der Verbesserungen: siehe `PROTOKOLL.md`.
 7. Handy: „Kämpfer & Gesichter“, „Gesicht scannen“. Kommt die Frage nach der Kamera, löst der Scan dreimal aus, sieht der Kopf dir ähnlich?
 8. Handy: „Zum Startbildschirm hinzufügen“, Flugmodus an, Spiel starten.
 9. Handy: „Vereinsmeisterschaft“ mit zwei Namen, Bruchtest. Ist klar, wer dran ist? Kommt am Ende die Siegerehrung mit Konfetti?
+10. Handy: „Training“, „Pratzentraining“, erst „Mit Hilfe“, dann „Auf Tempo“. Erkennst du die Lage der Pratze schnell genug? Passt das Tempo?

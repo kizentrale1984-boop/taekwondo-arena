@@ -1,0 +1,17 @@
+// Pratzentraining ohne Grafik: node tests/pratze.mjs. Ablauf, Wertung und ob die Medaillen zu verschieden schnellen Spielern passen
+import {Pratze,LAGEN,STUFEN,ZIELE,merke} from '../js/pratze.js';import {TECH,TECHS} from '../js/combat.js';
+let ok=0,bad=0;const chk=(n,c,x='')=>{c?ok++:bad++;console.log(c?'ok   ':'FEHLT',n,c?'':JSON.stringify(x))};
+let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647,norm=()=>Math.sqrt(-2*Math.log(r()+1e-9))*Math.cos(6.283*r());
+// rt: mittlere Zeit bis zum Drücken in s, irr: Anteil falscher Tritte, mutig: wählt den Tritt mit den meisten Punkten
+function spiel(st,rt,irr,mutig){const b=new Pratze(st,r);let f=null,plan=null,t=0;while(b.z!=='ende'&&t++<60*600){if(f&&++f.t>=f.dur)f=null;
+    if(b.z==='ziel'){plan??=Math.max(.3,rt+norm()*rt*.22);if(b.t>=plan){plan=null;const L=LAGEN[b.lage].tech,k=r()<irr?TECHS.find(t=>!L.includes(t)):mutig?L.at(-1):L[0];if(b.tritt(k)){const T=TECH[k];f={t:0,w:T.w,dur:T.w+T.a+T.r}}}}else plan=null;
+    if(f&&b.z==='tritt'&&f.t>f.w)b.treffer();b.step(1/60,!f);b.ereignisse()}b.dauer=t/60;return b}
+const M=(st,rt,irr,mutig,n=250)=>{const o={n:0,punkte:0,medaille:0,dauer:0,beste:0};for(let i=0;i<n;i++){const b=spiel(st,rt,irr,mutig);for(const k in o)o[k]+=b[k]/n}return o};
+const E={};for(const st in STUFEN)for(const[n,rt,irr,mu]of[['Kind',1.5,.12,false],['Anfänger',1.15,.07,false],['geübt',.8,.03,false],['stark',.62,.015,true]]){E[st+n]=M(st,rt,irr,mu);console.log(st.padEnd(7),n.padEnd(9),Object.entries(E[st+n]).map(([k,v])=>k+' '+v.toFixed(1)).join('  '))}
+chk('Mit Hilfe: Kinder bekommen meist eine Medaille',E.lernenKind.medaille>1,E.lernenKind);chk('Auf Tempo: Bronze für Anfänger erreichbar',E.tempoAnfänger.medaille>.6,E.tempoAnfänger);chk('Auf Tempo: Gold nur für Starke',E['tempogeübt'].medaille<2.6&&E.tempostark.medaille>2.3,[E['tempogeübt'],E.tempostark]);
+chk('Auch Starke kommen ans Ende (unter 4 Minuten)',E.tempostark.dauer<240,E.tempostark.dauer);chk('Ein Durchgang mit Hilfe dauert unter 2 Minuten',E.lernenKind.dauer<120,E.lernenKind.dauer);
+{const b=new Pratze('tempo',r);b.step(1.1);chk('Pratze kommt hoch',b.z==='ziel'&&b.ereignisse().map(e=>e.type).join()==='weg,ziel');const f=TECHS.find(t=>!b.passt(t)),g=TECHS.find(t=>b.passt(t));chk('Falscher Tritt kostet einen Versuch',b.tritt(f)===null&&b.leben===2&&b.z==='danach'&&b.ereignisse()[0].type==='falsch');b.step(1);b.step(.4);chk('Danach die nächste Pratze',b.z==='ziel'&&b.i===2);const h=TECHS.find(t=>b.passt(t));b.tritt(h);b.treffer();chk('Schneller Treffer bringt einen Punkt extra',b.n===1&&b.punkte===TECH[h].pts+1&&b.serie===1);b.step(.2);b.step(.3);b.step(9);chk('Zu spät kostet einen Versuch',b.leben===1&&b.serie===0&&b.ereignisse().some(e=>e.type==='spaet'));b.step(1);b.step(.3);b.step(9);b.step(1);chk('Nach drei Fehlern ist Schluss',b.z==='ende'&&b.fehler===3)}
+chk('Jeder Kopf- und Körpertritt kommt vor, die Faust nicht',TECHS.filter(t=>!Object.values(LAGEN).some(l=>l.tech.includes(t))).join()==='jirugi');
+{const b=new Pratze('lernen',r),z={};let v=[],drei=false;for(let i=0;i<400;i++){b.neu();z[b.lage]=(z[b.lage]||0)+1;v.push(b.lage);if(v.length>2&&v.at(-1)===v.at(-2)&&v.at(-2)===v.at(-3))drei=true}chk('Alle Lagen, nie dreimal dieselbe',Object.keys(z).length===4&&!drei,z)}
+{const c={},b={stufe:'tempo',S:STUFEN.tempo,n:9,punkte:20,medaille:0,beste:4};chk('Rekord',merke(c,b)&&!merke(c,{...b,punkte:12})&&merke(c,{...b,punkte:30})&&c.pratze.tempo.p===30)}
+console.log(ok,'ok,',bad,'fehlen');process.exit(bad?1:0);
