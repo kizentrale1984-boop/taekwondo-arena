@@ -1,6 +1,6 @@
 # Woher die Geräusche stammen
 
-Alle Aufnahmen bis auf die Trommel und die ausgesuchten Klänge (nächste zwei Abschnitte) sind mit CC0 freigegeben (gemeinfrei, keine Namensnennung nötig). Ich nenne sie trotzdem.
+Alle Aufnahmen bis auf die Trommel, die ausgesuchten Klänge und den Tritt auf die Weste (eigene Abschnitte) sind mit CC0 freigegeben (gemeinfrei, keine Namensnennung nötig). Ich nenne sie trotzdem.
 Gemischt mit `tools/klang/mischen.py`.
 
 | Klang | Aufnahme | Urheber |
@@ -39,6 +39,15 @@ Vom Besitzer des Spiels ausgesucht, den Dateinamen nach von [Pixabay](https://pi
 ## Neue Kampfschreie der Männer (`klang_kurz`, `klang_lang`)
 
 Gemischt mit `tools/klang/schrei.py` aus [Male Grunt/Yelling sounds](https://opengameart.org/content/male-gruntyelling-sounds) von HaelDB (CC0). Bezogen über die Kopie [zuujis-cc0/opengameart-sound-effect-11](https://github.com/zuujis-cc0/opengameart-sound-effect-11).
+
+## Tritt auf die Weste (`klang_echt`)
+
+Gemischt mit `tools/klang/weste.py`, nur aus echten Aufnahmen, bezogen über die Kopie [zuujis-cc0/opengameart-sound-effect-12](https://github.com/zuujis-cc0/opengameart-sound-effect-12):
+
+| Klang | Aufnahme | Urheber und Lizenz |
+| --- | --- | --- |
+| Klatschen und Fülle | 40 wet towel club/pound/hit/attack sounds, [OpenGameArt](https://opengameart.org) | Iwan Gabovitch (qubodup), laut beiliegender Datei wahlweise MIT, ZLIB oder newBSD. Hier genutzt unter ZLIB |
+| Druck | [37 hits/punches](https://opengameart.org/content/37-hitspunches) | Independent.nu / Ljudbank, CC0 |
 
 ## Bretter im Bruchtest (`klang_bruch`)
 

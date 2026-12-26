@@ -52,7 +52,7 @@ Linker Stick bewegen, LT blocken, RB ausweichen, LB Finte. A Dollyo, B Dollyo zu
 - **Serie und Endspurt:** Ab drei Treffern ohne Gegentreffer erscheint die Serie. In den letzten 10 Sekunden glüht der Rand. Beides ist nur Anzeige und ändert keine Regel.
 - **Dein Trainer:** Nach dem Kampf steht dort, was nicht geklappt hat, mit einem Knopf zur passenden Lektion.
 - **Ergebnis teilen:** Nach einem Sieg oder einer Medaille entsteht ein Bild mit deiner Figur, dem Ergebnis und dem Vereinslogo, zum Teilen oder Speichern. Es wird auf dem Gerät gemalt und nirgends hochgeladen. Eigenes Gesicht und Name kommen nur nach Rückfrage mit aufs Bild.
-- **Hörprobe:** Einstellungen, „Klänge vergleichen“. Alte und neue Klänge anhören und auswählen. Voreingestellt: Treffer, Sturz, Schmerz- und Siegesschrei Mann, Gong und Signalton sowie Menümusik „Neu“ (von Hand ausgesucht, `ton/klang_eigen.mp3` und `ton/menue_neu.mp3`, gebaut mit `tools/klang/eigen.py`), Luftzug „Neu“, Kampfschrei Mann „Kurz“, Vorspann mit Ton (`STD` in `js/hoerprobe.js`, für den Vorspann auch in `js/vorspann.js`). Die Wahl gilt nur auf diesem Gerät.
+- **Hörprobe:** Einstellungen, „Klänge vergleichen“. Alte und neue Klänge anhören und auswählen. Voreingestellt: Tritt auf die Weste aus echten Aufnahmen (`ton/klang_echt.mp3`, gebaut mit `tools/klang/weste.py`), Faust, Block, Sturz, Schmerz- und Siegesschrei Mann, Gong und Signalton sowie Menümusik „Neu“ (von Hand ausgesucht, `ton/klang_eigen.mp3` und `ton/menue_neu.mp3`, gebaut mit `tools/klang/eigen.py`), Luftzug „Neu“, Kampfschrei Mann „Kurz“, Vorspann mit Ton (`STD` in `js/hoerprobe.js`, für den Vorspann auch in `js/vorspann.js`). Die Wahl gilt nur auf diesem Gerät.
 - **Vollbild:** Knopf im Menü und in der Pause, oder F11.
 
 Der Spielstand liegt nur im Browser. Wer die Browserdaten löscht, löscht auch Gürtel und Sterne.
@@ -169,15 +169,15 @@ Es gibt „Sehr niedrig“, „Niedrig“, „Mittel“, „Hoch“ und „Ultra
 - Prüfen: `FEIN=1 node tests/motion.mjs 8`
 
 ## Bekannte Schwächen
-- „Sehr niedrig“ ist nur nachgestellt geprüft, noch nicht auf einem schwachen Handy.
+- „Sehr niedrig“ läuft auf einem Samsung A14 (Rückmeldung vom 26.12.2026). Andere schwache Handys sind nicht geprüft.
 - Einstellungen, „Bildrate anzeigen“: Bilder pro Sekunde in der Ecke, auch im Kampf („min“ ist der langsamste Moment der letzten 5 Sekunden). „Grafik messen“ lässt rund 30 Sekunden lang je einen Grafikschritt weg und zeigt, welcher das Gerät bremst. Auf „Ultra“ prüft sie zusätzlich 130 und 160 % Auflösung, um freie Leistung zu erkennen. Die Anzeige in der Ecke nennt auch die gerade benutzte Auflösung.
 - „Hoch“ rechnet am Handy sparsamer als am PC (kleinere Zwischenbilder, Spiegelbild nur jedes zweite Bild, Kanten 2-fach statt 4-fach geglättet). Ruckelt es länger, sinkt die Auflösung auf höchstens 85 %. Gemessen auf einem Adreno 660: vorher 28, nach dem ersten Schritt 47 Bilder/s.
 - „Ultra“, Gamepad, Vibration und Ansager wurden nur nachgestellt geprüft, nicht mit echter Grafikkarte, echtem Gamepad oder mit Ohren.
 - Der Ansager nutzt nur Stimmen, die auf dem Gerät liegen. Gibt es dort keine deutsche Stimme, bleibt er stumm.
-- Ein einziges Frontfoto zeigt keine Kopfseiten, Ohren oder Nasentiefe. Im vollen Profil ist die Ähnlichkeit nur ungefähr, besser mit dem Gesichtsscan. Ohren, Hinterkopf und Haare bleiben auch dort vom Modell. Der Scan wurde nur mit den eigenen Modellköpfen geprüft, nicht mit echten Gesichtern. Ein Lächeln auf dem Foto bleibt im Gesicht stehen, darum am besten mit geschlossenem Mund fotografieren.
+- Ein einziges Frontfoto zeigt keine Kopfseiten, Ohren oder Nasentiefe. Im vollen Profil ist die Ähnlichkeit nur ungefähr, besser mit dem Gesichtsscan. Ohren, Hinterkopf und Haare bleiben auch dort vom Modell. Der Scan ist automatisch nur mit den eigenen Modellköpfen geprüft, dazu einmal mit einem echten Gesicht (passt, 26.12.2026). Ein Lächeln auf dem Foto bleibt im Gesicht stehen, darum am besten mit geschlossenem Mund fotografieren.
 - Bei Dwit Chagi, Dwit Huryeo Chagi und Naeryo Chagi ist die Bewegung der Beine gezeichnet. Rumpf, Höhe und Arme kommen zu einem kleineren Teil aus echten Aufnahmen ähnlicher Tritte, denn passende freie Aufnahmen dieser Tritte gab es nicht.
 - Arme, Beine und Stoff können sich in engen Situationen kurz durchdringen. Beine nur noch selten (rund 0,1 % der Kampfbilder), meist wenn beide gleichzeitig treten.
-- Die Geräusche wurden beim Bauen nur gemessen (Pegel, Aufbau). Nach der Hörprobe vom 24.12.2026 sind Frauenschrei, Publikum und Kampfmusik nur „geht so“ (Gong und Signalton wurden am 25.12.2026 ausgetauscht), die neuen Männerschreie hat noch niemand angehört.
+- Die Geräusche wurden beim Bauen nur gemessen (Pegel, Aufbau). Nach der Hörprobe vom 24.12.2026 sind Frauenschrei, Publikum und Kampfmusik nur „geht so“ (Gong und Signalton wurden am 25.12.2026 ausgetauscht), die neuen Männerschreie hat noch niemand angehört. Auch der neue Tritt auf die Weste (26.12.2026) ist nur gemessen, nicht gehört.
 - Der Ton zum Vorspann spielt nur, wenn der Browser Ton vor dem ersten Tippen erlaubt. Beim ersten Besuch bleibt er meist stumm.
 - Halle, Publikum und Spiegelungen sind auf echten Grafikkarten und Handys noch nicht getestet. Ruckelt es, senkt „Auto“ zuerst die Auflösung, dann die Effekte. Bis zum Menü lädt das Handy beim ersten Start etwa 4,7 MB (vorher 8,4), auf Grafik „Hoch“ etwa 9,7 MB (vorher 16,9), danach folgen rund 2 bis 3 MB im Hintergrund.
 - Gam-jeom gibt es nur für das Verlassen der Matte und für Passivität, nicht für alle Regelverstöße.

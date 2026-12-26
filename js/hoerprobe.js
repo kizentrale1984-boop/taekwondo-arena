@@ -6,7 +6,7 @@ export const STD={treffer:'neu',luft:'neu',matte:'neu',schrei:'kurz',schmerz:'ne
 const NOTE={gut:'Gut',gehtso:'Geht so',schlecht:'Schlecht'};let lauf=[];const spaeter=(f,ms)=>lauf.push(setTimeout(f,ms)),stopp=()=>{lauf.forEach(clearTimeout);lauf=[]};
 // je Gruppe: Titel, Erklärung, Auswahl, Beispiel
 export const GRUPPEN=[
- {k:'treffer',t:'Treffer und Blocks',d:'Körper, Kopf, Faust, dann ein Block. Neu = Wuchtig mit neuer Faust und neuem Block',w:['alt','knackig','wuchtig','neu'],spiel(){at(0);S.body(.75,'dollyo');S.wucht(.5);spaeter(()=>{S.head(.85,'dollyo');S.wucht(.7)},750);spaeter(()=>{S.body(.95,'dwit');S.wucht(.8)},1500);spaeter(()=>S.body(.52,'jirugi'),2250);spaeter(()=>S.block(),3000)}},
+ {k:'treffer',t:'Treffer und Blocks',d:'Körper, Kopf, Faust, dann ein Block. Neu = Wuchtig mit neuem Tritt auf die Weste, neuer Faust und neuem Block',w:['alt','knackig','wuchtig','neu'],spiel(){at(0);S.body(.75,'dollyo');S.wucht(.5);spaeter(()=>{S.head(.85,'dollyo');S.wucht(.7)},750);spaeter(()=>{S.body(.95,'dwit');S.wucht(.8)},1500);spaeter(()=>S.body(.52,'jirugi'),2250);spaeter(()=>S.block(),3000)}},
  {k:'luft',t:'Luftzug beim Treten',d:'Zwei schnelle Tritte, ein schwerer',w:['alt','neu'],spiel(){at(0);S.whoosh(.4);spaeter(()=>S.whoosh(.5),550);spaeter(()=>S.whoosh(.95),1150)}},
  {k:'matte',t:'Schritte und Sturz',d:'Aufsetzen, Schritte, dann ein Sturz',w:['alt','knackig','wuchtig','neu'],spiel(){at(0);S.landen();for(let i=0;i<4;i++)spaeter(()=>S.step(),450+i*260);spaeter(()=>S.fall(),1800)}},
  {k:'schrei',t:'Kampfschrei Mann',d:'Drei Stimmen. Kurz = Hap!, Lang = Yaaa!',w:['alt','kurz','lang'],spiel(){at(0);for(let i=0;i<3;i++)spaeter(()=>S.kihap(false,.8,i),i*900)}},
