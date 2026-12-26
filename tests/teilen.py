@@ -7,7 +7,7 @@ def chk(n,b,x=''):
     if b:ok+=1
     else:fehl+=1
     print('ok   ' if b else 'FEHLT',n,'' if b else x)
-SIEG="()=>{const m=G.match;m.f[0].rounds=2;m.log=[{round:1,w:0,score:[9,4],why:'Nach Punkten'},{round:2,w:0,score:[17,2],why:'Punktabstand'}];m.winner=m.roundWinner=0;m.f[0].x=-1;m.f[1].x=1;G.show=['win','lose'];G.showT=[1,1];m.set('matchEnd');for(let i=0;i<30;i++)G.frame(1/60);G.draw()}"
+SIEG="()=>{G.cfg.tanz=false;const m=G.match;m.f[0].rounds=2;m.log=[{round:1,w:0,score:[9,4],why:'Nach Punkten'},{round:2,w:0,score:[17,2],why:'Punktabstand'}];m.winner=m.roundWinner=0;m.f[0].x=-1;m.f[1].x=1;G.show=['win','lose'];G.showT=[1,1];m.set('matchEnd');for(let i=0;i<30;i++)G.frame(1/60);G.draw()}"
 HOL="async()=>{const r=await fetch(document.querySelector('.tl2 img').src).catch(()=>null);const i=document.querySelector('.tl2 img');await i.decode();const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const g=c.getContext('2d');g.drawImage(i,0,0);const d=g.getImageData(0,0,c.width,c.height).data;let s=0;for(let k=0;k<d.length;k+=4000)s+=d[k]+d[k+1]+d[k+2];return[c.width,c.height,s/(d.length/4000)/3,c.toDataURL('image/jpeg',.9)]}"
 def bild(pg,n):
     pg.wait_for_selector('.tl2 img',timeout=120000);r=pg.evaluate(HOL)
@@ -15,7 +15,7 @@ def bild(pg,n):
     return r
 with sync_playwright() as p:
     b,pg=open_page(p,f'index.html?test=1&q={Q}',900,506);netz=[];pg.on('request',lambda r:netz.append(r.url));pg.wait_for_function('window.G&&G.ready',timeout=240000)
-    pg.evaluate("()=>{window.geteilt=[];navigator.canShare=o=>!!o.files;navigator.share=async o=>{geteilt.push([o.files[0].name,o.files[0].size,o.text])}}")
+    pg.evaluate("()=>{G.cfg.tanz=false;window.geteilt=[];navigator.canShare=o=>!!o.files;navigator.share=async o=>{geteilt.push([o.files[0].name,o.files[0].size,o.text])}}")
     pg.click('[data-a="we"]');pg.wait_for_function("G.match&&G.opp",timeout=120000);pg.evaluate(SIEG);chk('Knopf nach dem Sieg',pg.locator('[data-a="te"]').count()==1);vor=pg.evaluate("[innerWidth,G.R.domElement.width,G.cam.fov,G.cam.aspect,G.figs[1].group.visible,JSON.stringify(G.cfg.tour)]")
     netz.clear();pg.click('[data-a="te"]');r=bild(pg,'sieg');chk('Bild 1080 × 1350, nicht leer',r[:2]==[1080,1350] and 15<r[2]<200,r[:3]);chk('Ohne eigenes Gesicht keine Rückfrage',True)
     chk('Spielbild danach wie vorher',pg.evaluate("[innerWidth,G.R.domElement.width,G.cam.fov,G.cam.aspect,G.figs[1].group.visible,JSON.stringify(G.cfg.tour)]")==vor);chk('Nichts geht ins Netz',all(u.startswith(('blob:','data:','http://127.0.0.1')) for u in netz) and pg.evaluate("geteilt.length")==0,netz)

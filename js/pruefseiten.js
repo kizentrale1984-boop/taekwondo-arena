@@ -1,0 +1,17 @@
+// Gürtelprüfung: die Menüseiten. Logik in js/pruefung.js, Ablauf im Spiel in js/main.js (G.pruef…).
+import {TEILE,aufgabe,ziel} from './pruefung.js';
+import {BELTS,opponent} from './turnier.js';
+import {S,cheer} from './audio.js';
+const lob=(teil,e)=>teil===0?`${e.n} von ${e.von} Pratzen getroffen`:teil===1?(e.ok?`${e.n} Bretter zerbrochen`:'Die Bretter haben gehalten'):`${e.punkte[0]} : ${e.punkte[1]} Punkte`;
+const tipp=['Schau zuerst, wo die Pratze ist, und drück erst dann.','Warte ruhig, bis der Zeiger im grünen Feld ist. Du musst dich nicht beeilen.','Dein Partner ist beim nächsten Versuch etwas nachsichtiger.'];
+export const seiten=({UI,G:g,show,bel,rollt,full,abzZeile})=>{
+  const zumMenue=()=>g().quit(),schritte=(t,jetzt)=>`<ol class="prl">${TEILE.map((n,i)=>`<li class="${i<jetzt?'ok':i===jetzt?'on':''}"><i>${i<jetzt?'✓':i+1}</i><span><b>${n}</b><small>${i===2&&i===jetzt?`Gegen ${opponent(t.belt,1).name}. `:''}${aufgabe(t.belt,i)}</small></span></li>`).join('')}</ol>`;
+  return{
+  // Übersicht vor jedem Teil. e = Ergebnis des Teils, der gerade vorbei ist
+  pruef(e){const G=g(),t=G.cfg.tour,p=t.pruef;if(!p)return UI.tour();const b=BELTS[ziel(t)];UI.back=zumMenue;G.view='held';G.jubel=e?.ok?.01:0;
+    rollt(show(`<div class="scr dark held erg prf"><div class="menu res"><small class="pro">Gürtelprüfung ${bel(BELTS[t.belt])} → ${bel(b)} ${b.name}</small><h1>${e?(e.ok?'Bestanden!':'Noch nicht geschafft'):'Zeig, was du kannst'}</h1>${e?`<p class="md0"><b>${TEILE[e.teil]}:</b> ${lob(e.teil,e)}.${e.ok?'':` ${tipp[e.teil]}`}</p>`:p.v?'':'<p class="md0">Drei Teile, dann gehört der Gürtel dir. Was du bestanden hast, bleibt bestanden.</p>'}${schritte(t,p.teil)}${e?abzZeile():''}<nav><button class="b p" data-a="go">${e&&!e.ok?'Noch einmal versuchen':`${TEILE[p.teil]} starten`}</button><button class="b" data-a="b">Zum Menü${p.v?' (später weiter)':''}</button></nav></div></div>`,
+    {async go(v,k){k.disabled=true;S.ok();full();await G.pruefStart(()=>k.isConnected);if(k.isConnected)UI.close()},b:zumMenue}))},
+  // Geschafft: neuer Gürtel
+  pruefErg(r){const G=g(),t=G.cfg.tour,b=BELTS[r.belt],gold=s=>`<p style="color:var(--gold);font-weight:700">${s}</p>`;UI.back=zumMenue;G.view='held';G.jubel=.01;
+    rollt(show(`<div class="scr dark held erg sieg prf"><div class="menu res"><h1>Prüfung bestanden!</h1><div class="nb">${bel(b)}<div><small>Neuer Gürtel</small><b>${b.name}</b></div></div><p class="md0">${r.meister?'Du hast das ganze Turnier und alle sechs Prüfungen geschafft. Ab jetzt verteidigst du deinen Titel gegen stärkere Gegner.':'Pratzen, Bretter und Kampf: alles geschafft. Im nächsten Turnier werden die Gegner stärker.'}</p>${r.sterne?gold(`Mit Auszeichnung: alle drei Teile im ersten Anlauf. +${r.sterne} ★`):''}${r.anzug?.length?gold(`Neuer Anzug: ${r.anzug.join(', ')} (unter „Kämpfer &amp; Gesichter“)`):''}${r.unlock?.length?gold(`Neue Halle offen: ${r.unlock.join(', ')} (unter „Freier Kampf“)`):''}${abzZeile()}<nav><button class="b p" data-a="tu">Weiter im Turnier</button><button class="b" data-a="te">Urkunde teilen</button><button class="b" data-a="q">Zum Menü</button></nav></div></div>`,
+    {tu(){G.quit();UI.tour()},te(){UI.teilen({titel:'Bestanden!',zeile:`Gürtelprüfung: ${b.name}`,unter:r.sterne?'Mit Auszeichnung: Pratzen, Bretter und Kampf im ersten Anlauf':'Pratzen, Bretter und Kampf',medaille:r.sterne?3:0},()=>UI.pruefErg(r))},q:zumMenue}));if(!r.gezeigt){r.gezeigt=true;cheer(.8)}}}};

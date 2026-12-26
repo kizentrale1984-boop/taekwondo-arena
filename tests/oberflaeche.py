@@ -33,7 +33,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(args=["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist"]);c=b.new_context(viewport={'width':780,'height':360},bypass_csp=True,has_touch=True,is_mobile=True);U=f'http://127.0.0.1:{serve()}/index.html?test=1&q=0'
     pg=c.new_page();pg.route('**/js/main.js',lambda r:r.abort());pg.goto(U);pg.add_style_tag(content=FONT);pg.evaluate("document.fonts.load('italic 800 40px Probe')");pg.wait_for_timeout(300)
     f,n=ganz(pg,'.vt span','.v3');chk('Vorspann: kein Buchstabe abgeschnitten',n>800 and f==0,[f,n]);pg.close()
-    pg=c.new_page();pg.errs=[];pg.on('pageerror',lambda e:pg.errs.append(str(e)));pg.goto(U);pg.wait_for_function('window.G&&G.ready',timeout=240000);pg.evaluate("async()=>{window.UI=(await import('./js/ui.js')).UI;window.F=document.getElementById('fps');G.cfg.fps=true}")
+    pg=c.new_page();pg.errs=[];pg.on('pageerror',lambda e:pg.errs.append(str(e)));pg.goto(U);pg.wait_for_function('window.G&&G.ready',timeout=240000);pg.evaluate("async()=>{window.UI=(await import('./js/ui.js')).UI;window.F=document.getElementById('fps');G.cfg.fps=true;G.cfg.tanz=false}")
     warte=lambda:pg.evaluate("G.bilder(performance.now())") # im Test läuft die Bildschleife nicht von selbst
     def groesse(w,h):pg.set_viewport_size({'width':w,'height':h});pg.wait_for_timeout(150)
     pg.wait_for_function("!document.getElementById('load')",timeout=20000);st=pg.add_style_tag(content=FONT);pg.evaluate("document.fonts.load('italic 800 40px Probe')");pg.wait_for_timeout(300);f,n=ganz(pg,'.menu h1.kt,.menu h1.kt em','.menu h1.kt');chk('Menü-Titel ganz',n>800 and f==0,[f,n])

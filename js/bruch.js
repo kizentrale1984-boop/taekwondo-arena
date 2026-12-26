@@ -9,7 +9,7 @@ export const MEDAILLE=['','Bronze','Silber','Gold'];
 export const SERIE=[10,17,24];
 export class Bruch{
   // folge: feste Reihenfolge der Tritte (Vereinsmeisterschaft), damit alle dieselbe Aufgabe haben
-  constructor(stufe,r=Math.random,folge=null){this.stufe=stufe;this.plan0=folge;this.S=STUFEN[stufe];this.r=r;this.i=0;this.leben=this.S.leben??0;this.rest=this.S.zeit??0;this.n=0;this.perfekt=0;this.fehler=0;this.folge=0;this.beste=0;this.uhr=false;this.ev=[];this.neu(true)}
+  constructor(stufe,r=Math.random,folge=null){this.stufe=stufe;this.plan0=folge;this.S=stufe.pruef?stufe:STUFEN[stufe];this.r=r;this.i=0;this.leben=this.S.leben??0;this.rest=this.S.zeit??0;this.n=0;this.perfekt=0;this.fehler=0;this.folge=0;this.beste=0;this.uhr=false;this.ev=[];this.neu(true)}
   emit(type,d={}){this.ev.push({type,...d})}
   ereignisse(){const e=this.ev;this.ev=[];return e}
   neu(anders){const p=this.S.plan?.[this.i];if(anders){let t=p?.[0]||this.plan0?.[this.i];while(!t||(!p?.[0]&&!this.plan0&&t===this.tech))t=POOL[this.r()*POOL.length|0];this.tech=t}this.bretter=p?.[1]??1;this.feld=this.S.feld(this.i);this.tempo=this.S.tempo(this.i);this.x=(this.plan0?this.i%2:this.r()<.5)?-1:1;this.d=-this.x;this.zu('wechsel');this.emit('neu',{tech:this.tech,n:this.bretter})}

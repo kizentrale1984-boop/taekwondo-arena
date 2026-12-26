@@ -144,7 +144,7 @@ export class Rig{
     // Schiedsrichter und Betreuer: hängende Hände weiter außen, sonst stecken sie in der Jacke
     if(o.ref)for(const S of'LR'){const i=C[S+'hz'],y=this.tgt[C[S+'hy']],k=ss(-.30,-.46,y);this.tgt[i]*=1+.42*k;this.tgt[C[S+'hx']]+=.03*k}
     // Wird ein Tritt unterbrochen, behält das Bein seine Haltung und sinkt gleichmäßig zum Boden
-    if(!(A==='attack'||A==='feint'||A==='down'||A==='getup'))for(const b of[C.Rk,C.Lk])for(let i=b+1;i<=b+10;i++)this.tgt[i]=this.cur[i];
+    if(!(A==='attack'||A==='feint'||A==='down'||A==='getup'||o.show==='tanz'))for(const b of[C.Rk,C.Lk])for(let i=b+1;i<=b+10;i++)this.tgt[i]=this.cur[i];
     // Trägheit: Sprung zwischen zwei Haltungen weich ausklingen lassen
     if(key!==this.key){for(let i=0;i<NC;i++){let d=this.cur[i]-this.tgt[i];if(YAW.has(i))d=wrap(d);this.off[i]=d;const y=YAW.has(i),q=Math.abs(d);this.offV[i]=clamp(this.vel[i],-(q*7+(y?70:.35)),q*7+(y?70:.35))}
       // Steht das Bein am Boden, zählt seine alte Tritthaltung nicht mehr. Sonst schnellt der Fuß beim nächsten Tritt kurz nach oben
@@ -185,7 +185,7 @@ export class Rig{
     const qPel=lean(pux,puz,c[C.pyaw]+this.twist*.2+gang*4.5,Q()).premultiply(root),qCh=lean(cux,cuz,c[C.cyaw]-gang*3.5+this.twist+Math.sin(this.phase*.5)*2.2*bw2,Q()).premultiply(root);
     // --- Füße planen
     const hipH=R('hips').y;let pel=org(V(px,0,pz+this.gw.z));pel.y=hipH*(1)+(py+this.gw.y)*this.s;
-    const ideal=this.att?REST_FEET:o.show?mFEET[(o.side??1)<0?'R':'L']:null;const front=A==='attack'&&move?(flip&&this.p>1.6?(this.side0==='L'?'R':'L'):this.side0):f.front;const fs=ideal||mFEET[front];
+    const ideal=o.fuss||(this.att?REST_FEET:o.show?mFEET[(o.side??1)<0?'R':'L']:null);const front=A==='attack'&&move?(flip&&this.p>1.6?(this.side0==='L'?'R':'L'):this.side0):f.front;const fs=ideal||mFEET[front];
     const fe=this.fein&&this.weich,wf={};for(const S of'LR'){const F=this.feet[S],y0=F.yaw,i=fs[S],w=org(V((i[0]+this.rf[S][0])*this.s,0,(i[1]+this.rf[S][1])*this.s)),yaw=i[2]-f.face/D;const kw=c[C[S+'k']];const kicking=kw>.02;
       if(!F.init){F.x=w.x;F.z=w.z;F.yaw=yaw;F.init=true;F.step=null;F.lift=0}
       let ay=null;if((A==='attack'||A==='feint')&&!(S===this.kick&&move!==MOVES.jirugi))ay=c[C[S+'fy']]-f.face/D;if(A==='attack'&&this.tech==='jirugi')ay=c[C[S+'fy']]-f.face/D;
@@ -196,7 +196,7 @@ export class Rig{
         // Standfuß rutscht mit, wenn der Körper ihn wegzieht
         const hx=pel.x-F.x,hz=pel.z-F.z,hd=Math.hypot(hx,hz),mx=.30*this.s;if(hd>mx){const k=(hd-mx)/hd*Math.min(1,dt*22);F.x+=hx*k;F.z+=hz*k;F.lift=.012}else F.lift*=.8}
       else{const yd=Math.abs(wrap(yaw-F.yaw));if(ay!==null)F.yaw+=wrap(ay-F.yaw)*Math.min(1,dt*20);const turnOk=ay!==null?false:yd>32;const hop=A==='hop'||A==='side';
-        if((dd>(o.show?.05:.09)||turnOk)&&(!oth.step||oth.step.t>oth.step.d*(hop?.25:.62)||dd>.42)){F.step={x:F.x,z:F.z,y:F.yaw,t:0,d:hop?.19:o.show?.38:clamp(.235-dd*.14,.15,.23),h:Math.min(.085,.022+dd*.13)}}
+        if((dd>(o.show?.05:.09)||turnOk)&&(!oth.step||oth.step.t>oth.step.d*(hop?.25:.62)||dd>.42)){F.step={x:F.x,z:F.z,y:F.yaw,t:0,d:hop?.19:o.fuss?.24:o.show?.38:clamp(.235-dd*.14,.15,.23),h:Math.min(.085,.022+dd*.13)}}
         else F.yaw+=wrap(yaw-F.yaw)*Math.min(1,dt*(yd>32?0:3)),F.lift*=.8}
       const he=c[C[S+'he']]+(free?Math.max(0,bo)*.022*bw2:0)+(F.step?.055*Math.sin(Math.PI*Math.min(1,(F.step.k||0)*1.25)):0);if(this.weich){const an=kicking&&(A!=='attack'&&A!=='feint'||S===this.kick&&this.p>1.7)&&A!=='down'&&A!=='getup';F.ro=(F.ro||0)+((an?1:0)-(F.ro||0))*Math.min(1,dt*(an?20:8.5))}
       if(fe&&!F.step&&!kicking&&F.yaw!==y0){const l=.055*this.s,a=y0*D,b=F.yaw*D;F.x+=l*(Math.cos(a)-Math.cos(b));F.z+=l*(Math.sin(a)-Math.sin(b))}

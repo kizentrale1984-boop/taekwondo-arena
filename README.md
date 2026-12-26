@@ -30,8 +30,10 @@ Am Handy: quer halten, links der Steuerkreis, rechts die Knöpfe.
 Linker Stick bewegen, LT blocken, RB ausweichen, LB Finte. A Dollyo, B Dollyo zum Kopf, X Ap, Y Naeryo. Mit gedrücktem RT: A Yop, B Dwit Huryeo, X Faust, Y Dwit. Start ist Pause. Die Menüs gehen ebenfalls mit Stick, A und B.
 
 ## Spielarten
-- **Turnier:** 6 Gürtel mit je drei Kämpfen (Viertelfinale, Halbfinale, Finale) gegen 18 Gegner mit eigenem Aussehen, eigener Stimme, eigenem Stil und steigender Stärke. Nach einer Niederlage wiederholst du nur diesen Kampf. Den verdienten Gürtel trägt deine Figur. Am Ende wartet der schwarze Gürtel. Seit dem 26.12.2026 wird es von Gegner zu Gegner gleichmäßig schwerer (`STAERKE` in `js/turnier.js`, vorher war zum Beispiel Zoe deutlich schwerer als Emil nach ihr). Insgesamt ist das Turnier gleich schwer geblieben. Nach Niederlagen wird jetzt jeder Gegner nachsichtiger, auch die ersten.
+- **Turnier:** 6 Gürtel mit je drei Kämpfen (Viertelfinale, Halbfinale, Finale) gegen 18 Gegner mit eigenem Aussehen, eigener Stimme, eigenem Stil und steigender Stärke. Nach einer Niederlage wiederholst du nur diesen Kampf. Nach dem gewonnenen Finale kommt die Gürtelprüfung, erst dann gibt es den Gürtel. Den verdienten Gürtel trägt deine Figur. Am Ende wartet der schwarze Gürtel. Seit dem 26.12.2026 wird es von Gegner zu Gegner gleichmäßig schwerer (`STAERKE` in `js/turnier.js`, vorher war zum Beispiel Zoe deutlich schwerer als Emil nach ihr). Insgesamt ist das Turnier gleich schwer geblieben. Nach Niederlagen wird jetzt jeder Gegner nachsichtiger, auch die ersten.
 - **Freier Kampf:** Leicht, Mittel oder Schwer gegen den selbst eingestellten Gegner.
+- **Gürtelprüfung:** Drei Teile vor jedem neuen Gürtel: zehn Pratzen, drei Brettertritte, eine kurze Runde (45 Sekunden) gegen den Halbfinal-Gegner. Was bestanden ist, bleibt bestanden, wiederholt wird nur der verpasste Teil. Nach verlorenen Prüfungskämpfen wird der Partner nachsichtiger. Wer alles im ersten Anlauf schafft, besteht mit Auszeichnung (2 Sterne). Danach lässt sich eine Urkunde als Bild teilen. Bereits verdiente Gürtel bleiben. Bei der Titelverteidigung gibt es keine Prüfung mehr. Kampfregeln unverändert.
+- **Siegestanz:** Nach jedem gewonnenen Kampf, auch in Prüfung und Vereinsmeisterschaft, etwa sieben Sekunden. Eigene Choreografie aus Taekwondo-Bewegungen mit Trommeln und Klatschen. Tippen oder eine Taste überspringt ihn, ausschalten unter Einstellungen.
 - **Vereinsmeisterschaft:** 2 bis 8 Personen spielen nacheinander an einem Gerät, gut für Vereinsfeste. Disziplin: Bruchtest (45 Sekunden je Person) oder Kampf (derselbe Gegner für alle, Stufe wählbar). Alle bekommen dieselben Tritte. Es gibt Zwischenstand, Stechen bei Gleichstand auf den Plätzen 1 bis 3 (höchstens zwei, danach geteilter Platz) und Siegerehrung. Fehlt jemand, geht es ohne ihn weiter. Eine unterbrochene Meisterschaft lässt sich fortsetzen. Namen bleiben im Browser und lassen sich löschen. Eigene Gürtel, Sterne, Rekorde und das eigene Gesicht bleiben davon unberührt.
 - **Bruchtest:** Bretter zertreten. Ein Zeiger läuft hin und her, der gefragte Tritt muss im grünen Feld kommen. Drei Stufen: „Ein Brett“, „Mehrere Bretter“ (bis fünf auf einmal), „Serie auf Zeit“ (45 Sekunden), mit Medaillen und Rekord. Kampfregeln und Gegner bleiben davon unberührt.
 - **Pratzentraining** (unter „Training“): Der Trainer hält die Pratze an den Bauch, zum Kopf oder waagerecht, und du wählst schnell den passenden Tritt. „Mit Hilfe“ leuchten die richtigen Knöpfe (20 Pratzen), „Auf Tempo“ wird es immer schneller und endet nach drei Fehlern. Schwere Tritte bringen mehr Punkte, schnelle Antworten einen extra. Medaillen und Rekord.
@@ -50,7 +52,7 @@ Linker Stick bewegen, LT blocken, RB ausweichen, LB Finte. A Dollyo, B Dollyo zu
 - **Knöpfe anordnen (Handy):** In den Einstellungen Größe wählen und Steuerkreis und Knöpfe verschieben (`js/tasten.js`). Die Leiste dabei lässt sich wegziehen und einklappen.
 - **Rekorde:** Siegesserie, Punkte in einer Runde, schnellster Sieg und Trefferquote stehen unter „Turnier“, „Dein Kämpfer“.
 - **Anzüge:** 4, 10 und 18 Sterne öffnen neue Farben, der erste Turniersieg den Meisteranzug (unter „Kämpfer & Gesichter“).
-- **Weiterspielen:** Der goldene Knopf im Menü startet direkt deinen nächsten Turnierkampf.
+- **Weiterspielen:** Der goldene Knopf im Menü startet direkt deinen nächsten Turnierkampf oder die offene Gürtelprüfung.
 - **Knöpfe zeigen, was geht:** Grün = der Tritt reicht, Gold = jetzt kontern, blass = zu müde. Am PC in der Tastenleiste, am Handy auf den Knöpfen.
 - **Serie und Endspurt:** Ab drei Treffern ohne Gegentreffer erscheint die Serie. In den letzten 10 Sekunden glüht der Rand. Beides ist nur Anzeige und ändert keine Regel.
 - **Dein Trainer:** Nach dem Kampf steht dort, was nicht geklappt hat, mit einem Knopf zur passenden Lektion.
@@ -97,6 +99,8 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - `js/bruch.js` Ablauf, Wertung und Stufen des Bruchtests (ohne Grafik), `js/bretter.js` Ständer, brechende Bretter, Splitter
 - `js/pratze.js` Ablauf, Wertung und Stufen des Pratzentrainings (ohne Grafik), `js/pratzen.js` Pratze und Haltung des Trainers. Er übernimmt die Figur des Gegners (`G.trainer` in `js/main.js`), seine Hand folgt dem Griff (`halte` in `js/rig.js`)
 - `js/abzeichen.js` Liste und Zählung der Abzeichen (ohne Grafik), Meldung und Übersicht in `js/ui.js` (`abz…`)
+- `js/pruefung.js` Gürtelprüfung (Regeln und Schwierigkeit), `js/pruefseiten.js` die Seiten dazu
+- `js/tanz.js` Siegestanz: Bewegungen, Schritte, Takt. Eigene Choreografie, keine fremden Tänze oder Lieder einbauen
 - `js/qr.js` fertig gezeichneter QR-Code, gebaut mit `tools/qr/bauen.py`. Ändert sich die Adresse (anderer Kontoname, anderes Repository, eigene Domain), dort die Adresse ändern und neu bauen, sonst führt der Code ins Leere
 - `js/teilen.js` malt das Ergebnisbild, `G.foto` in `js/main.js` zeichnet die Figur dafür
 - `js/turnier.js` Gegner, Gürtel, Aufgaben, Hallen
@@ -143,6 +147,8 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - `python3 tests/ultra.py` „Ultra“ am PC: Licht, Treffer, Spiegelung, ohne Fehler
 - `python3 tests/leute.py` genaue Zuschauer: nur „Ultra“ am PC, auch wenn die Dateien fehlen
 - `node tests/turnier.mjs` Schwierigkeitskurve des Turniers mit vier Testspielern, meldet Sprünge zwischen zwei Gegnern
+- `node tests/pruefung.mjs`, `python3 tests/pruefung.py` Gürtelprüfung: Logik und kompletter Ablauf im Browser
+- `python3 tests/tanz.py` Siegestanz: flüssig, Füße nicht im Boden, Überspringen, Ausschalten
 - `python3 tests/qr.py` QR-Code: wird aus Bildschirmfotos wirklich gelesen, verdeckt nichts
 - `node tests/human.mjs` menschenähnliche Testspieler gegen die drei Stufen
 - `node tests/motion.mjs 10` Bewegungssprünge, rutschende Füße
@@ -208,4 +214,6 @@ Verlauf der Verbesserungen: siehe `PROTOKOLL.md`.
 9. Handy: „Vereinsmeisterschaft“ mit zwei Namen, Bruchtest. Ist klar, wer dran ist? Kommt am Ende die Siegerehrung mit Konfetti?
 10. PC: QR-Code im Hauptmenü mit dem Handy scannen. Öffnet sich CHAGI?
 11. Turnier: Fühlt sich jeder Gegner nur ein kleines Stück schwerer an als der davor?
-12. Handy: „Training“, „Pratzentraining“, erst „Mit Hilfe“, dann „Auf Tempo“. Erkennst du die Lage der Pratze schnell genug? Passt das Tempo?
+12. Handy: Einen Kampf gewinnen. Läuft der Siegestanz flüssig, überspringt Tippen ihn?
+13. Finale gewinnen, dann die Gürtelprüfung. Sind Pratzen, Bretter und Kampf passend schwer?
+14. Handy: „Training“, „Pratzentraining“, erst „Mit Hilfe“, dann „Auf Tempo“. Erkennst du die Lage der Pratze schnell genug? Passt das Tempo?
