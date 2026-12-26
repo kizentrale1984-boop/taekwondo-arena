@@ -20,8 +20,11 @@ export const stufe=t=>t<0?mix(LEVELS.leicht,SANFT,Math.min(1,-t*2)):t<.5?mix(LEV
 // Automatische Stärke: nach jeder Runde etwas rauf oder runter, je deutlicher das Ergebnis, desto mehr
 export const nachRunde=(w,sieg,abstand)=>Math.max(-.5,Math.min(1,w+(sieg?.045:-.06)*(.6+.8*Math.min(1,abstand/10))));
 export const wort=w=>w<-.2?'sehr leicht':w<.12?'leicht':w<.38?'zwischen Leicht und Mittel':w<.62?'mittel':w<.88?'zwischen Mittel und Schwer':'schwer';
+// Stärke der 18 Turniergegner, abgestimmt mit tests/turnier.mjs: Stil und Eigenheit machen manche von Natur aus schwerer (Angreifer) oder leichter (Konterkämpfer).
+// Die Werte gleichen das aus, damit jeder Gegner nur ein kleines Stück schwerer ist als der davor. Wer Stil, Eigenheit oder Stufen ändert, misst neu
+const STAERKE=[0,-.22,.07,.17,.32,.24, .16,.48,.46,.41,.63,.65, .65,.73,.78,.74,.92,.96];
 // hilfe: Niederlagen in Folge gegen diesen Gegner. Er wird dann etwas nachsichtiger (höchstens drei Schritte)
-export function opponent(belt,stage,hilfe=0){const n=Math.min(17,belt*3+stage),[name,sex,skin,hair,style,voice,f,text]=O[n],t=Math.max(0,(n===17?.96:n/17*.88)-.07*Math.min(3,hilfe));let L=stufe(t);if(n===0)L={...L,defend:.08,aggr:.085};
+export function opponent(belt,stage,hilfe=0){const n=Math.min(17,belt*3+stage),[name,sex,skin,hair,style,voice,f,text]=O[n],t=Math.max(-.5,STAERKE[n]-.07*Math.min(3,hilfe));let L=stufe(t);if(n===0)L={...L,defend:Math.min(L.defend,.08),aggr:Math.min(L.aggr,.085)};
   return{name,sex,skin,hair,style,voice,face:f,text,level:L,trait:TR[n],belt:n===17?6:Math.min(6,belt+(stage===2?1:0)),n}}
 // Herausforderungen: g = Zähler aus dem Kampf, need = Ziel
 const Z=n=>['','einmal','zweimal','dreimal'][n]||n+'-mal';

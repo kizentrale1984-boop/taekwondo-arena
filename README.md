@@ -30,7 +30,7 @@ Am Handy: quer halten, links der Steuerkreis, rechts die Knöpfe.
 Linker Stick bewegen, LT blocken, RB ausweichen, LB Finte. A Dollyo, B Dollyo zum Kopf, X Ap, Y Naeryo. Mit gedrücktem RT: A Yop, B Dwit Huryeo, X Faust, Y Dwit. Start ist Pause. Die Menüs gehen ebenfalls mit Stick, A und B.
 
 ## Spielarten
-- **Turnier:** 6 Gürtel mit je drei Kämpfen (Viertelfinale, Halbfinale, Finale) gegen 18 Gegner mit eigenem Aussehen, eigener Stimme, eigenem Stil und steigender Stärke. Nach einer Niederlage wiederholst du nur diesen Kampf. Den verdienten Gürtel trägt deine Figur. Am Ende wartet der schwarze Gürtel.
+- **Turnier:** 6 Gürtel mit je drei Kämpfen (Viertelfinale, Halbfinale, Finale) gegen 18 Gegner mit eigenem Aussehen, eigener Stimme, eigenem Stil und steigender Stärke. Nach einer Niederlage wiederholst du nur diesen Kampf. Den verdienten Gürtel trägt deine Figur. Am Ende wartet der schwarze Gürtel. Seit dem 26.12.2026 wird es von Gegner zu Gegner gleichmäßig schwerer (`STAERKE` in `js/turnier.js`, vorher war zum Beispiel Zoe deutlich schwerer als Emil nach ihr). Insgesamt ist das Turnier gleich schwer geblieben. Nach Niederlagen wird jetzt jeder Gegner nachsichtiger, auch die ersten.
 - **Freier Kampf:** Leicht, Mittel oder Schwer gegen den selbst eingestellten Gegner.
 - **Vereinsmeisterschaft:** 2 bis 8 Personen spielen nacheinander an einem Gerät, gut für Vereinsfeste. Disziplin: Bruchtest (45 Sekunden je Person) oder Kampf (derselbe Gegner für alle, Stufe wählbar). Alle bekommen dieselben Tritte. Es gibt Zwischenstand, Stechen bei Gleichstand auf den Plätzen 1 bis 3 (höchstens zwei, danach geteilter Platz) und Siegerehrung. Fehlt jemand, geht es ohne ihn weiter. Eine unterbrochene Meisterschaft lässt sich fortsetzen. Namen bleiben im Browser und lassen sich löschen. Eigene Gürtel, Sterne, Rekorde und das eigene Gesicht bleiben davon unberührt.
 - **Bruchtest:** Bretter zertreten. Ein Zeiger läuft hin und her, der gefragte Tritt muss im grünen Feld kommen. Drei Stufen: „Ein Brett“, „Mehrere Bretter“ (bis fünf auf einmal), „Serie auf Zeit“ (45 Sekunden), mit Medaillen und Rekord. Kampfregeln und Gegner bleiben davon unberührt.
@@ -55,6 +55,7 @@ Linker Stick bewegen, LT blocken, RB ausweichen, LB Finte. A Dollyo, B Dollyo zu
 - **Serie und Endspurt:** Ab drei Treffern ohne Gegentreffer erscheint die Serie. In den letzten 10 Sekunden glüht der Rand. Beides ist nur Anzeige und ändert keine Regel.
 - **Dein Trainer:** Nach dem Kampf steht dort, was nicht geklappt hat, mit einem Knopf zur passenden Lektion.
 - **Ergebnis teilen:** Nach einem Sieg oder einer Medaille entsteht ein Bild mit deiner Figur, dem Ergebnis und dem Vereinslogo, zum Teilen oder Speichern. Es wird auf dem Gerät gemalt und nirgends hochgeladen. Eigenes Gesicht und Name kommen nur nach Rückfrage mit aufs Bild.
+- **Spiel weitergeben:** QR-Code mit der Adresse des Spiels. Am PC steht er lesbar im Hauptmenü, am Handy öffnet ihn der Knopf „Spiel weitergeben“, nach der Siegerehrung der Vereinsmeisterschaft erscheint er von selbst. Dazu „Link verschicken“ oder „Link kopieren“. Kein fremder Dienst, der Code ist fest eingebaut.
 - **Hörprobe:** Einstellungen, „Klänge vergleichen“. Alte und neue Klänge anhören und auswählen. Voreingestellt: Tritt auf die Weste aus echten Aufnahmen (`ton/klang_echt.mp3`, gebaut mit `tools/klang/weste.py`), Faust, Block, Sturz, Schmerz- und Siegesschrei Mann, Gong und Signalton sowie Menümusik „Neu“ (von Hand ausgesucht, `ton/klang_eigen.mp3` und `ton/menue_neu.mp3`, gebaut mit `tools/klang/eigen.py`), Luftzug „Neu“, Kampfschrei Mann „Kurz“, Vorspann mit Ton (`STD` in `js/hoerprobe.js`, für den Vorspann auch in `js/vorspann.js`). Die Wahl gilt nur auf diesem Gerät.
 - **Vollbild:** Knopf im Menü und in der Pause, oder F11.
 
@@ -96,6 +97,7 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - `js/bruch.js` Ablauf, Wertung und Stufen des Bruchtests (ohne Grafik), `js/bretter.js` Ständer, brechende Bretter, Splitter
 - `js/pratze.js` Ablauf, Wertung und Stufen des Pratzentrainings (ohne Grafik), `js/pratzen.js` Pratze und Haltung des Trainers. Er übernimmt die Figur des Gegners (`G.trainer` in `js/main.js`), seine Hand folgt dem Griff (`halte` in `js/rig.js`)
 - `js/abzeichen.js` Liste und Zählung der Abzeichen (ohne Grafik), Meldung und Übersicht in `js/ui.js` (`abz…`)
+- `js/qr.js` fertig gezeichneter QR-Code, gebaut mit `tools/qr/bauen.py`. Ändert sich die Adresse (anderer Kontoname, anderes Repository, eigene Domain), dort die Adresse ändern und neu bauen, sonst führt der Code ins Leere
 - `js/teilen.js` malt das Ergebnisbild, `G.foto` in `js/main.js` zeichnet die Figur dafür
 - `js/turnier.js` Gegner, Gürtel, Aufgaben, Hallen
 - `data/verein.webp` Logo der TG Nettetal, mit Zustimmung des Vereins verwendet. Es gehört dem Verein und ist nicht frei nutzbar. `VEREIN` in `js/arena.js` leeren schaltet Logo und Namen in der Halle ab
@@ -140,7 +142,8 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - `python3 tests/handy.py` Handy: Bildtakt, Vibration, Bildschirm an, feine Bewegungen
 - `python3 tests/ultra.py` „Ultra“ am PC: Licht, Treffer, Spiegelung, ohne Fehler
 - `python3 tests/leute.py` genaue Zuschauer: nur „Ultra“ am PC, auch wenn die Dateien fehlen
-- `node tests/turnier.mjs` Schwierigkeitskurve des Turniers
+- `node tests/turnier.mjs` Schwierigkeitskurve des Turniers mit vier Testspielern, meldet Sprünge zwischen zwei Gegnern
+- `python3 tests/qr.py` QR-Code: wird aus Bildschirmfotos wirklich gelesen, verdeckt nichts
 - `node tests/human.mjs` menschenähnliche Testspieler gegen die drei Stufen
 - `node tests/motion.mjs 10` Bewegungssprünge, rutschende Füße
 - `node tests/beine.mjs 16` Beine gegen Beine des Gegners (`FEIN=1` davor für „Ultra“)
@@ -203,4 +206,6 @@ Verlauf der Verbesserungen: siehe `PROTOKOLL.md`.
 7. Handy: „Kämpfer & Gesichter“, „Gesicht scannen“. Kommt die Frage nach der Kamera, löst der Scan dreimal aus, sieht der Kopf dir ähnlich?
 8. Handy: „Zum Startbildschirm hinzufügen“, Flugmodus an, Spiel starten.
 9. Handy: „Vereinsmeisterschaft“ mit zwei Namen, Bruchtest. Ist klar, wer dran ist? Kommt am Ende die Siegerehrung mit Konfetti?
-10. Handy: „Training“, „Pratzentraining“, erst „Mit Hilfe“, dann „Auf Tempo“. Erkennst du die Lage der Pratze schnell genug? Passt das Tempo?
+10. PC: QR-Code im Hauptmenü mit dem Handy scannen. Öffnet sich CHAGI?
+11. Turnier: Fühlt sich jeder Gegner nur ein kleines Stück schwerer an als der davor?
+12. Handy: „Training“, „Pratzentraining“, erst „Mit Hilfe“, dann „Auf Tempo“. Erkennst du die Lage der Pratze schnell genug? Passt das Tempo?
