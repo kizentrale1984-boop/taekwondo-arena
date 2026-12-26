@@ -32,6 +32,7 @@ Linker Stick bewegen, LT blocken, RB ausweichen, LB Finte. A Dollyo, B Dollyo zu
 ## Spielarten
 - **Turnier:** 6 Gürtel mit je drei Kämpfen (Viertelfinale, Halbfinale, Finale) gegen 18 Gegner mit eigenem Aussehen, eigener Stimme, eigenem Stil und steigender Stärke. Nach einer Niederlage wiederholst du nur diesen Kampf. Den verdienten Gürtel trägt deine Figur. Am Ende wartet der schwarze Gürtel.
 - **Freier Kampf:** Leicht, Mittel oder Schwer gegen den selbst eingestellten Gegner.
+- **Vereinsmeisterschaft:** 2 bis 8 Personen spielen nacheinander an einem Gerät, gut für Vereinsfeste. Disziplin: Bruchtest (45 Sekunden je Person) oder Kampf (derselbe Gegner für alle, Stufe wählbar). Alle bekommen dieselben Tritte. Es gibt Zwischenstand, Stechen bei Gleichstand auf den Plätzen 1 bis 3 (höchstens zwei, danach geteilter Platz) und Siegerehrung. Fehlt jemand, geht es ohne ihn weiter. Eine unterbrochene Meisterschaft lässt sich fortsetzen. Namen bleiben im Browser und lassen sich löschen. Eigene Gürtel, Sterne, Rekorde und das eigene Gesicht bleiben davon unberührt.
 - **Bruchtest:** Bretter zertreten. Ein Zeiger läuft hin und her, der gefragte Tritt muss im grünen Feld kommen. Drei Stufen: „Ein Brett“, „Mehrere Bretter“ (bis fünf auf einmal), „Serie auf Zeit“ (45 Sekunden), mit Medaillen und Rekord. Kampfregeln und Gegner bleiben davon unberührt.
 - **Training mit Trainer:** neun kurze Lektionen, von Abstand bis Kombinationen. Dazu freies Training.
 - **Dein Kämpfer:** Siege im Turnier bringen Punkte für Tempo, Ausdauer und Technik. Die Werte gelten nur im Turnier. Nach einem Turniersieg folgt die Titelverteidigung gegen stärkere Gegner.
@@ -89,6 +90,7 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - `icon-verein-*.png` App-Symbole mit dem Logo der TG Nettetal, mit Zustimmung des Vereins
 - `js/vorab.js` lädt Figuren und Publikum als Erstes und gepackt (`data/*.bin.gz`). Nach jedem Bau der Figuren: `bash tools/figur/packen.sh`. Der Ton kommt nach den Figuren, der Schiedsrichter nach dem Menü
 - `js/combat.js` Kampfregeln, `js/ai.js` Gegner (beides ohne Grafik, testbar mit Node)
+- `js/meister.js` Vereinsmeisterschaft: Reihenfolge, Wertung, Stechen (ohne Grafik), `js/meisterseiten.js` deren Menüseiten, Ablauf in `js/main.js` (`G.mst…`, `G.gast` ersetzt beide Figuren)
 - `js/bruch.js` Ablauf, Wertung und Stufen des Bruchtests (ohne Grafik), `js/bretter.js` Ständer, brechende Bretter, Splitter
 - `js/teilen.js` malt das Ergebnisbild, `G.foto` in `js/main.js` zeichnet die Figur dafür
 - `js/turnier.js` Gegner, Gürtel, Aufgaben, Hallen
@@ -143,6 +145,7 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - `python3 tests/vorspann.py` Vorspann, Name und Symbole
 - `python3 tests/klang.py` Hörprobe, neue Klänge, Hauptmenü, Anzeigen im Kampf, Ergebnis
 - `node tests/gesicht.mjs` Lage und Form beim Gesichtsscan, `python3 tests/scan.py` Scan mit nachgestellter Kamera (Bilder der eigenen Modellköpfe)
+- `node tests/meister.mjs` und `python3 tests/meister.py` Vereinsmeisterschaft: Wertung, Ablauf, eigener Spielstand bleibt gleich
 - `node tests/bruch.mjs` Bruchtest: Wertung und Schwierigkeit, `python3 tests/bruch.py` im Browser
 - `python3 tests/teilen.py` Ergebnis teilen
 - `python3 tests/oberflaeche.py` Schrägschrift ganz, Bildraten-Anzeige verdeckt nichts, Ergebnis-Knöpfe am Handy
@@ -193,3 +196,4 @@ Verlauf der Verbesserungen: siehe `PROTOKOLL.md`.
 6. Handy: „Bruchtest“, „Ein Brett“. Läuft der Zeiger flüssig, fühlt sich der grüne Bereich fair an? Danach „Ergebnis teilen“: Öffnet sich das Teilen-Menü?
 7. Handy: „Kämpfer & Gesichter“, „Gesicht scannen“. Kommt die Frage nach der Kamera, löst der Scan dreimal aus, sieht der Kopf dir ähnlich?
 8. Handy: „Zum Startbildschirm hinzufügen“, Flugmodus an, Spiel starten.
+9. Handy: „Vereinsmeisterschaft“ mit zwei Namen, Bruchtest. Ist klar, wer dran ist? Kommt am Ende die Siegerehrung mit Konfetti?
