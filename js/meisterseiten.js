@@ -1,7 +1,7 @@
 // Vereinsmeisterschaft: alle Menüseiten. Die Logik steckt in js/meister.js, der Ablauf im Spiel in js/main.js (G.mst…).
 import {MIN,MAX,MODI,NAMEMAX,neu,namen,dran,art,offen,rang,trage,wert,fein,FEHLT} from './meister.js';
 import {LEVELS} from './ai.js';
-import {S,cheer} from './audio.js';
+import {S,cheer,szene} from './audio.js';
 import {qr} from './qr.js';
 export const seiten=({UI,G:g,show,seg,esc,rollt,full,touchDev})=>{
   let E=null,zeit=[];const M=()=>g().cfg.mst,stopp=()=>{zeit.forEach(clearTimeout);zeit=[]},spaeter=(f,ms)=>zeit.push(setTimeout(f,ms));
@@ -32,5 +32,5 @@ export const seiten=({UI,G:g,show,seg,esc,rollt,full,touchDev})=>{
     {q(){stopp();UI.qr(()=>UI.mstEnde.call(null,1))},t(){stopp();const s=erste[0];UI.teilen({titel:erste.length>1?'Geteilter Platz 1':'Vereinsmeister!',zeile:`${MODI[m.modus].name}: ${wert(s.erg)}`,unter:`Vereinsmeisterschaft mit ${L.filter(x=>x.platz).length} Teilnehmern`,medaille:3},()=>UI.mstEnde.call(null,1))},n(){E=aus(m);g().clearOpp();UI.mst()},d(){delete G.cfg.mst;G.save();E=leer();g().clearOpp();UI.mst()},b:zumMenue});
     const alles=arguments[0]===1,da=p=>u.querySelectorAll(`[data-p="${p}"]`).forEach(e=>e.classList.remove('zu')),knoepfe=()=>u.querySelectorAll('nav.zu,.sqr.zu').forEach(e=>e.classList.remove('zu'));
     if(erste.length)await G.mstFigur(erste[0].i);if(!document.querySelector('.mste'))return;
-    const jubel=()=>{da(1);knoepfe();G.jubel=.01;if(alles||!erste.length)return;S.victory(erste[0].sex==='f');cheer(1);G.arena.wave?.();G.conf.start(G.pose[0].x,G.pose[0].z,0);G.sag(`Vereinsmeister: ${erste.map(s=>s.n).join(' und ')}`,true)};
+    const jubel=()=>{da(1);knoepfe();G.jubel=.01;if(alles||!erste.length)return;S.victory(erste[0].sex==='f');szene('ergebnis',{gut:true});cheer(1);G.arena.wave?.();G.conf.start(G.pose[0].x,G.pose[0].z,0);G.sag(`Vereinsmeister: ${erste.map(s=>s.n).join(' und ')}`,true)};
     if(alles){da(3);da(2);return jubel()}let t=300;for(const p of[3,2])if(T.some(s=>s.platz===p)){spaeter(()=>{da(p);S.drum(.7);cheer(.45)},t);t+=1300}spaeter(()=>S.drum(1),t);spaeter(jubel,t+(T.length?900:0))}}};

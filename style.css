@@ -254,3 +254,4 @@ h2{font-style:italic;letter-spacing:.01em;background:var(--silber);-webkit-backg
 @media (max-height:480px){.prf .md0{font-size:13.5px;margin:0}.prl{gap:4px}.prl li{padding:3px 10px;gap:9px}.prl i{font-size:12px}.prl small{line-height:1.2;display:block}}
 /* Siegestanz: Hinweis klein am unteren Rand, damit er die Figur nicht verdeckt */
 #hud.cere.tz #sub{bottom:max(2.2vh,env(safe-area-inset-bottom));font-size:clamp(12px,2.2vh,16px);opacity:.75}
+.reg{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}.reg input:disabled{opacity:.35}.hst{flex-wrap:wrap;gap:8px;max-width:620px}.hst .b.s{min-width:0}

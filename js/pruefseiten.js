@@ -1,7 +1,7 @@
 // Gürtelprüfung: die Menüseiten. Logik in js/pruefung.js, Ablauf im Spiel in js/main.js (G.pruef…).
 import {TEILE,aufgabe,ziel} from './pruefung.js';
 import {BELTS,opponent} from './turnier.js';
-import {S,cheer} from './audio.js';
+import {S,cheer,szene} from './audio.js';
 const lob=(teil,e)=>teil===0?`${e.n} von ${e.von} Pratzen getroffen`:teil===1?(e.ok?`${e.n} Bretter zerbrochen`:'Die Bretter haben gehalten'):`${e.punkte[0]} : ${e.punkte[1]} Punkte`;
 const tipp=['Schau zuerst, wo die Pratze ist, und drück erst dann.','Warte ruhig, bis der Zeiger im grünen Feld ist. Du musst dich nicht beeilen.','Dein Partner ist beim nächsten Versuch etwas nachsichtiger.'];
 export const seiten=({UI,G:g,show,bel,rollt,full,abzZeile})=>{
@@ -14,4 +14,4 @@ export const seiten=({UI,G:g,show,bel,rollt,full,abzZeile})=>{
   // Geschafft: neuer Gürtel
   pruefErg(r){const G=g(),t=G.cfg.tour,b=BELTS[r.belt],gold=s=>`<p style="color:var(--gold);font-weight:700">${s}</p>`;UI.back=zumMenue;G.view='held';G.jubel=.01;
     rollt(show(`<div class="scr dark held erg sieg prf"><div class="menu res"><h1>Prüfung bestanden!</h1><div class="nb">${bel(b)}<div><small>Neuer Gürtel</small><b>${b.name}</b></div></div><p class="md0">${r.meister?'Du hast das ganze Turnier und alle sechs Prüfungen geschafft. Ab jetzt verteidigst du deinen Titel gegen stärkere Gegner.':'Pratzen, Bretter und Kampf: alles geschafft. Im nächsten Turnier werden die Gegner stärker.'}</p>${r.sterne?gold(`Mit Auszeichnung: alle drei Teile im ersten Anlauf. +${r.sterne} ★`):''}${r.anzug?.length?gold(`Neuer Anzug: ${r.anzug.join(', ')} (unter „Kämpfer &amp; Gesichter“)`):''}${r.unlock?.length?gold(`Neue Halle offen: ${r.unlock.join(', ')} (unter „Freier Kampf“)`):''}${abzZeile()}<nav><button class="b p" data-a="tu">Weiter im Turnier</button><button class="b" data-a="te">Urkunde teilen</button><button class="b" data-a="q">Zum Menü</button></nav></div></div>`,
-    {tu(){G.quit();UI.tour()},te(){UI.teilen({titel:'Bestanden!',zeile:`Gürtelprüfung: ${b.name}`,unter:r.sterne?'Mit Auszeichnung: Pratzen, Bretter und Kampf im ersten Anlauf':'Pratzen, Bretter und Kampf',medaille:r.sterne?3:0},()=>UI.pruefErg(r))},q:zumMenue}));if(!r.gezeigt){r.gezeigt=true;cheer(.8)}}}};
+    {tu(){G.quit();UI.tour()},te(){UI.teilen({titel:'Bestanden!',zeile:`Gürtelprüfung: ${b.name}`,unter:r.sterne?'Mit Auszeichnung: Pratzen, Bretter und Kampf im ersten Anlauf':'Pratzen, Bretter und Kampf',medaille:r.sterne?3:0},()=>UI.pruefErg(r))},q:zumMenue}));if(!r.gezeigt){r.gezeigt=true;szene('ergebnis',{gut:true});cheer(.8)}}}};

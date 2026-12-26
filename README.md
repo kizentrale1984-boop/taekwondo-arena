@@ -43,6 +43,8 @@ Linker Stick bewegen, LT blocken, RB ausweichen, LB Finte. A Dollyo, B Dollyo zu
 - **Gegner mit Gedächtnis:** Jeder Turniergegner merkt sich deine häufigsten Tritte und hat eine eigene Schwäche oder Stärke. Der Tipp dazu steht im Turnierplan.
 - **Aufgaben:** Jeder Kampf hat drei kleine Aufgaben. Gelöste Aufgaben bringen bei einem Sieg Sterne. 6, 14 und 24 Sterne öffnen neue Hallen (Freier Kampf, „Halle“).
 - **Zeitlupe:** Starke Kopftreffer, Niederschläge und der letzte Treffer werden wiederholt. Tippen oder eine Taste überspringt sie, abschaltbar in den Einstellungen.
+- **Musik und Publikum folgen dem Kampf:** Am Anfang läuft nur ein ruhiger Puls. Wird es knapp, kommen Trommeln und tiefe Streicher dazu, im Endspurt Blech und Chor. Das Publikum wird mit lauter, raunt, jubelt und klatscht im Takt. Einlauf, gewonnene und verlorene Runde, Sieg, Niederlage und neuer Gürtel haben eigene kurze Stücke. Die Musik verrät nichts, was die Anzeige nicht auch zeigt.
+- **Ton einstellen:** Einstellungen, „Musik“ und „Publikum“ einzeln regeln. „Ton abgestimmt auf“: „Handy“ holt für den kleinen Lautsprecher hörbar nach vorn, was sonst im Bass verschwindet (Faust, Block, Sturz), „Kopfhörer, Boxen“ lässt den vollen Klang. „Auto“ nimmt am Handy „Handy“. Mit Kopfhörern am Handy von Hand umstellen, das Spiel erkennt sie nicht.
 
 - **Lernende Gegner:** Ab „Mittel“ merken sich Gegner deinen Lieblingstritt und reagieren darauf schneller. Ein Hinweis im Kampf sagt dir, wenn es so weit ist.
 - **Einseitig treten lohnt nicht:** Ab „Mittel“ greift der Gegner öfter an, wenn derselbe gerade Tritt fünfmal hintereinander kommt.
@@ -58,7 +60,7 @@ Linker Stick bewegen, LT blocken, RB ausweichen, LB Finte. A Dollyo, B Dollyo zu
 - **Dein Trainer:** Nach dem Kampf steht dort, was nicht geklappt hat, mit einem Knopf zur passenden Lektion.
 - **Ergebnis teilen:** Nach einem Sieg oder einer Medaille entsteht ein Bild mit deiner Figur, dem Ergebnis und dem Vereinslogo, zum Teilen oder Speichern. Es wird auf dem Gerät gemalt und nirgends hochgeladen. Eigenes Gesicht und Name kommen nur nach Rückfrage mit aufs Bild.
 - **Spiel weitergeben:** QR-Code mit der Adresse des Spiels. Am PC steht er lesbar im Hauptmenü, am Handy öffnet ihn der Knopf „Spiel weitergeben“, nach der Siegerehrung der Vereinsmeisterschaft erscheint er von selbst. Dazu „Link verschicken“ oder „Link kopieren“. Kein fremder Dienst, der Code ist fest eingebaut.
-- **Hörprobe:** Einstellungen, „Klänge vergleichen“. Alte und neue Klänge anhören und auswählen. Voreingestellt: Tritt auf die Weste aus echten Aufnahmen (`ton/klang_echt.mp3`, gebaut mit `tools/klang/weste.py`), Faust, Block, Sturz, Schmerz- und Siegesschrei Mann, Gong und Signalton sowie Menümusik „Neu“ (von Hand ausgesucht, `ton/klang_eigen.mp3` und `ton/menue_neu.mp3`, gebaut mit `tools/klang/eigen.py`), Luftzug „Neu“, Kampfschrei Mann „Kurz“, Vorspann mit Ton (`STD` in `js/hoerprobe.js`, für den Vorspann auch in `js/vorspann.js`). Die Wahl gilt nur auf diesem Gerät.
+- **Hörprobe:** Einstellungen, „Klänge vergleichen“. Alte und neue Klänge anhören, auswählen und bewerten, dazu die kurzen Stücke. Voreingestellt ist überall „Neu“ (`STD` in `js/hoerprobe.js`, für den Vorspann auch in `js/vorspann.js`), beim Kampfschrei der Männer „Kurz“. Von Hand ausgesucht sind Faust, Block, Sturz, Schmerz- und Siegesschrei Mann, Gong, Signalton und Menümusik (`tools/klang/eigen.py`). Seit dem 26.12.2026 neu: Kopftreffer, Stimmen der Frauen, Publikum, Musik im Kampf, Klang der Halle. Alles Alte bleibt als „Alt“ wählbar. Die Wahl gilt nur auf diesem Gerät.
 - **Vollbild:** Knopf im Menü und in der Pause, oder F11.
 
 Der Spielstand liegt nur im Browser. Wer die Browserdaten löscht, löscht auch Gürtel und Sterne.
@@ -110,7 +112,9 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - `js/ultra.js` weiche Schatten und Rücklicht der Matte
 - `js/moves.js` Bewegungen, `js/rig.js` Skelett und Aufzeichnung für die Zeitlupe, `js/post.js` Licht- und Bildeffekte (nur Grafik „Hoch“)
 - Kamera: weich gefederte Bewegung, Stoß in Trittrichtung, rückt bei Spannung (knapper Stand, letzte Sekunden) näher; Zeitlupe aus drei Blickwinkeln. Die Einstellung „Kamerawackeln“ schaltet Stoß und Wackeln ab
-- Klang: jeder Tritt klingt anders, Anzugstoff und Atem sind im Spiel erzeugtes Rauschen, Publikum und Musik folgen der Spannung
+- Ton, fünf Dateien: `js/tonlader.js` lädt und packt aus, `js/pult.js` mischt (Gruppen, Hall je Halle, Begrenzer, Abstimmung aufs Handy), `js/publikum.js` drei Stimmungen und einzelne Rufe, `js/musik.js` Kampfmusik in drei Schichten und kurze Stücke, `js/audio.js` alle Geräusche und die Szenen (`szene('bereit')`, `szene('los')` …)
+- Der Hall wird beim Start berechnet (`hallIR`, Maße der Hallen in `HALLEN`), keine Datei nötig. Schläge drücken Musik und Publikum kurz leiser (`platz`), damit sie vorn stehen
+- Schwache Handys (Grafik „Sehr niedrig“) entpacken Publikum und Musik gröber und sparen so Speicher
 - `js/treffer.js` Trefferreaktionen: vorn, Seite, Kopf, von oben, Block, gestreift; abhängig von Wucht, Richtung und Müdigkeit, nur sichtbar, ohne Einfluss auf die Regeln
 - `js/haare.js` einzelne Haarsträhnen und Haarglanz
 - `js/mimik.js` Mimik und Blick: Anspannung, Schrei, Schmerz, Freude, Enttäuschung, schweres Atmen, Lidschlag, kleine Augensprünge
@@ -136,7 +140,7 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - `js/figur.js` lädt die Kämpfer, `js/face.js` legt Hautton oder Foto auf den Kopf
 - `data/publikum.*` Zuschauer, gebaut mit `tools/figur/publikum.py` (acht Staturen)
 - `data/leute.*` genaue Zuschauer für die vorderen fünf Reihen, nur „Ultra“ am PC: zwölf Personen mit eigener Kleidung, Frisur, Gesicht und Haltung, sie lachen beim Jubeln. Gebaut mit `tools/figur/leute.py`. Körper, Kleidung, Frisuren und Hautbilder stammen aus MakeHuman und dessen Gemeinschaft (CC0, unter anderem Margaret Toigo und culturalibre), bezogen über das Paket [ara3d-data](https://www.npmjs.com/package/ara3d-data). Aufgedruckte Logos sind entfernt. Sie laden nach dem Menü und werden nie mitten im Kampf getauscht. Reicht die Leistung trotz gesenkter Auflösung nicht, kommen die einfachen Zuschauer zurück
-- `ton/` echte Aufnahmen (meist CC0, einige von Pixabay: nur im Spiel nutzen, nicht einzeln weitergeben), Herkunft in `ton/QUELLEN.md`, gemischt mit `tools/klang/mischen.py`, `tools/klang/neu.py` und `tools/klang/schrei.py` (Kampfschreie der Männer) und `tools/klang/holz.py` (Bretter)
+- `ton/` echte Aufnahmen (meist CC0, einige von Pixabay: nur im Spiel nutzen, nicht einzeln weitergeben), Herkunft in `ton/QUELLEN.md`, gemischt mit den Programmen in `tools/klang/`: `mischen.py`, `neu.py`, `schrei.py` (Kampfschreie der Männer), `holz.py` (Bretter), `publikum.py`, `frauen.py`, `nah.py` (Kopftreffer, Stoff, Atem, Klatschen), `musik.py` mit `orchester.py`, gemeinsames Werkzeug in `werk.py`
 - `lib/three.min.js` Three.js 0.188 (MIT-Lizenz, lokal)
 - `tests/` Prüfprogramme, z. B. `node tests/balance.mjs 200`
 
@@ -158,6 +162,7 @@ Alle GitHub-Pages-Seiten desselben Kontos teilen sich technisch denselben Browse
 - `node tests/schaerfe.mjs` Auflösung erholt sich und pendelt nicht
 - `python3 tests/vorspann.py` Vorspann, Name und Symbole
 - `python3 tests/klang.py` Hörprobe, neue Klänge, Hauptmenü, Anzeigen im Kampf, Ergebnis
+- `python3 tests/ton.py` Ton gemessen: rechnet ganze Kämpfe schneller als in Echtzeit (`tests/tonlabor.py`) und prüft Lautheit, Spitzen, Hall, metallische Töne, Schleifen, Handylautsprecher und ob die Musik der Spannung folgt
 - `node tests/gesicht.mjs` Lage und Form beim Gesichtsscan, `python3 tests/scan.py` Scan mit nachgestellter Kamera (Bilder der eigenen Modellköpfe)
 - `node tests/meister.mjs` und `python3 tests/meister.py` Vereinsmeisterschaft: Wertung, Ablauf, eigener Spielstand bleibt gleich
 - `node tests/bruch.mjs` Bruchtest: Wertung und Schwierigkeit, `python3 tests/bruch.py` im Browser
@@ -196,7 +201,8 @@ Es gibt „Sehr niedrig“, „Niedrig“, „Mittel“, „Hoch“ und „Ultra
 - Ein einziges Frontfoto zeigt keine Kopfseiten, Ohren oder Nasentiefe. Im vollen Profil ist die Ähnlichkeit nur ungefähr, besser mit dem Gesichtsscan. Ohren, Hinterkopf und Haare bleiben auch dort vom Modell. Der Scan ist automatisch nur mit den eigenen Modellköpfen geprüft, dazu einmal mit einem echten Gesicht (passt, 26.12.2026). Ein Lächeln auf dem Foto bleibt im Gesicht stehen, darum am besten mit geschlossenem Mund fotografieren.
 - Bei Dwit Chagi, Dwit Huryeo Chagi und Naeryo Chagi ist die Bewegung der Beine gezeichnet. Rumpf, Höhe und Arme kommen zu einem kleineren Teil aus echten Aufnahmen ähnlicher Tritte, denn passende freie Aufnahmen dieser Tritte gab es nicht.
 - Arme, Beine und Stoff können sich in engen Situationen kurz durchdringen. Beine nur noch selten (rund 0,1 % der Kampfbilder), meist wenn beide gleichzeitig treten.
-- Die Geräusche wurden beim Bauen nur gemessen (Pegel, Aufbau). Nach der Hörprobe vom 24.12.2026 sind Frauenschrei, Publikum und Kampfmusik nur „geht so“ (Gong und Signalton wurden am 25.12.2026 ausgetauscht), die neuen Männerschreie hat noch niemand angehört. Auch der neue Tritt auf die Weste (26.12.2026) ist nur gemessen, nicht gehört.
+- Die Geräusche wurden beim Bauen nur gemessen (Pegel, Klangbild, Ablauf), nicht gehört. Das gilt auch für alles Neue vom 26.12.2026: Publikum, Stimmen der Frauen, Kampfmusik, kurze Stücke, Kopftreffer, Hall. Die Bewertung in der Hörprobe steht noch aus.
+- Der neue Ton ist größer: rund 4,2 statt 1,9 MB. Er lädt erst nach den Figuren, im Hintergrund. Beim allerersten Start auf langsamer Leitung kann der Kampf die ersten Sekunden ohne Musik laufen.
 - Der Ton zum Vorspann spielt nur, wenn der Browser Ton vor dem ersten Tippen erlaubt. Beim ersten Besuch bleibt er meist stumm.
 - Halle, Publikum und Spiegelungen sind auf echten Grafikkarten und Handys noch nicht getestet. Ruckelt es, senkt „Auto“ zuerst die Auflösung, dann die Effekte. Bis zum Menü lädt das Handy beim ersten Start etwa 4,7 MB (vorher 8,4), auf Grafik „Hoch“ etwa 9,7 MB (vorher 16,9), danach folgen rund 2 bis 3 MB im Hintergrund.
 - Gam-jeom gibt es nur für das Verlassen der Matte und für Passivität, nicht für alle Regelverstöße.
@@ -206,6 +212,7 @@ Verlauf der Verbesserungen: siehe `PROTOKOLL.md`.
 ## Test-Checkliste
 1. PC: Turnier starten und gegen Mila spielen. Läuft es flüssig, reagieren die Tritte sofort?
 2. PC: Ton an. Klingen Treffer, Schreie und Publikum gut oder störend?
+   Handy: Einstellungen, „Klänge vergleichen“. Bei Publikum, Musik im Kampf und Stimmen der Frauen „Alt“ und „Neu“ vergleichen, unten bewerten, „Ergebnis kopieren“. Danach ein ganzer Kampf: Wird die Musik zum Ende hin dichter? Ist sie zu laut oder zu leise?
 3. Kämpfer & Gesichter: Foto laden, Punkte setzen, speichern, Seite neu laden. Ist das Gesicht noch da?
 4. „Alle Fotos löschen“ drücken, neu laden. Ist es weg?
 5. Handy quer: Turnier starten. Ist der Turnierplan lesbar, kommt nach einem starken Kopftreffer die Zeitlupe, lässt sie sich durch Tippen überspringen? Sind alle Knöpfe gut erreichbar, ruckelt etwas? Sonst Einstellungen, Grafik „Niedrig“.

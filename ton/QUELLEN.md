@@ -1,7 +1,7 @@
 # Woher die Geräusche stammen
 
-Alle Aufnahmen bis auf die Trommel, die ausgesuchten Klänge und den Tritt auf die Weste (eigene Abschnitte) sind mit CC0 freigegeben (gemeinfrei, keine Namensnennung nötig). Ich nenne sie trotzdem.
-Gemischt mit `tools/klang/mischen.py`.
+Alle Aufnahmen bis auf die Trommel, die ausgesuchten Klänge, den Tritt auf die Weste, die Geräusche aus der Nähe und den Chor (eigene Abschnitte) sind mit CC0 freigegeben (gemeinfrei, keine Namensnennung nötig). Ich nenne sie trotzdem.
+Gemischt mit `tools/klang/mischen.py`. Diese Tabelle gilt für den Grundsatz (`klang.mp3`, `menge.mp3`, `jubel.mp3`, `beifall.mp3`, `raunen.mp3`, `musik.mp3`, `menue.mp3`), er ist in der Hörprobe als „Alt“ wählbar.
 
 | Klang | Aufnahme | Urheber |
 | --- | --- | --- |
@@ -66,3 +66,47 @@ Gemischt mit `tools/klang/neu.py`. Ein Teil ist selbst berechnet (Klatschen, Kö
 ## Musik zum Paartanz (`boogie`)
 
 Eigenes Stück, geschrieben für dieses Spiel und berechnet mit `tools/klang/boogie.py`. Instrumente aus der Sammlung FluidR3 GM von Frank Wen, MIT-Lizenz, © 2000–2002, 2008 Frank Wen.
+
+## Publikum (`menge_0` bis `menge_2`, `rufe`)
+
+Gemischt mit `tools/klang/publikum.py`, nur aus echten Aufnahmen, alle CC0. Bei freesound führt die Nummer zur Aufnahme (`https://freesound.org/s/<Nummer>/`).
+
+| Klang | Aufnahme | Urheber |
+| --- | --- | --- |
+| Grundstimmung, Jubel, Torschreie (Fußballstadion) | freesound 829453, 829455, 829456, bezogen über [joepio/godot-crowd-sound](https://github.com/joepio/godot-crowd-sound) | itmightgetloud |
+| Raunen | freesound 494362 (gleiche Sammlung), 324890 | Sandermotions, Adam_N |
+| Jubel, Beifall, einzelne Rufe | freesound 385920, 511788, 480688, 365132 | Pól, Kinoton, craigsmith, SoundsExciting |
+| Klatschen | freesound 221567, 221568, 138114, bezogen über [ESC-50](https://github.com/karolpiczak/ESC-50) (nur diese drei einzeln mit CC0 freigegebenen Ausschnitte) | AlaskaRobotics, snakebarney |
+| Stimmengewirr | [Crowd shouting/speaking ambience](https://opengameart.org/content/crowd-shoutingspeaking-ambience) | siehe OpenGameArt |
+| Beifall im Saal | [Applause in a large hall or church](https://opengameart.org/content/applause-in-a-large-hall-or-church) | expl0it3r |
+
+## Stimmen der Frauen (`klang_frau`)
+
+Gemischt mit `tools/klang/frauen.py`. Aus einer Sprecherin je Aufnahme werden drei Stimmen (Tonhöhe und Klangfarbe getrennt verändert).
+
+| Klang | Aufnahme | Urheber |
+| --- | --- | --- |
+| Kampfschreie, Siegesrufe | Female Battle Cries v1, [freesound 439516](https://freesound.org/s/439516/), CC0 | Volonda |
+| Schmerzlaute | Female Hurt Grunts & Groans, [OpenGameArt](https://opengameart.org), CC0 | AuraVoice |
+
+## Geräusche aus der Nähe (`klang_nah`)
+
+Gemischt mit `tools/klang/nah.py`: Kopftreffer, schnalzender Anzug, Rascheln, Atem, gemeinsames Klatschen.
+
+| Klang | Aufnahme | Urheber und Lizenz |
+| --- | --- | --- |
+| Kopftreffer, Schnalzen | 40 wet towel club/pound/hit/attack sounds, [OpenGameArt](https://opengameart.org) | Iwan Gabovitch (qubodup), laut beiliegender Datei wahlweise MIT, ZLIB oder newBSD. Hier genutzt unter ZLIB |
+| Fülle und Druck im Kopftreffer | [37 hits/punches](https://opengameart.org/content/37-hitspunches) | Independent.nu / Ljudbank, CC0 |
+| Rascheln | Fabric rustling, [OpenGameArt](https://opengameart.org) | siehe OpenGameArt, CC0 |
+| Atem, einzelnes Klatschen | Sound Effects Pack, [OpenGameArt](https://opengameart.org) | OwlishMedia, CC0 |
+| Klatschen | 58 random sound effects (`Hand_Clap_02`), [OpenGameArt](https://opengameart.org) | siehe OpenGameArt, CC0 |
+| Klatschen | [VCSL](https://github.com/sgossner/VCSL) | Versilian Studios, CC0 |
+
+## Musik im Kampf und kurze Stücke (`kampf_puls`, `kampf_druck`, `kampf_finale`, `akzente`, `einlauf`, `sieg`, `niederlage`, `guertel`)
+
+Eigene Stücke, geschrieben für dieses Spiel und berechnet mit `tools/klang/musik.py` und `tools/klang/orchester.py`. Gespielt aus Einzeltönen echter Instrumente:
+
+| Instrumente | Sammlung | Urheber und Lizenz |
+| --- | --- | --- |
+| Streicher, Blech, Pauken, Trommeln, Glocken | [VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE), [VCSL](https://github.com/sgossner/VCSL) | Versilian Studios, CC0 |
+| Chor | FluidR3 GM | Frank Wen, MIT-Lizenz, © 2000–2002, 2008 Frank Wen |
