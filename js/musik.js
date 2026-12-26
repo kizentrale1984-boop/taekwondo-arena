@@ -41,9 +41,10 @@ export function baueMusik(ac,P,spar){
     neuWaehlen(k,w){if(wahl[k]===w)return;wahl[k]=w;if(k==='menue'&&men){menAus();menAn()}},
     pause(b){if(men?.a)b?men.a.pause():men.a.play().catch(()=>{})}};
   return O}
-// ---- Lied zum Paartanz: erst laden, wenn der Tanz gewählt ist. zeit() sagt, wo das Lied gerade ist, danach richten sich die Tänzer
-export function baueLied(kontext){let S=null;const laden=()=>hole('boogie.mp3').catch(()=>null),lied={laden,
-  start(ab=0){lied.stopp();const{ac,P}=kontext();if(!ac)return;const z=S={t0:ac.currentTime-ab};laden().then(b=>b&&packeAus(ac,b)).then(d=>{if(!d||S!==z)return;const s=ac.createBufferSource(),g=ac.createGain(),v=Math.max(0,d.duration-12),j=ac.currentTime-z.t0;s.buffer=d;g.gain.value=.5;s.connect(g).connect(P.musik);const w=ac.createGain();w.gain.value=.10;g.connect(w).connect(P.hall);j<0?s.start(z.t0,v):s.start(0,v+j);z.s=s;z.g=g;z.an=true}).catch(()=>{})},
+// ---- Musik zu den Siegestänzen: geladen wird nur, was gewählt ist (laden mit 'taekwondo', 'rock' oder 'zufall'). zeit() sagt, wo das Stück gerade ist, danach richten sich die Tänzer
+const TANZ={rock:'boogie.mp3',taekwondo:'siegtanz.mp3'};
+export function baueLied(kontext){let S=null;const nimm=art=>hole(TANZ[art]).catch(()=>null),lied={laden(w){for(const a in TANZ)if(w===a||w==='zufall')nimm(a)},
+  start(ab=0,art='rock'){lied.stopp();const{ac,P}=kontext();if(!ac)return;const z=S={t0:ac.currentTime-ab};nimm(art).then(b=>b&&packeAus(ac,b)).then(d=>{if(!d||S!==z)return;const s=ac.createBufferSource(),g=ac.createGain(),v=art==='rock'?Math.max(0,d.duration-12):vorlauf.fuer(48000),j=ac.currentTime-z.t0;s.buffer=d;g.gain.value=art==='rock'?.5:.66;s.connect(g).connect(P.musik);const w=ac.createGain();w.gain.value=.10;g.connect(w).connect(P.hall);j<0?s.start(z.t0,v):s.start(0,v+j);z.s=s;z.g=g;z.an=true}).catch(()=>{})},
   zeit(){const{ac}=kontext();return S?.an&&ac.state==='running'?ac.currentTime-S.t0:null},
   stopp(){const{ac}=kontext(),z=S;S=null;if(z?.s){z.g.gain.setTargetAtTime(0,ac.currentTime,.18);z.s.stop(ac.currentTime+1.2)}}};return lied}
 export {adresse,darf};

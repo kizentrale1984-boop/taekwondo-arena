@@ -20,7 +20,7 @@ export const GRUPPEN=[
  {k:'vorspann',t:'Ton zum Vorspann',d:'Rund 5 Sekunden, Neu = mit Trommel',w:['aus','alt','neu'],spiel(w){if(w!=='aus')vorspannTon(w)}},
  {k:'auftakt',t:'Trommel vor dem Kampf',d:'Zwei Schläge, bevor es losgeht',w:['aus','neu'],spiel(w){if(w==='neu')S.auftakt()}}];
 // kurze Stücke zum Anhören, sonst müsste man dafür erst gewinnen oder verlieren
-export const STUECKE={einlauf:'Einlauf',runde_gut:'Runde gewonnen',runde_schlecht:'Runde verloren',sieg:'Sieg',niederlage:'Niederlage',guertel:'Neuer Gürtel'};
+export const STUECKE={einlauf:'Einlauf',runde_gut:'Runde gewonnen',runde_schlecht:'Runde verloren',sieg:'Sieg',siegtanz:'Siegestanz',niederlage:'Niederlage',guertel:'Neuer Gürtel'};
 // Bewertungen, gehen beim Kopieren des Ergebnisses mit
 export const NOTEN={r_frau:'Stimmen der Frauen',r_menge:'Publikum',r_kampfmusik:'Musik im Kampf',r_stuecke:'Kurze Stücke'};
 // Auswahl im Speicher -> Klangsatz. Beim Luftzug sind beide neuen Mischungen gleich
@@ -34,5 +34,5 @@ export const seite=c=>{const k=c.klang||{};return`<div class="scr dark hp"><h2>H
  <h3>Wie findest du das Neue?</h3>${Object.entries(NOTEN).map(([n,t])=>`<div class="opt"><div>${t}</div><div class="seg">${Object.entries(NOTE).map(([w,b])=>`<button data-a="n" data-v="${n}:${w}" class="${k[n]===w?'on':''}">${b}</button>`).join('')}</div></div>`).join('')}
  <div class="row" style="margin-top:16px"><button class="b p s" data-a="co">Ergebnis kopieren</button><button class="b s" data-a="b">Zurück</button></div><p class="note" id="hpk" role="status"></p></div>`};
 export const griffe=(c,save,zurueck,neuZeigen)=>({async w(v){const[g,w]=v.split(':'),G=GRUPPEN.find(x=>x.k===g);stopp();c.klang={...c.klang,[g]:w};save();neuZeigen();if(!OHNESATZ.includes(g))await setKlang(g,satz(g,w));if(tonBereit()||g==='vorspann')G.spiel(w)},
-  s(v){stopp();stueckProbe(v);spaeter(()=>music(c.music?'menue':false),{sieg:19500,niederlage:15000,guertel:11000,einlauf:7500}[v]||5200)},n(v){const[k,w]=v.split(':');c.klang={...c.klang,[k]:w};save();neuZeigen()},
+  s(v){stopp();stueckProbe(v);spaeter(()=>music(c.music?'menue':false),{sieg:19500,siegtanz:9500,niederlage:15000,guertel:11000,einlauf:7500}[v]||5200)},n(v){const[k,w]=v.split(':');c.klang={...c.klang,[k]:w};save();neuZeigen()},
   async co(){const t=text(c),p=document.getElementById('hpk');try{await navigator.clipboard.writeText(t);p.textContent='Kopiert. Füge es einfach bei Claude ein.'}catch{p.textContent=t}},b(){stopp();crowdLevel(.03);music(c.music?'menue':false);zurueck()}});

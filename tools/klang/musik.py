@@ -203,7 +203,30 @@ def stuecke():
         w,L=W[a];u=t+b*q;d=l*q*.98;e.ton('blech','tuba',u,w,.8,d,1.,.02,.3);e.ton('blech','pos',u,list(L[1:]),.66,d,.7,.02,.3);e.ton('flaeche','cellol',u,L[0],.75,d,1.,.03,.3);e.ton('flaeche','violal',u,[note(x)+12 for x in L[:2]],.65,d,.8,.04,.3);e.chor([(u+.02,note(x)+12,.78,d) for x in L]);e.pauke(u,w,.85,1.2)
         for s in range(int(l*4) if b<8 else 0):n=note(L[(0,1,2,1)[s%4]])+24;e.ton('streich','geige',u+s*q/4,n,.6 if s%4==0 else .4,.1,.7);e.ton('streich','viola',u+s*q/4,n-12,.6 if s%4==0 else .4,.1,.7)
     for j,n in enumerate((74,78,81,86,90)):e.b('glocke').spiel(S['glock'],t+.06*j,S['glock'].ton(.6,n-84),.8);e.b('glocke').spiel(S['glock'],t+8*q+.06*j,S['glock'].ton(.6,n-84),.8)
-    e.becken(t+8*q,.9);e.pauke(t+8*q,'D2',.85,1.9,True,(1,.5,.6,.9));R['guertel']=e.fertig(ZIEL,-15.5);return R
+    e.becken(t+8*q,.9);e.pauke(t+8*q,'D2',.85,1.9,True,(1,.5,.6,.9));R['guertel']=e.fertig(ZIEL,-15.5)
+    # Siegestanz: Zeiten wie in js/tanz.js, dort VOR .6 s, ein Schlag .5 s. Schlag 1 und 2 Fauststöße, 3 Arme kreuzen, 4 aufreißen, 5 und 6 Knie, 7 Seittritt, 8 in die Knie, Absprung 4,4 s, Landung 5,0 s, Faust nach oben 6,1 s
+    B=lambda n:.6+(n-1)*.5;auf_,land,faust=4.4,5.0,B(12);e=Stueck(7.6,2.2)
+    e.wirbel(.10,.48,.10,.62,.055);e.anlauf(B(1),.7)
+    e.tutti(B(1),'D2',['D3','A3'],['D4','F#4','A4'],['A4'],.92,.17);e.tutti(B(2),'D2',['D3','A3'],['F#4','A4'],['D5'],.95,.17)
+    e.tutti(B(3),'G1',['D3','G3'],['A#3','D4','G4'],['D5'],.74,.40);e.tutti(B(4),'A1',['A2','E3'],['C#4','E4','A4'],['A4','E5'],1.,.42);e.becken(B(4),.8,.8)
+    for k,(w,L,h) in ((5,('B1',('B2','F#3','B3'),'F#5')),(6,('A1',('A2','E3','C#4'),'A5'))):e.pauke(B(k),w,.85,.6);e.ton('blech','posk',B(k),list(L[:2]),.85,.3,.9);e.ton('blech','horn',B(k),L[2],.8,.2,.8,.01,.15);e.ton('blech','trp',B(k),h,.8,.17,.6,.008,.15);e.ton('streich','cello',B(k),L[0],.8,.2,1.);e.ton('streich','geige',B(k),h,.8,.2,.8)
+    e.ton('blech','tuba',B(7),'G1',.85,.62,1.,.01,.2);e.ton('blech','pos',B(7),['G2','D3'],.9,.62,.8,.008,.2,(1,.75,.9));e.ton('blech','horn',B(7),['B3','D4'],.9,.62,.8,.01,.2,(1,.75,.9));e.ton('blech','trp',B(7),['G4','D5'],.95,.62,.7,.008,.2,(1,.75,.95));e.pauke(B(7),'G2',.95,.8);e.becken(B(7),.85,.8)
+    # Anlauf zum Sprung: ein Lauf nach oben, in der Luft Stille, dann der Einschlag
+    for j,x in enumerate((57,59,61,62,64,66,67,69)):t=B(8)+j*(auf_-B(8)+.08)/8;e.ton('streich','geige',t,x+12,.5+.055*j,.06,.9);e.ton('streich','viola',t,x,.5+.055*j,.06,.8)
+    e.pauke(B(8),'A1',.75,auf_-B(8)+.12,True,(.3,.6,1.));e.schlag(B(8),'gross',.8,.8);e.anlauf(land-.03,1.);e.ton('flaeche','geiget',auf_+.05,['A5','C#6' if note('C#6')<=88 else 'E5'],.55,.46,.5,.05,.06,(.4,.8,1.))
+    e.tutti(land,'D2',['D3','A3'],['D4','A4'],['D5'],1.,.3);e.schlag(land,'gross',1.,1.);e.pauke(land,'D2',1.,1.0);e.becken(land,1.)
+    # Wirbel und Steigerung bis zur Faust
+    u=(.2,.4,.7,1.);e.wirbel(5.35,.72,.15,.95,.05);e.ton('flaeche','cellol',5.3,['A2','E3'],.75,.78,1.,.1,.06,u);e.ton('flaeche','violal',5.3,['G4','C#4'],.75,.78,.9,.1,.06,u);e.ton('blech','horn',5.45,['A3','C#4','E4'],.75,.62,.7,.08,.06,u);e.pauke(5.3,'A1',.8,.78,True,(.15,.5,1.))
+    for t,v in((faust-.375,.6),(faust-.25,.72),(faust-.125,.85)):e.schlag(t,'tief',v,.8);e.schlag(t,'gross',v,.7)
+    d=1.5;e.tutti(faust,'D2',['D3','A3'],['D4','F#4','A4'],['F#5'],1.,.5);e.becken(faust,1.);e.schlag(faust,'roehre',1.,.7);e.pauke(faust,'D2',.9,1.5,True,(1,.5,.5,.8))
+    e.ton('blech','tuba',faust,'D2',.85,d,1.,.02,.4,(1,.8,.7));e.ton('blech','pos',faust,['A2','D3'],.8,d,.7,.02,.4,(1,.8,.7));e.ton('thema','trp',faust,['A4','D5'],.85,d,.7,.01,.4,(1,.85,.8));e.ton('thema','horn',faust,['F#4','A4'],.85,d,.8,.02,.4,(1,.85,.8));e.ton('flaeche','geigel',faust,['F#5','A5'],.8,d,.8,.03,.4);e.ton('flaeche','violal',faust,['D4','A4'],.75,d,.8,.03,.4);e.ton('flaeche','cellol',faust,['D3'],.8,d,.9,.03,.4)
+    e.chor([(faust+.01,note(x),.8,d) for x in('D4','F#4','A4','D5')])
+    for j,x in enumerate((74,78,81,86)):e.b('glocke').spiel(S['glock'],faust+.05*j,S['glock'].ton(.6,x-84),.8)
+    # Trommeln auf jedem Schlag, dazwischen leise Achtel: Das trägt die Bewegungen
+    for k in range(1,8):
+        e.schlag(B(k),'gross',.95 if k%4==1 else .8,.9);e.schlag(B(k),'tief',.75,.6)
+        if k<7:e.schlag(B(k)+.25,'tief',.5,.7);e.schlag(B(k)+.375,'snare',.4,.45)
+    R['siegtanz']=e.fertig(ZIEL,-15.);return R
 def schreib_kampf():
     A=kampf();r=angleich(sum(A));A=[r(x,True) for x in A];p=angleich(A[0],grenze=5,staerke=.7);A[0]=p(A[0],True);v=db(-14.5-lufs(sum(A)));A=[x*v for x in A];s=sum(A);m=weich(s,.93);f=(abs(m).max(1)+1e-9)/(abs(s).max(1)+1e-9);f=np.minimum(f,1)[:,None];A=[x*f for x in A]
     for n,x,b in zip(('puls','druck','finale'),A,('88k','104k','104k')):mp3('kampf_'+n,mitrand(x),b)

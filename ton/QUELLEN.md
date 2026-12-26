@@ -102,7 +102,7 @@ Gemischt mit `tools/klang/nah.py`: Kopftreffer, schnalzender Anzug, Rascheln, At
 | Klatschen | 58 random sound effects (`Hand_Clap_02`), [OpenGameArt](https://opengameart.org) | siehe OpenGameArt, CC0 |
 | Klatschen | [VCSL](https://github.com/sgossner/VCSL) | Versilian Studios, CC0 |
 
-## Musik im Kampf und kurze Stücke (`kampf_puls`, `kampf_druck`, `kampf_finale`, `akzente`, `einlauf`, `sieg`, `niederlage`, `guertel`)
+## Musik im Kampf und kurze Stücke (`kampf_puls`, `kampf_druck`, `kampf_finale`, `akzente`, `einlauf`, `sieg`, `siegtanz`, `niederlage`, `guertel`)
 
 Eigene Stücke, geschrieben für dieses Spiel und berechnet mit `tools/klang/musik.py` und `tools/klang/orchester.py`. Gespielt aus Einzeltönen echter Instrumente:
 
