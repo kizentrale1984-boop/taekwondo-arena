@@ -62,3 +62,7 @@ Gemischt mit `tools/klang/neu.py`. Ein Teil ist selbst berechnet (Klatschen, Kö
 | Luftzug, Bass, Schimmer, Vorspann | [SFX Kit](https://github.com/wyzowl/sfx-kit) | Wyzowl |
 | Aufprall, Schritte | [Impact Sounds](https://kenney.nl/assets/impact-sounds) | Kenney |
 | Klatschen, Peitsche, Aufprall am Boden, Holz | Sammlung [game-sound-effects](https://www.npmjs.com/package/game-sound-effects), Aufnahmen von [OpenGameArt](https://opengameart.org) | siehe dort |
+
+## Musik zum Paartanz (`boogie`)
+
+Eigenes Stück, geschrieben für dieses Spiel und berechnet mit `tools/klang/boogie.py`. Instrumente aus der Sammlung FluidR3 GM von Frank Wen, MIT-Lizenz, © 2000–2002, 2008 Frank Wen.

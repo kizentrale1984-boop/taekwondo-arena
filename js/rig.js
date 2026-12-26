@@ -114,7 +114,7 @@ export class Rig{
     // Neu aufgestellt (Rundenbeginn): Füße mitnehmen, sonst stehen sie noch am alten Platz und die Figur sackt zusammen
     if(this.fein){if(this.ox!==undefined&&Math.hypot(f.x-this.ox,f.z-this.oz)>.6)this.reset();this.ox=f.x;this.oz=f.z}
     this.time+=dt;for(let i=0;i<NC;i++)this.cur[i]-=this.rl[i];const A=f.act,st=mSTANCE[f.front];let key=A+(A==='attack'?f.lastAtk:'')+(o.show||''),move=null,p=0,mir=false,s0=st,s1=st,flip=false;
-    if(o.show){if(o.show==='att'){this.tgt.set(ATTENTION)}else{const m=MOVES[o.show],b=m.att||o.ref?ATTENTION:STANCE;(this.weich?evalGlatt:evalMove)(o.show,Math.min(o.showT,m.end),b,b,this.tgt);if(!m.att&&(o.side??1)<0)mirror(this.tgt.slice(),this.tgt)}if(o.ref||o.show==='bow'||o.show==='att')this.att=1;else this.att=0}
+    if(o.show){if(o.show==='att'){this.tgt.set(ATTENTION)}else{const m=MOVES[o.show],b=m.att||o.ref?ATTENTION:STANCE;(this.weich?evalGlatt:evalMove)(o.show,Math.min(o.showT,m.end),b,b,this.tgt);if((!m.att||m.spiegel)&&(o.side??1)<0)mirror(this.tgt.slice(),this.tgt)}if(o.ref||o.show==='bow'||o.show==='att')this.att=1;else this.att=0}
     else{this.att=0;
       if(A==='attack'||A==='feint'){
         const n0=A==='feint'?'feint':f.tech;let n=MOVES[n0+'#0']&&!(globalThis.G?.alt)?n0+'#'+(f.lastAtk&1):n0;if(this.weich&&MOVES[n+'~'])n+='~';const m=MOVES[n];if(this.key!==key)this.side0=f.front;const s=this.side0;move=m;
@@ -144,7 +144,7 @@ export class Rig{
     // Schiedsrichter und Betreuer: hängende Hände weiter außen, sonst stecken sie in der Jacke
     if(o.ref)for(const S of'LR'){const i=C[S+'hz'],y=this.tgt[C[S+'hy']],k=ss(-.30,-.46,y);this.tgt[i]*=1+.42*k;this.tgt[C[S+'hx']]+=.03*k}
     // Wird ein Tritt unterbrochen, behält das Bein seine Haltung und sinkt gleichmäßig zum Boden
-    if(!(A==='attack'||A==='feint'||A==='down'||A==='getup'||o.show==='tanz'))for(const b of[C.Rk,C.Lk])for(let i=b+1;i<=b+10;i++)this.tgt[i]=this.cur[i];
+    if(!(A==='attack'||A==='feint'||A==='down'||A==='getup'||o.show==='tanz'||o.show==='paar'))for(const b of[C.Rk,C.Lk])for(let i=b+1;i<=b+10;i++)this.tgt[i]=this.cur[i];
     // Trägheit: Sprung zwischen zwei Haltungen weich ausklingen lassen
     if(key!==this.key){for(let i=0;i<NC;i++){let d=this.cur[i]-this.tgt[i];if(YAW.has(i))d=wrap(d);this.off[i]=d;const y=YAW.has(i),q=Math.abs(d);this.offV[i]=clamp(this.vel[i],-(q*7+(y?70:.35)),q*7+(y?70:.35))}
       // Steht das Bein am Boden, zählt seine alte Tritthaltung nicht mehr. Sonst schnellt der Fuß beim nächsten Tritt kurz nach oben
@@ -196,7 +196,7 @@ export class Rig{
         // Standfuß rutscht mit, wenn der Körper ihn wegzieht
         const hx=pel.x-F.x,hz=pel.z-F.z,hd=Math.hypot(hx,hz),mx=.30*this.s;if(hd>mx){const k=(hd-mx)/hd*Math.min(1,dt*22);F.x+=hx*k;F.z+=hz*k;F.lift=.012}else F.lift*=.8}
       else{const yd=Math.abs(wrap(yaw-F.yaw));if(ay!==null)F.yaw+=wrap(ay-F.yaw)*Math.min(1,dt*20);const turnOk=ay!==null?false:yd>32;const hop=A==='hop'||A==='side';
-        if((dd>(o.show?.05:.09)||turnOk)&&(!oth.step||oth.step.t>oth.step.d*(hop?.25:.62)||dd>.42)){F.step={x:F.x,z:F.z,y:F.yaw,t:0,d:hop?.19:o.fuss?.24:o.show?.38:clamp(.235-dd*.14,.15,.23),h:Math.min(.085,.022+dd*.13)}}
+        if((dd>(o.show?.05:.09)||turnOk)&&(!oth.step||oth.step.t>oth.step.d*(hop?.25:.62)||dd>.42)){F.step={x:F.x,z:F.z,y:F.yaw,t:0,d:hop?.19:o.fuss?(o.eilig?.15:.24):o.show?.38:clamp(.235-dd*.14,.15,.23),h:Math.min(.085,.022+dd*.13)}}
         else F.yaw+=wrap(yaw-F.yaw)*Math.min(1,dt*(yd>32?0:3)),F.lift*=.8}
       const he=c[C[S+'he']]+(free?Math.max(0,bo)*.022*bw2:0)+(F.step?.055*Math.sin(Math.PI*Math.min(1,(F.step.k||0)*1.25)):0);if(this.weich){const an=kicking&&(A!=='attack'&&A!=='feint'||S===this.kick&&this.p>1.7)&&A!=='down'&&A!=='getup';F.ro=(F.ro||0)+((an?1:0)-(F.ro||0))*Math.min(1,dt*(an?20:8.5))}
       if(fe&&!F.step&&!kicking&&F.yaw!==y0){const l=.055*this.s,a=y0*D,b=F.yaw*D;F.x+=l*(Math.cos(a)-Math.cos(b));F.z+=l*(Math.sin(a)-Math.sin(b))}
@@ -268,6 +268,7 @@ export class Rig{
     // --- Arme
     for(const S of'LR'){const q=S==='L'?-1:1,ua=this.len['ua'+S],fa=this.len['fa'+S],Ch=PP[I.chest];
       const hand=V(c[C[S+'hx']],c[C[S+'hy']],c[C[S+'hz']]);hand.y+=bo*.012*bw2+this.dip*.5-tired*.07*this.fr*(A==='block'?0:1)+br*.004*(1+tired*2);hand.x+=gang*q*-.022+Math.sin(this.phase+q)*.008*bw2+.055*clamp(1.6-Math.abs(hand.z)*2.2,0,1);{const q=this.hs[S],fest=A==='attack'&&this.tech==='jirugi'&&S===this.kick||o.show;if(!q.p||fest&&(o.show||!this.weich)){(q.p??=V()).copy(hand);q.v.set(0,0,0)}else{const w=fest?62:A==='attack'||A==='block'||A==='blockstun'?34:25;let r=dt;while(r>1e-5){const h=Math.min(r,1/120);r-=h;q.v.addScaledVector(t1.copy(hand).sub(q.p),w*w*h).multiplyScalar(Math.exp(-1.5*w*h));q.p.addScaledVector(q.v,h)}hand.copy(q.p)}}const base=V(-.01,R('uarm'+S).y-R('chest').y,0);const tar=hand.multiplyScalar(this.s).add(base).applyQuaternion(qCh).add(Ch);tar.y=Math.max(tar.y,.06);if(o.halte?.S===S)tar.copy(o.halte.p); // Trainer hält die Pratze
+      if(o.hand?.[S]?.w>0)tar.lerp(o.hand[S].p,o.hand[S].w); // Paartanz: Hände fassen sich an
       if(o.fist&&this.weich)(this.lf??=V()).copy(o.fist);if(A!=='attack'||this.p<.3)this.lf=null;const faust=o.fist||this.lf;if(faust&&S===this.kick&&this.tech==='jirugi'&&A==='attack'){const ww=ss(.6,1,this.p)*(1-(this.weich?ss(1.5,2.45,this.p):ss(1.6,2.1,this.p)));const e=faust.clone().sub(tar);const m=e.length();if(m>.35)e.multiplyScalar(.35/m);tar.addScaledVector(e,ww)}
       const sh0=R('uarm'+S).clone().sub(R('chest')).applyQuaternion(qCh).add(Ch);
       // Schulter geht mit

@@ -90,6 +90,13 @@ let menUrl,menAlt;const menueNeu=e=>{const m=mus,los=()=>m.a.play().catch(()=>{c
 export function music(k,g=null){if(k===true)k='menue';want=k||null;if(!ac||!ready)return;if(mus&&mus.k===k){if(g!==null)mus.g.gain.setTargetAtTime(g,ac.currentTime,.6);return}stille();const nm=k==='menue'&&wahl.menuemusik==='neu';if(k==='menue'&&!nm&&!B.menue){menAlt??=fetch(new URL('menue.mp3',base)).then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(d=>{B.menue=d;if(want==='menue')music('menue',g)}).catch(()=>{menAlt=null});return}if(!k||!nm&&!B[k])return;
   const e=ac.createGain();e.gain.value=0;e.gain.setTargetAtTime(g??(k==='menue'?.42:.13),ac.currentTime,.5);e.connect(out);if(nm){mus={k,g:e};menueNeu(e);return}const L=len[k];let next=ac.currentTime+.08;const add=()=>{while(next<ac.currentTime+2){const s=ac.createBufferSource();s.buffer=B[k];s.connect(e);s.start(next,vorlauf,L);next+=L}};add();mus={k,g:e,i:setInterval(add,500)}}
 
+// Musik zum Paartanz: erst laden, wenn der Tanz gewählt ist. zeit() sagt, wo das Lied gerade ist, danach richten sich die Tänzer
+let liedB,liedS=null;const liedLaden=()=>liedB??=darf.then(()=>fetch(new URL('boogie.mp3',base))).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{liedB=null});
+export const lied={laden:liedLaden,
+  start(ab=0){lied.stopp();if(!ac)return;const z=liedS={t0:ac.currentTime-ab};liedLaden().then(b=>b&&ac.decodeAudioData(b.slice(0))).then(d=>{if(!d||liedS!==z)return;const s=ac.createBufferSource(),g=ac.createGain(),v=Math.max(0,d.duration-12),j=ac.currentTime-z.t0;s.buffer=d;g.gain.value=.62;s.connect(g).connect(out);const w=ac.createGain();w.gain.value=.10;g.connect(w).connect(rev);j<0?s.start(z.t0,v):s.start(0,v+j);z.s=s;z.g=g;z.an=true}).catch(()=>{})},
+  zeit(){return liedS?.an&&ac.state==='running'?ac.currentTime-liedS.t0:null},
+  stopp(){const z=liedS;liedS=null;if(z?.s){z.g.gain.setTargetAtTime(0,ac.currentTime,.18);z.s.stop(ac.currentTime+1.2)}}};
+
 // Vorspann-Ton zum Anhören in der Hörprobe
 let vsp;export function vorspannTon(w){vsp?.pause();vsp=new Audio(new URL(w==='alt'?'vorspann.mp3':'vorspann_neu.mp3',base).href);vsp.volume=Math.min(1,vol);return vsp.play().catch(()=>{})}
 export const tonBereit=()=>ready;

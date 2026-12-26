@@ -1,4 +1,5 @@
 import {freude as tanzFreude} from './tanz.js';
+import {freude as paarFreude} from './paar.js';
 // Mimik und Blick: entscheidet jedes Bild, was im Gesicht passiert. Kostet fast nichts, weil nur ein paar Zahlen gerechnet werden.
 const cl=(x,a,b)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 export const RUHE=()=>({blink:0,shout:0,pain:0,focus:0,freude:0,trauer:0,atem:0,wach:0,lid:0});
@@ -11,7 +12,7 @@ export function mimik(s,e,f,g,o,m,dt,rig,tech){
   // s.fein („Ultra“): jede Regung läuft weich an und aus (gefedert), statt beim Wechsel sofort mit vollem Tempo loszulaufen
   const to=(k,v,r)=>{if(!s.fein){e[k]+=(v-e[k])*Math.min(1,dt*r);return}const V=s.v??={},w=r*1.9;let n=Math.max(1,Math.ceil(dt*120)),h=dt/n,x=e[k],q=V[k]||0;while(n--){q+=((v-x)*w*w-2*w*q)*h;x+=q*h}V[k]=q;e[k]=cl(x,0,1.05)},atk=f.act==='attack',ph=atk?f.t/f.wind:0,fight=!!m&&m.phase==='fight',down=f.act==='down',tired=m?1-f.st/100:0,show=o.show;
   if(!atk)s.yell=undefined;const ruf=atk&&ph>.55&&f.t<f.wind+f.actv+9&&(tech.pow>30||(s.yell??=Math.random())<.5);
-  const froh=show==='win'||show==='tanz',jubel=show==='tanz'?tanzFreude(o.showT):show==='win'?(o.showT>.3&&o.showT<1.7?.75:.12):0;to('shout',ruf?1:jubel,atk?22:9);
+  const froh=show==='win'||show==='tanz'||show==='paar',jubel=show==='tanz'?tanzFreude(o.showT):show==='paar'?paarFreude(o.showT):show==='win'?(o.showT>.3&&o.showT<1.7?.75:.12):0;to('shout',ruf?1:jubel,atk?22:9);
   to('pain',f.act==='stun'||down&&f.t<90?1:down?.35:rig.re&&rig.re.typ!=='block'?.42*rig.re.w*Math.max(0,1-rig.re.t/.9):0,f.act==='stun'?30:7);
   // Anspannung: steigt beim Ausholen, schwankt sonst leicht wie bei jedem Menschen
   s.n=(s.n??Math.random()*9)+dt;const un=Math.sin(s.n*.9)*.5+Math.sin(s.n*2.3)*.5;
