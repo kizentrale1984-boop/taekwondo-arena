@@ -3,7 +3,7 @@
 // Kampf: Wer eröffnet (Wirt), rechnet die Kampflogik. Der Gast bekommt jeden Schritt samt Ereignissen gespiegelt und spielt ihn kurz danach ab, so ist jeder auf seinem Handy Blau.
 import {TECH,TECHS,noInput} from './combat.js';
 import {ANZUEGE} from './turnier.js';
-export const FASSUNG=1,KENN='CHAGI2:';
+export const FASSUNG=2,KENN='CHAGI2:';
 // ---------------------------------------------------------------- QR-Inhalt
 const b64=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),un=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 const rangIP=a=>/^192\.168\./.test(a)?0:/^10\./.test(a)?1:/^172\.(1[6-9]|2\d|3[01])\./.test(a)?2:/^127\./.test(a)?9:3;
@@ -57,6 +57,6 @@ export class Gast{constructor(nr){this.nr=nr;this.V=new Map();this.E=[];this.pf=
   tempo(dt,z=1){this.n+=(this.max-this.pf-this.n)*Math.min(1,dt*5);this.ruhe+=dt;if(this.ruhe>20){this.ruhe=0;this.ziel=Math.max(2,this.ziel-1)}const u=this.n-Math.max(.8,this.ziel*z);return begrenze(1+u*(u>0?.05:.07),.8,u>12?3:1.4)}
   leer(){if(!this.los)return;this.stock++;this.ruhe=0;this.ziel=Math.min(9,this.ziel+1);this.los=false}
   schritt(m){if(this.max-this.pf>120)this.pf=this.max-this.ziel-1;let k=this.pf+1;if(!this.V.has(k)){k=1/0;for(const f of this.V.keys())if(f>this.pf&&f<k)k=f}const b=this.V.get(k);if(!b)return[];this.pf=k;for(const f of this.V.keys())if(f<=k)this.V.delete(f);spiegle(m,b);const o=[];while(this.E.length&&this.E[0][0]<=k)for(const e of this.E.shift()[1]){if(e.z){m.log=e.z.log;m.f.forEach((f,i)=>f.stats=e.z.s[i])}o.push(e)}return o}}
-// Wer bin ich? Geht an das andere Handy: Name, Figur, Hautton, Anzug, Gürtel. Kein Foto
+// Wer bin ich? Geht an das andere Handy: Name, Figur, Hautton, Anzug, Gürtel. Das Gesicht kommt nur mit Zustimmung hinterher (js/gesichtfunk.js)
 export const steckbrief=(p,belt,anders)=>({name:!p.name||p.name.trim().toLowerCase()==='du'?anders:p.name,sex:p.sex,skin:p.skin,anzug:p.anzug||'weiss',belt});
 export const lesePerson=p=>({name:text(p?.name,14).trim()||'Gegner',sex:p?.sex==='f'?'f':'m',skin:begrenze(Math.round(zahl(p?.skin)),0,4),anzug:Object.hasOwn(ANZUEGE,p?.anzug)?p.anzug:'weiss',belt:begrenze(Math.round(zahl(p?.belt)),0,6)});

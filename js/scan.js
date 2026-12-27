@@ -1,4 +1,4 @@
-// Gesichtsscan mit der Kamera: führt durch drei Ansichten und löst selbst aus, wenn die Haltung passt. Bilder bleiben auf dem Gerät.
+// Gesichtsscan mit der Kamera: führt durch drei Ansichten und löst selbst aus, wenn die Haltung passt. Bilder bleiben auf dem Gerät (Ausnahme mit Zustimmung: js/gesichtfunk.js).
 import {erkenner} from './gesicht.js';
 import {waehle,lage,modell} from './gesichtsform.js';
 const GRAD=180/Math.PI;
