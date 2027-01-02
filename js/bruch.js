@@ -8,7 +8,7 @@ export const POOL=['ap','dollyo','yop','naeryo','dollyoH','dwit','huryeo'];
 export const MEDAILLE=['','Bronze','Silber','Gold'];
 export const SERIE=[10,17,24];
 export class Bruch{
-  // folge: feste Reihenfolge der Tritte (Vereinsmeisterschaft), damit alle dieselbe Aufgabe haben
+  // folge: feste Reihenfolge der Tritte, für eine festgelegte Aufgabe
   constructor(stufe,r=Math.random,folge=null){this.stufe=stufe;this.plan0=folge;this.S=stufe.pruef?stufe:STUFEN[stufe];this.r=r;this.i=0;this.leben=this.S.leben??0;this.rest=this.S.zeit??0;this.n=0;this.perfekt=0;this.fehler=0;this.folge=0;this.beste=0;this.uhr=false;this.ev=[];this.neu(true)}
   emit(type,d={}){this.ev.push({type,...d})}
   ereignisse(){const e=this.ev;this.ev=[];return e}
